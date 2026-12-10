@@ -28,6 +28,19 @@
 - **⚙️ 全链路工程化**: 完整 CLI 工具链（create/dev/build/add/remove/check），自动化脚手架、依赖管理、打包部署
 - **⚡ 极致现代化**: 全量 TypeScript，基于 Rsbuild 高性能构建，多环境配置，支持子应用独立开发、调试、打包
 
+## 管理页面组件
+
+用户、角色、权限和通知管理共用以下布局约定。业务页面负责字段、权限和保存请求，共享组件负责排列与交互。
+
+| 用途 | 用法 |
+| --- | --- |
+| 列表布局 | 父容器提供可用高度，页面根元素使用 `p-list-page`。在其中组合 `p-title`、`p-search compact` 和 `p-table fill-height`，表格内部滚动，分页保持可见。 |
+| 标题与操作 | 单标题用 `<p-title title="用户管理">`，新增按钮放在默认插槽。多标签继续使用 `list` 和 `v-model`。 |
+| 详情表单 | 在 `p-form-fields` 容器中使用 `p-item`，标签会排在控件上方。筛选栏内的字段使用横向排列。 |
+| 编辑抽屉 | 给 `p-dialog` 传入 `type="drawer"`、业务名称和 `mode`（`add`、`edit`、`view`）。组件生成标题与页脚。页面监听 `@save`，请求成功后将 `v-model` 设为 `false`。特殊操作使用 `#footer` 插槽。 |
+
+[通知管理实现](apps/system/src/views/notice/index.vue) · [四个页面的截图与布局验证](docs/review/notice-layout/README.md)
+
 ## 📋 环境要求
 
 - node >= 20.19.0（推荐使用 Node.js 22 LTS）
