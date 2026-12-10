@@ -78,11 +78,8 @@ const delItem = (url: string) => {
   }
 };
 // 跳转路径
-const toItem = async (item: { appKey: string; path: string }) => {
+const toItem = (item: { appKey: string; path: string }) => {
   if (item.path === path.value) return;
-  if (item.appKey !== appsStore.appKey) {
-    await appsStore.setAppKey(item.appKey);
-  }
   router.push(item.path);
 };
 // 监听路由变化维护历史记录（watch 随组件销毁自动注销，避免全局钩子累积）

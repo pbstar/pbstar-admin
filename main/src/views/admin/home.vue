@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onBeforeMount } from "vue";
+import { computed, ref, onBeforeMount } from "vue";
 import { useRouter } from "vue-router";
 import { pIcon, pTitle } from "@Pcomponents";
 import { getDashboardStats } from "@/api";
@@ -10,7 +10,7 @@ const router = useRouter();
 const appsStore = useAppsStore();
 
 const stats = ref<{ icon: string; label: string; value: number }[]>([]);
-const myApps = ref<AppItem[]>([]);
+const myApps = computed(() => appsStore.getApps());
 
 // 拉取仪表盘概览数据（用户/应用/角色）
 const loadStats = async () => {
@@ -25,11 +25,8 @@ const loadStats = async () => {
 };
 
 // 跳转到指定应用的第一个可用导航
-const toApp = async (app: AppItem) => {
-  const isOk = await appsStore.setAppKey(app.appKey);
-  if (!isOk) return;
-  const current = appsStore.getApp();
-  const firstNav = current?.navs?.find((item) => item.url);
+const toApp = (app: AppItem) => {
+  const firstNav = app.navs.find(item => item.url);
   if (firstNav?.url) {
     router.push(firstNav.url);
   }
@@ -37,7 +34,6 @@ const toApp = async (app: AppItem) => {
 
 onBeforeMount(() => {
   loadStats();
-  myApps.value = appsStore.getApps();
 });
 </script>
 

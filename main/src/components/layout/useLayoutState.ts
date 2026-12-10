@@ -18,8 +18,7 @@ export function useNavMenu() {
   const route = useRoute();
   const appsStore = useAppsStore();
 
-  // 菜单数据直接派生于应用的 navsTree：账号/权限切换触发 setMyApps/setAppNavs 重算时这里会同步刷新，
-  // 不再依赖 appKey 变化触发快照更新（此前 appKey 不变时侧边栏会滞留上一账号的菜单）
+  // 同一应用切换角色后也需要刷新菜单。
   const list = computed<NavItem[]>(() => {
     if (!appsStore.appKey) return HOME_NAV;
     const app = appsStore.getApp();

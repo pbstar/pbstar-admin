@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { pIcon } from "@Pcomponents";
-import { ref, onBeforeMount, watch } from "vue";
+import { ref, computed } from "vue";
 import { useRouter } from "vue-router";
 import { useAppsStore } from "@/stores/apps";
 import type { AppItem } from "@/stores/apps";
@@ -9,64 +9,21 @@ const appsStore = useAppsStore();
 const router = useRouter();
 const appsRef = ref<HTMLElement | null>(null);
 const popoverRef = ref<{ hide: () => void } | null>(null);
-const appsList = ref<AppItem[]>([]);
-const appsTree = ref<{ name: string; children: AppItem[] }[]>([]);
-const appActive = ref<AppItem | null>(null);
-const isLoading = ref(false);
-
-const getAppsGroup = (myApps: AppItem[]) => {
-  const groupMap: Record<string, { name: string; children: AppItem[] }> = {};
-  myApps.forEach((item) => {
-    if (!groupMap[item.group]) {
-      groupMap[item.group] = {
-        name: item.group,
-        children: [],
-      };
-    }
-    groupMap[item.group].children.push(item);
-  });
-  return Object.values(groupMap);
-};
-
-onBeforeMount(() => {
-  appsList.value = appsStore.getApps();
-  const appKey = appsStore.appKey;
-  appsTree.value = getAppsGroup(appsList.value);
-  if (appKey) {
-    appActive.value =
-      appsList.value.find((item) => item.appKey === appKey) || null;
+const appActive = computed(() => appsStore.getApp());
+const appsTree = computed(() => {
+  const groups = new Map<string, AppItem[]>();
+  for (const app of appsStore.getApps()) {
+    if (!groups.has(app.group)) groups.set(app.group, []);
+    groups.get(app.group)!.push(app);
   }
+  return Array.from(groups, ([name, children]) => ({ name, children }));
 });
 
-// 切换应用
-const toApp = async (app: AppItem) => {
-  if (app.appKey === appActive.value?.appKey) return;
-  isLoading.value = true;
-  const isOk = await appsStore.setAppKey(app.appKey);
-  isLoading.value = false;
-  if (!isOk) return;
-  appActive.value = app;
-  const newApp = appsStore.getApp();
-  if (newApp) {
-    const firstNav = newApp.navs.find((nav) => nav.url);
-    if (firstNav?.url) {
-      router.push(firstNav.url);
-    }
-  }
+const toApp = (app: AppItem) => {
+  const url = app.navs.find(nav => nav.url)?.url;
+  if (url && app.appKey !== appsStore.appKey) router.push(url);
   popoverRef.value?.hide();
 };
-
-watch(
-  () => appsStore.appKey,
-  (newVal) => {
-    if (newVal && newVal !== appActive.value?.appKey) {
-      const newApp = appsList.value.find((item) => item.appKey === newVal);
-      appActive.value = newApp || null;
-    } else {
-      appActive.value = null;
-    }
-  },
-);
 </script>
 <template>
   <div>
@@ -86,7 +43,7 @@ watch(
       ref="popoverRef"
     >
       <!-- 应用中心面板 -->
-      <div class="list" v-loading="isLoading">
+      <div class="list">
         <div class="fItem" v-for="(item, index) in appsTree" :key="index">
           <div class="fItemTitle">{{ item.name }}</div>
           <div class="children" v-if="item.children">
