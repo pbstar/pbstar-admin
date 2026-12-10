@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onBeforeMount } from "vue";
+import { ref } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import {
   getNoticeList,
@@ -10,60 +10,22 @@ import {
 import type { NoticeItem } from "@/api/notice";
 import { pTable, pSearch, pTitle, pDialog, pItem } from "@Pcomponents";
 import { getNoticeTypeLabel, getNoticeTypeTag } from "./constants";
+import { usePagedList } from "@/composables/usePagedList";
 import Detail from "./components/detail.vue";
 
 const searchValue = ref<{ title?: string }>({});
-const tableData = ref<NoticeItem[]>([]);
-const pagination = ref({
-  pageNumber: 1,
-  pageSize: 10,
-  total: 0,
-});
+const { tableData, pagination, loading, initTable, tablePaginationChange, toSearch } =
+  usePagedList(page => getNoticeList({ ...searchValue.value, ...page }));
 const detailType = ref("");
 const detailId = ref<number>(0);
 const isDetail = ref(false);
 const detailRef = ref<InstanceType<typeof Detail> | null>(null);
 
-onBeforeMount(() => {
-  initTable();
-});
 
-const toSearch = () => {
-  pagination.value.pageNumber = 1;
-  initTable();
-};
 const toReset = () => {
   searchValue.value = {};
   toSearch();
 };
-const tablePaginationChange = ({
-  pageNumber,
-  pageSize,
-}: {
-  pageNumber: number;
-  pageSize: number;
-}) => {
-  pagination.value.pageNumber = pageNumber;
-  pagination.value.pageSize = pageSize;
-  initTable();
-};
-const initTable = () => {
-  const params = {
-    pageNumber: pagination.value.pageNumber,
-    pageSize: pagination.value.pageSize,
-    ...searchValue.value,
-  };
-  tableData.value = [];
-  getNoticeList(params).then((res) => {
-    if (res && res.code === 200) {
-      tableData.value = res.data.list;
-      pagination.value.total = res.data.total;
-    } else {
-      ElMessage.error(res?.msg || "操作异常");
-    }
-  });
-};
-
 const handleView = (row: NoticeItem) => {
   detailType.value = "view";
   detailId.value = row.id;
@@ -134,6 +96,7 @@ const handleBack = () => {
       style="margin-top: 10px"
       :data="tableData"
       :pagination="pagination"
+      :loading="loading"
       @paginationChange="tablePaginationChange"
     >
       <template #column>

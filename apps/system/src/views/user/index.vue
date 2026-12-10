@@ -1,68 +1,30 @@
 <script setup lang="ts">
-import { ref, onBeforeMount, onMounted } from "vue";
+import { ref, onMounted } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { getUserList, deleteUsers, createUser, updateUser } from "@/api/user";
 import type { UserItem } from "@/api/user";
 import { getAllRoles } from "@/api/role";
 import type { RoleOption } from "@/api/role";
 import { pTable, pSearch, pTitle, pDialog, pItem } from "@Pcomponents";
+import { usePagedList } from "@/composables/usePagedList";
 import Detail from "./components/detail.vue";
 
 const searchValue = ref<{ name?: string; username?: string; role?: string }>({});
-const tableData = ref<UserItem[]>([]);
 const roleOptions = ref<{ label: string; value: string }[]>([]);
-const pagination = ref({
-  pageNumber: 1,
-  pageSize: 10,
-  total: 0,
-});
+const { tableData, pagination, loading, initTable, tablePaginationChange, toSearch } =
+  usePagedList(page => getUserList({ ...searchValue.value, ...page }));
 const detailType = ref("");
 const detailId = ref<number>(0);
 const isDetail = ref(false);
 const detailRef = ref<InstanceType<typeof Detail> | null>(null);
 
-onBeforeMount(() => {
-  initTable();
-});
 onMounted(() => {
   getRoleList();
 });
 
-const toSearch = () => {
-  pagination.value.pageNumber = 1;
-  initTable();
-};
 const toReset = () => {
   searchValue.value = {};
   toSearch();
-};
-const tablePaginationChange = ({
-  pageNumber,
-  pageSize,
-}: {
-  pageNumber: number;
-  pageSize: number;
-}) => {
-  pagination.value.pageNumber = pageNumber;
-  pagination.value.pageSize = pageSize;
-  initTable();
-};
-const initTable = () => {
-  const params = {
-    pageNumber: pagination.value.pageNumber,
-    pageSize: pagination.value.pageSize,
-    ...searchValue.value,
-  };
-  tableData.value = [];
-  getUserList(params)
-    .then((res) => {
-      if (res && res.code === 200) {
-        tableData.value = res.data.list;
-        pagination.value.total = res.data.total;
-      } else {
-        ElMessage.error(res?.msg || "操作异常");
-      }
-    });
 };
 const getRoleList = () => {
   getAllRoles()
@@ -162,6 +124,7 @@ const handleBack = () => {
       style="margin-top: 10px"
       :data="tableData"
       :pagination="pagination"
+      :loading="loading"
       @paginationChange="tablePaginationChange"
     >
       <template #column>
