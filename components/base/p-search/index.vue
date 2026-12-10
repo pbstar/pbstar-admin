@@ -99,6 +99,8 @@ const showSearch = ref(true);
   }
 }
 .search.compact {
+  --field-width: min(220px, 100%);
+  --field-label-width: auto;
   padding: 0;
   border: 0;
   .searchContent { align-items: center; gap: var(--space-3); }

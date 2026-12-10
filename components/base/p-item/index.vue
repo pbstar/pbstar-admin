@@ -30,7 +30,7 @@ const props = defineProps({
 <template>
   <div class="item">
     <!-- 标签区域 -->
-    <div v-if="props.label" class="label" :style="{ width: props.labelWidth }">
+    <div v-if="props.label" class="label" :style="{ '--label-width': props.labelWidth }">
       <span v-show="props.isRequired" class="required">*</span>
       <el-tooltip
         v-if="props.label.length > 8"
@@ -67,11 +67,15 @@ const props = defineProps({
 
 <style scoped lang="scss">
 .item {
+  width: var(--field-width, auto);
   display: flex;
+  flex-direction: var(--field-direction, row);
+  gap: var(--field-gap, 0);
 }
 
 .label {
-  height: 30px;
+  width: var(--field-label-width, var(--label-width));
+  height: var(--field-label-height, 30px);
   line-height: 16px;
   margin-right: var(--space-2);
   flex-shrink: 0;
@@ -79,7 +83,7 @@ const props = defineProps({
   color: var(--c-text2);
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: var(--field-label-align, flex-end);
 
   .required {
     margin-right: 4px;
@@ -95,7 +99,7 @@ const props = defineProps({
 }
 
 .value {
-  min-width: 150px;
+  min-width: 0;
   max-width: 100%;
   flex: 1;
   display: flex;

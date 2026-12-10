@@ -92,23 +92,22 @@ const handleSave = () => {
       }
     });
 };
-const handleBack = () => {
-  isDetail.value = false;
-};
 </script>
 
 <template>
-  <div class="page">
-    <p-title :list="['用户管理']"></p-title>
+  <div class="p-list-page">
+    <p-title title="用户管理">
+      <el-button v-permission="'user_add'" type="primary" @click="handleAdd()">新增用户</el-button>
+    </p-title>
 
-    <p-search style="margin-top: 10px" @search="toSearch" @reset="toReset">
-      <p-item class="item" label="姓名">
+    <p-search compact @search="toSearch" @reset="toReset">
+      <p-item label="姓名">
         <el-input v-model="searchValue.name" placeholder="请输入姓名" />
       </p-item>
-      <p-item class="item" label="账号">
+      <p-item label="账号">
         <el-input v-model="searchValue.username" placeholder="请输入账号" />
       </p-item>
-      <p-item class="item" label="角色">
+      <p-item label="角色">
         <el-select v-model="searchValue.role" placeholder="请选择角色">
           <el-option
             v-for="item in roleOptions"
@@ -121,7 +120,7 @@ const handleBack = () => {
     </p-search>
 
     <p-table
-      style="margin-top: 10px"
+      fill-height
       :data="tableData"
       :pagination="pagination"
       :loading="loading"
@@ -151,7 +150,7 @@ const handleBack = () => {
           prop="operation"
           label="操作"
           fixed="right"
-          width="200"
+          width="138"
         >
           <template #default="{ row }">
             <el-button type="primary" size="small" link @click="handleView(row)">
@@ -172,33 +171,10 @@ const handleBack = () => {
           </template>
         </el-table-column>
       </template>
-      <template #topLeft>
-        <el-button v-permission="'user_add'" type="primary" @click="handleAdd()">
-          新增
-        </el-button>
-      </template>
     </p-table>
 
-    <p-dialog title="用户管理详情页" type="drawer" v-model="isDetail">
-      <Detail ref="detailRef" :type="detailType" :id="detailId"></Detail>
-      <template #footer>
-        <el-button type="primary" @click="handleSave()"> 保存 </el-button>
-        <el-button @click="handleBack()"> 返回 </el-button>
-      </template>
+    <p-dialog v-model="isDetail" type="drawer" title="用户" :mode="detailType" @save="handleSave">
+      <Detail :key="`${detailType}-${detailId}`" ref="detailRef" :type="detailType" :id="detailId" />
     </p-dialog>
   </div>
 </template>
-
-<style scoped lang="scss">
-.page {
-  width: 100%;
-  padding: 0 10px 10px;
-  background-color: var(--c-bg);
-
-  .item {
-    width: 250px;
-    margin-bottom: 10px;
-    margin-right: 10px;
-  }
-}
-</style>

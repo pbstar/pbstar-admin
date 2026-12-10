@@ -140,9 +140,6 @@ const handleSave = () => {
       }
     });
 };
-const handleBack = () => {
-  isDetail.value = false;
-};
 const handleNodeClick = (data: AppTreeNode) => {
   currentNode.value = data.value;
   if (data.type == "app") {
@@ -154,11 +151,13 @@ const handleNodeClick = (data: AppTreeNode) => {
 </script>
 
 <template>
-  <div class="page">
-    <p-title :list="['权限管理']"></p-title>
+  <div class="p-list-page">
+    <p-title title="权限管理">
+      <el-button type="primary" @click="handleAdd()">新增权限</el-button>
+    </p-title>
 
     <div class="content">
-      <div class="plan1">
+      <div class="app-tree">
         <el-tree
           style="margin-top: 10px"
           :data="data"
@@ -169,12 +168,12 @@ const handleNodeClick = (data: AppTreeNode) => {
           :current-node-key="currentNode"
         />
       </div>
-      <div class="plan2">
-        <p-search style="margin-top: 10px" @search="toSearch" @reset="toReset">
-          <p-item class="item" label="名称">
+      <div class="permission-list">
+        <p-search compact @search="toSearch" @reset="toReset">
+          <p-item label="名称">
             <el-input v-model="searchValue.name" placeholder="请输入名称" />
           </p-item>
-          <p-item class="item" label="类型">
+          <p-item label="类型">
             <el-select v-model="searchValue.type" placeholder="请选择类型" clearable>
               <el-option
                 v-for="item in typeOptions"
@@ -186,7 +185,7 @@ const handleNodeClick = (data: AppTreeNode) => {
           </p-item>
         </p-search>
 
-        <p-table style="margin-top: 10px" :data="tableData" row-key="id">
+        <p-table fill-height :data="tableData" row-key="id">
           <template #column>
             <el-table-column prop="name" label="名称" />
             <el-table-column prop="type" label="类型" width="90">
@@ -200,7 +199,7 @@ const handleNodeClick = (data: AppTreeNode) => {
               prop="operation"
               label="操作"
               fixed="right"
-              width="200"
+              width="138"
             >
               <template #default="{ row }">
                 <el-button
@@ -230,59 +229,22 @@ const handleNodeClick = (data: AppTreeNode) => {
               </template>
             </el-table-column>
           </template>
-          <template #topLeft>
-            <el-button type="primary" @click="handleAdd()"> 新增 </el-button>
-          </template>
         </p-table>
       </div>
     </div>
 
-    <p-dialog
-      title="权限管理详情页"
-      type="drawer"
-      width="600px"
-      v-model="isDetail"
-    >
-      <Detail
+    <p-dialog v-model="isDetail" type="drawer" title="权限" :mode="detailType" @save="handleSave">
+      <Detail :key="`${detailType}-${detailId}`"
         ref="detailRef"
         :type="detailType"
         :id="detailId"
         :appKey="currentNode"
-      ></Detail>
-      <template #footer>
-        <el-button type="primary" @click="handleSave()"> 保存 </el-button>
-        <el-button @click="handleBack()"> 返回 </el-button>
-      </template>
+       />
     </p-dialog>
   </div>
 </template>
-
-<style scoped lang="scss">
-.page {
-  width: 100%;
-  min-height: 100%;
-  padding: 0 10px 10px;
-  background-color: var(--c-bg);
-  display: flex;
-  flex-direction: column;
-  .content {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-
-    .plan1 {
-      width: 200px;
-    }
-    .plan2 {
-      flex: 1;
-      padding-left: 10px;
-    }
-  }
-
-  .item {
-    width: 250px;
-    margin-bottom: 10px;
-    margin-right: 10px;
-  }
-}
+<style scoped>
+.content { display: flex; flex: 1; gap: 16px; min-height: 0; }
+.app-tree { width: clamp(140px, 16%, 200px); overflow: auto; border-right: 1px solid var(--c-border); }
+.permission-list { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-3); }
 </style>

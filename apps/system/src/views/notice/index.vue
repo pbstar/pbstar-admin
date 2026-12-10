@@ -82,19 +82,16 @@ const handleSave = () => {
     }
   });
 };
-const handleBack = () => {
-  isDetail.value = false;
-};
 </script>
 
 <template>
-  <div class="page">
-    <p-title :list="['通知管理']">
+  <div class="p-list-page">
+    <p-title title="通知管理">
       <el-button v-permission="'notice_add'" type="primary" @click="handleAdd">新增通知</el-button>
     </p-title>
 
     <p-search compact @search="toSearch" @reset="toReset">
-      <p-item class="item" label="通知标题" label-width="auto">
+      <p-item label="通知标题">
         <el-input v-model="searchValue.title" placeholder="请输入标题" clearable @keyup.enter="toSearch" />
       </p-item>
     </p-search>
@@ -107,7 +104,7 @@ const handleBack = () => {
       @paginationChange="tablePaginationChange"
     >
       <template #column>
-        <el-table-column prop="title" label="标题" min-width="200" />
+        <el-table-column prop="title" label="标题" min-width="138" />
         <el-table-column prop="type" label="类型" width="100">
           <template #default="{ row }">
             <el-tag :type="getNoticeTypeTag(row.type)" size="small">
@@ -150,32 +147,8 @@ const handleBack = () => {
       </template>
     </p-table>
 
-    <p-dialog class="notice-detail-drawer" width="min(500px, 100%)"
-      :title="detailType === 'add' ? '新增通知' : detailType === 'edit' ? '编辑通知' : '通知详情'" type="drawer" v-model="isDetail">
-      <Detail :key="`${detailType}-${detailId}`" ref="detailRef" :type="detailType" :id="detailId"></Detail>
-      <template #footer>
-        <el-button v-if="detailType !== 'view'" type="primary" @click="handleSave">保存</el-button>
-        <el-button @click="handleBack()"> 返回 </el-button>
-      </template>
+    <p-dialog v-model="isDetail" type="drawer" title="通知" :mode="detailType" @save="handleSave">
+      <Detail :key="`${detailType}-${detailId}`" ref="detailRef" :type="detailType" :id="detailId" />
     </p-dialog>
   </div>
 </template>
-
-<style scoped lang="scss">
-.page {
-  height: 100%;
-  min-height: 0;
-  display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr);
-  gap: var(--space-3);
-  padding: 0 var(--space-3) var(--space-3);
-  background: var(--c-bg);
-}
-.item { width: min(300px, 100%); }
-</style>
-<style lang="scss">
-.notice-detail-drawer .el-drawer__footer {
-  border-top: 1px solid var(--c-border);
-  padding: var(--space-3) var(--space-5);
-}
-</style>

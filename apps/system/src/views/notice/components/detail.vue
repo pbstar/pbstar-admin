@@ -5,7 +5,7 @@ import { getNoticeDetail } from "@/api/notice";
 import type { NoticePayload } from "@/api/notice";
 import { getAllUsers } from "@/api/user";
 import type { UserOption } from "@/api/user";
-import { pCollapse, pItem } from "@Pcomponents";
+import { pItem } from "@Pcomponents";
 import { noticeTypeOptions, getNoticeTypeLabel } from "../constants";
 
 const props = defineProps({
@@ -24,15 +24,11 @@ const detailInfo = ref<NoticePayload>({
   type: "notice",
   receiverIds: [],
 });
-const detailType = ref("");
-const detailId = ref<number>(0);
 const userList = ref<UserOption[]>([]);
 
 onBeforeMount(() => {
-  detailType.value = props.type;
-  detailId.value = props.id;
   getUserList();
-  if (detailType.value == "view" || detailType.value == "edit") {
+  if (props.type == "view" || props.type == "edit") {
     getDetailInfo();
   }
 });
@@ -46,7 +42,7 @@ const getUserList = () => {
   });
 };
 const getDetailInfo = () => {
-  getNoticeDetail({ id: detailId.value }).then((res) => {
+  getNoticeDetail({ id: props.id }).then((res) => {
     if (res && res.code == 200) {
       detailInfo.value = res.data;
     } else {
@@ -69,88 +65,62 @@ defineExpose({
 </script>
 
 <template>
-  <div class="detail">
-    <p-collapse title="基础信息" :isControl="false" :showDownLine="false">
-      <div class="items">
-        <p-item
-          class="dtItem"
-          label="标题"
-          label-width="64px"
-          is-required
-          :showText="detailType === 'view'"
-          :text="detailInfo.title"
-        >
-          <el-input v-model="detailInfo.title" placeholder="请输入通知标题" />
-        </p-item>
-        <p-item
-          class="dtItem"
-          label="类型"
-          label-width="64px"
-          :showText="detailType === 'view'"
-          :text="getNoticeTypeLabel(detailInfo.type)"
-        >
-          <el-select v-model="detailInfo.type" placeholder="请选择通知类型">
-            <el-option
-              v-for="item in noticeTypeOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
-        </p-item>
-        <p-item
-          class="dtItem"
-          label="接收人"
-          label-width="64px"
-          is-required
-          :showText="detailType === 'view'"
-          :text="getReceiverText()"
-        >
-          <el-select
-            v-model="detailInfo.receiverIds"
-            multiple
-            collapse-tags
-            collapse-tags-tooltip
-            placeholder="请选择接收人"
-          >
-            <el-option
-              v-for="item in userList"
-              :key="item.id"
-              :label="item.name"
-              :value="item.id"
-            />
-          </el-select>
-        </p-item>
-        <p-item
-          class="dtItem"
-          label="内容"
-          label-width="64px"
-          :showText="detailType === 'view'"
-          :text="detailInfo.content"
-          isTextWrap
-        >
-          <el-input
-            v-model="detailInfo.content"
-            type="textarea"
-            :autosize="{ minRows: 5, maxRows: 20 }"
-            placeholder="请输入通知内容"
-          />
-        </p-item>
-      </div>
-    </p-collapse>
+  <div class="p-form-fields">
+    <p-item
+      label="标题"
+      is-required
+      :showText="props.type === 'view'"
+      :text="detailInfo.title"
+    >
+      <el-input v-model="detailInfo.title" placeholder="请输入通知标题" />
+    </p-item>
+    <p-item
+      label="类型"
+      :showText="props.type === 'view'"
+      :text="getNoticeTypeLabel(detailInfo.type)"
+    >
+      <el-select v-model="detailInfo.type" placeholder="请选择通知类型">
+        <el-option
+          v-for="item in noticeTypeOptions"
+          :key="item.value"
+          :label="item.label"
+          :value="item.value"
+        />
+      </el-select>
+    </p-item>
+    <p-item
+      label="接收人"
+      is-required
+      :showText="props.type === 'view'"
+      :text="getReceiverText()"
+    >
+      <el-select
+        v-model="detailInfo.receiverIds"
+        multiple
+        collapse-tags
+        collapse-tags-tooltip
+        placeholder="请选择接收人"
+      >
+        <el-option
+          v-for="item in userList"
+          :key="item.id"
+          :label="item.name"
+          :value="item.id"
+        />
+      </el-select>
+    </p-item>
+    <p-item
+      label="内容"
+      :showText="props.type === 'view'"
+      :text="detailInfo.content"
+      isTextWrap
+    >
+      <el-input
+        v-model="detailInfo.content"
+        type="textarea"
+        :autosize="{ minRows: 5, maxRows: 20 }"
+        placeholder="请输入通知内容"
+      />
+    </p-item>
   </div>
 </template>
-
-<style scoped lang="scss">
-.detail {
-  .items {
-    display: flex;
-    flex-direction: column;
-
-    .dtItem {
-      width: 100%;
-      margin-bottom: var(--space-4);
-    }
-  }
-}
-</style>

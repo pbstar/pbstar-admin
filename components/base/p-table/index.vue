@@ -15,8 +15,8 @@
       class="table"
       :data="data"
       :row-key="rowKey"
-      :border="true"
-      :stripe="true"
+      :border="!fillHeight"
+      :stripe="!fillHeight"
       :height="fillHeight ? '100%' : undefined"
       :max-height="fillHeight ? undefined : maxHeight"
       show-overflow-tooltip
@@ -200,6 +200,7 @@ watch(
 }
 /* 仅在页面提供确定高度时启用，分页始终在表格滚动区之外。 */
 .fitted {
+  flex: 1;
   display: flex;
   flex-direction: column;
   min-height: 0;

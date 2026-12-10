@@ -1,9 +1,10 @@
 <template>
   <div class="p-title">
-    <div class="tabs">
+    <h1 v-if="title || list.length === 1" class="section-title">{{ title || list[0] }}</h1>
+    <div v-else class="tabs">
       <div v-for="(tab, i) in list" :key="i" :class="[
         'tab',
-        { active: activeTab === i, disabled: list.length === 1 },
+        { active: activeTab === i },
       ]" @click="selectTab(i)">
         {{ tab }}
       </div>
@@ -17,6 +18,7 @@
 <script setup lang="ts">
 import { ref, watch } from "vue";
 const props = defineProps({
+  title: String,
   list: { type: Array, default: () => [] },
   // 当前激活的 tab 下标（受控用法可配合 v-model 使用，非受控用法可不传）
   modelValue: { type: Number, default: 0 },
@@ -34,7 +36,6 @@ watch(
 );
 
 const selectTab = (index: number) => {
-  if (props.list.length === 1) return;
   activeTab.value = index;
   emit("update:modelValue", index);
   emit("change", { value: props.list[index], index });
@@ -48,6 +49,8 @@ const selectTab = (index: number) => {
   justify-content: space-between;
   height: 42px;
   border-bottom: 1px solid var(--c-border);
+
+  .section-title { margin: 0; color: var(--c-text); font-size: var(--font-size-xl); font-weight: 600; }
 
   .tabs {
     display: flex;
@@ -65,7 +68,7 @@ const selectTab = (index: number) => {
         margin-right: 0;
       }
 
-      &:not(.disabled):not(.active):hover {
+      &:not(.active):hover {
         color: var(--c-text3);
       }
 
@@ -77,9 +80,6 @@ const selectTab = (index: number) => {
         border-bottom: 3px solid var(--c-bg-theme);
       }
 
-      &.disabled {
-        cursor: default;
-      }
     }
   }
 

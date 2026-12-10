@@ -18,9 +18,10 @@ const { collapsed, toggleCollapsed } = useSiderCollapse();
         @select="selectNav"
       />
     </div>
-    <div class="collapseBtn" @click="toggleCollapsed">
+    <button type="button" class="collapseBtn" :aria-label="collapsed ? '展开侧栏' : '折叠侧栏'"
+      :aria-expanded="!collapsed" @click="toggleCollapsed">
       <p-icon :name="collapsed ? 'el-icon-Expand' : 'el-icon-Fold'" />
-    </div>
+    </button>
   </div>
 </template>
 
@@ -39,6 +40,9 @@ const { collapsed, toggleCollapsed } = useSiderCollapse();
   }
 
   .collapseBtn {
+    background: transparent;
+    border: 0;
+    border-top: 1px solid var(--c-border-light);
     flex-shrink: 0;
     height: 40px;
     display: flex;

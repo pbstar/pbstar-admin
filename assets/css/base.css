@@ -59,3 +59,26 @@ div::-webkit-scrollbar-track {
   border-radius: 2px;
   background: var(--c-scrollbar-track);
 }
+
+/* 三段式列表中只有表格滚动；字段排列由所在区域统一选择。 */
+.p-list-page {
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4) var(--space-3);
+  background: var(--c-bg);
+}
+.p-form-fields {
+  --field-direction: column;
+  --field-gap: 6px;
+  --field-label-height: auto;
+  --field-label-align: flex-start;
+  --field-label-width: auto;
+  display: grid;
+  gap: var(--space-4);
+}
+
+button:focus-visible { outline: 2px solid var(--c-bg-theme); outline-offset: -2px; }
