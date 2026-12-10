@@ -61,12 +61,12 @@ export default defineConfig({
       "@Passets": "./assets",
     },
   },
-  dev: {
-    setupMiddlewares: (middlewares, server) => {
-      if (mock && server.environments.main) middlewares.unshift(mockMiddleware);
-    },
-  },
   server: {
+    setup: ({ action, environments, server }) => {
+      if (action === "dev" && mock && environments.main) {
+        server.middlewares.use(mockMiddleware(rawPublicVars.PUBLIC_FREE_LOGIN === "T"));
+      }
+    },
     proxy: {
       "/api": {
         target: proxyToMain ? "http://localhost:8800" : PUBLIC_API_BASE_URL,

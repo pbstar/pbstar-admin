@@ -16,7 +16,9 @@ async function readParams(req: IncomingMessage, url: URL) {
   return JSON.parse(Buffer.concat(chunks).toString() || "{}");
 }
 
-export async function mockMiddleware(req: IncomingMessage, res: ServerResponse, next: () => void) {
+export const mockMiddleware = (freeLogin: boolean) => async (
+  req: IncomingMessage, res: ServerResponse, next: () => void,
+) => {
   const url = new URL(req.url || "/", "http://localhost");
   if (!url.pathname.startsWith("/api/")) return next();
   const handler = findHandler(req.method || "GET", url.pathname.slice(4));
@@ -24,7 +26,7 @@ export async function mockMiddleware(req: IncomingMessage, res: ServerResponse, 
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   try {
     const token = String(req.headers.token || "");
-    const userId = Number(/^mock-token-(\d+)$/.exec(token)?.[1] || 0);
+    const userId = Number(/^mock-token-(\d+)$/.exec(token)?.[1] || (!token && freeLogin ? 1 : 0));
     const result = handler(await readParams(req, url), userId);
     res.end(JSON.stringify(result));
   } catch (error) {
@@ -32,4 +34,4 @@ export async function mockMiddleware(req: IncomingMessage, res: ServerResponse, 
     res.statusCode = 500;
     res.end(JSON.stringify({ code: 500, msg: "mock 请求失败", data: null }));
   }
-}
+};
