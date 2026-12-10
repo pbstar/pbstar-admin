@@ -146,7 +146,10 @@ const handleServe = async (mode: "dev" | "build", appsArg?: string) => {
     // 外部子应用未初始化（git submodule 未拉取）时给出友好提示并跳过，而非让 rsbuild 报错
     const selected = apps.filter(app => appKeys.includes(app.appKey));
     const uninitialized = selected.filter(isAbsentExternal).map(app => app.appKey);
-    if (!isDev) selected.forEach(validateReleaseApp);
+    if (!isDev) {
+      const includesMain = appKeys.includes("main");
+      for (const app of includesMain ? apps : selected) validateReleaseApp(app, includesMain);
+    }
     uninitialized.forEach((appKey) => {
       warn(
         `外部子应用 "${appKey}" 尚未初始化，已跳过。请先执行 git submodule update --init 拉取代码。`,
