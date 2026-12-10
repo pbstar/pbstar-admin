@@ -56,7 +56,8 @@ const handleDep = async (mode: "add" | "remove") => {
     // 复用 pnpm run 提供的 JS 入口，Windows 也无需经 cmd.exe 转义包名。
     const pnpm = process.env.npm_execpath;
     if (!pnpm) throw Error("请通过 pnpm run 启动依赖管理命令");
-    execFileSync(process.execPath, [pnpm, ...args], { stdio: "inherit", cwd: ROOT });
+    const jsEntry = /\.(?:cjs|mjs|js)$/i.test(pnpm);
+    execFileSync(jsEntry ? process.execPath : pnpm, jsEntry ? [pnpm, ...args] : args, { stdio: "inherit", cwd: ROOT });
   } catch (err) {
     fail("操作失败：");
     console.error(err);
@@ -64,14 +65,7 @@ const handleDep = async (mode: "add" | "remove") => {
   }
 };
 
-program
-  .version("1.0.0")
-  .description("管理依赖包")
-  .command("add")
-  .description("添加依赖包")
-  .action(() => handleDep("add"))
-  .command("remove")
-  .description("移除依赖包")
-  .action(() => handleDep("remove"));
-
+program.version("1.0.0").description("管理依赖包");
+program.command("add").description("添加依赖包").action(() => handleDep("add"));
+program.command("remove").description("移除依赖包").action(() => handleDep("remove"));
 program.parse(process.argv);
