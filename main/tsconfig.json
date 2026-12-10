@@ -1,13 +1,5 @@
 {
-  "extends": "../tsconfig.base.json",
-  "compilerOptions": {
-    "paths": {
-      "@/*": ["./src/*"],
-      "@Pcomponents": ["../components/index.ts"],
-      "@Pcomponents/*": ["../components/*"],
-      "@Passets/*": ["../assets/*"]
-    }
-  },
+  "extends": "../tsconfig.json",
   "include": [
     "src/**/*",
     "src/**/*.vue",
