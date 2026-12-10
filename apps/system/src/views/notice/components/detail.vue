@@ -75,6 +75,8 @@ defineExpose({
         <p-item
           class="dtItem"
           label="标题"
+          label-width="64px"
+          is-required
           :showText="detailType === 'view'"
           :text="detailInfo.title"
         >
@@ -83,6 +85,7 @@ defineExpose({
         <p-item
           class="dtItem"
           label="类型"
+          label-width="64px"
           :showText="detailType === 'view'"
           :text="getNoticeTypeLabel(detailInfo.type)"
         >
@@ -98,6 +101,8 @@ defineExpose({
         <p-item
           class="dtItem"
           label="接收人"
+          label-width="64px"
+          is-required
           :showText="detailType === 'view'"
           :text="getReceiverText()"
         >
@@ -119,6 +124,7 @@ defineExpose({
         <p-item
           class="dtItem"
           label="内容"
+          label-width="64px"
           :showText="detailType === 'view'"
           :text="detailInfo.content"
           isTextWrap
@@ -126,7 +132,7 @@ defineExpose({
           <el-input
             v-model="detailInfo.content"
             type="textarea"
-            :rows="4"
+            :autosize="{ minRows: 5, maxRows: 20 }"
             placeholder="请输入通知内容"
           />
         </p-item>
@@ -143,7 +149,7 @@ defineExpose({
 
     .dtItem {
       width: 100%;
-      margin-bottom: 10px;
+      margin-bottom: var(--space-4);
     }
   }
 }

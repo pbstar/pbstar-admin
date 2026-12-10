@@ -6,6 +6,7 @@ const props = defineProps({
     type: String,
     default: "查询条件",
   },
+  compact: Boolean,
   showReset: {
     type: Boolean,
     default: true,
@@ -18,8 +19,8 @@ const showSearch = ref(true);
 </script>
 
 <template>
-  <div class="search">
-    <div class="searchTitle">
+  <div class="search" :class="{ compact }">
+    <div v-if="!compact" class="searchTitle">
       <span class="searchTitleText">{{ props.title }}</span>
       <el-button
         type="primary"
@@ -31,9 +32,9 @@ const showSearch = ref(true);
       </el-button>
     </div>
 
-    <div class="searchContent" v-show="showSearch">
+    <div class="searchContent" v-show="compact || showSearch">
       <slot></slot>
-      <div class="searchPlaceholder"></div>
+      <div v-if="!compact" class="searchPlaceholder"></div>
       <div class="searchBtn">
         <el-button type="primary" plain @click="emits('search')"
           >搜索</el-button
@@ -41,7 +42,7 @@ const showSearch = ref(true);
         <el-button v-show="showReset" @click="emits('reset')">重置</el-button>
       </div>
     </div>
-    <div v-show="!showSearch" class="searchContentNo"></div>
+    <div v-show="!compact && !showSearch" class="searchContentNo"></div>
   </div>
 </template>
 
@@ -96,5 +97,11 @@ const showSearch = ref(true);
   .searchContentNo {
     height: var(--space-1);
   }
+}
+.search.compact {
+  padding: 0;
+  border: 0;
+  .searchContent { align-items: center; gap: var(--space-3); }
+  .searchBtn { position: static; width: auto; }
 }
 </style>
