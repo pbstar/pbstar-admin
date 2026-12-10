@@ -36,16 +36,16 @@ export function useMicroApp() {
     sharedStore.patchSharedState(state);
   };
 
-  // 处理主应用下发的子应用内部路由跳转
+  // 宿主已记录这次导航，iframe 只同步当前页，避免新增联合会话历史条目。
   const handleSubappRouteChange = (obj: { appKey?: string; path?: string }) => {
     if (obj?.path && obj.appKey === window.$wujie?.bus.id) {
-      router.push(obj.path);
+      router.replace(obj.path);
     }
   };
 
   const wujie = window.$wujie;
   if (wujie?.props.sharedPinia) sharedStore.patchSharedState(wujie.props.sharedPinia);
-  if (wujie?.props.path) router.push(wujie.props.path);
+  if (wujie?.props.path) router.replace(wujie.props.path);
 
   wujie?.bus.$on(BUS_EVENTS.SHARED_STATE_SYNC, handleSharedSync);
   wujie?.bus.$on(BUS_EVENTS.SUBAPP_ROUTE_CHANGE, handleSubappRouteChange);
