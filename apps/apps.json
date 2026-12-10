@@ -3,18 +3,27 @@
     "appKey": "system",
     "appType": "in",
     "devPort": 8801,
-    "proUrl": "http://pbstar-admin-system.pbstar.cn/"
+    "proUrl": "http://pbstar-admin-system.pbstar.cn/",
+    "name": "系统应用",
+    "icon": "el-icon-setting",
+    "group": "内置应用"
   },
   {
     "appKey": "example",
     "appType": "in",
     "devPort": 8802,
-    "proUrl": "http://pbstar-admin-example.pbstar.cn/"
+    "proUrl": "http://pbstar-admin-example.pbstar.cn/",
+    "name": "示例应用",
+    "icon": "el-icon-menu",
+    "group": "内置应用"
   },
   {
     "appKey": "out-app",
     "appType": "out",
     "devPort": 8803,
-    "proUrl": "http://pbstar-admin-out-app.pbstar.cn/"
+    "proUrl": "http://pbstar-admin-out-app.pbstar.cn/",
+    "name": "外部应用",
+    "icon": "el-icon-link",
+    "group": "内置应用"
   }
 ]

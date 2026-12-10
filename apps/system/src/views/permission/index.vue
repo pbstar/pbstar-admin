@@ -77,7 +77,7 @@ const initTable = () => {
   const params: PermissionListParams = {
     ...searchValue.value,
   };
-  if (currentNode.value && !currentNode.value.startsWith("group")) {
+  if (currentNode.value && !currentNode.value.startsWith("group_")) {
     params.appKey = currentNode.value;
   }
   tableData.value = [];
@@ -118,7 +118,7 @@ const handleDelete = (row: PermissionItem) => {
     .catch(() => {});
 };
 const handleAdd = () => {
-  if (!currentNode.value || currentNode.value?.startsWith("group")) {
+  if (!currentNode.value || currentNode.value?.startsWith("group_")) {
     ElMessage.error("请先选择应用");
     return;
   }
