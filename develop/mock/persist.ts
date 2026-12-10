@@ -1,14 +1,10 @@
+import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { users } from "./data/user";
 import { roles } from "./data/role";
 import { permissions } from "./data/permission";
 import { persons } from "./data/person";
 import { notices, noticeReads } from "./data/notice";
-
-/** mock 总开关：仅开发环境 + PUBLIC_MOCK=T 时生效，生产环境永久关闭 */
-export const isMockEnabled = import.meta.env.DEV && import.meta.env.PUBLIC_MOCK === "T";
-
-/** localStorage 持久化键，重置时只需删除该键再刷新即可重新种子化 */
-const STORAGE_KEY = "p_mock_data";
 
 type MockData = {
   users: typeof users;
@@ -35,21 +31,24 @@ function restore(data: Partial<MockData>) {
   replace(noticeReads, data.noticeReads);
 }
 
-export function persist() {
-  if (!isMockEnabled) return;
-  localStorage.setItem(
-    STORAGE_KEY,
-    JSON.stringify({ users, roles, permissions, persons, notices, noticeReads }),
-  );
-}
+const state = { users, roles, permissions, persons, notices, noticeReads };
+const file = resolve(process.env.PBSTAR_MOCK_FILE || "develop/.mock-data.json");
+let loaded = false;
 
-// 模块加载时初始化：首次加载把种子写入 localStorage，之后从 localStorage 恢复上次的改动
-if (isMockEnabled) {
+export function transact<T>(operation: () => T, write: boolean): T {
+  if (!loaded) {
+    if (existsSync(file)) restore(JSON.parse(readFileSync(file, "utf8")));
+    loaded = true;
+  }
+  if (!write) return operation();
+  const before = structuredClone(state);
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) restore(JSON.parse(raw) as Partial<MockData>);
-    else persist();
-  } catch {
-    persist(); // 数据损坏：覆盖旧值，重新写入当前种子数据
+    const result = operation();
+    writeFileSync(file + ".tmp", JSON.stringify(state), { mode: 0o600 });
+    renameSync(file + ".tmp", file);
+    return result;
+  } catch (error) {
+    restore(before);
+    throw error;
   }
 }

@@ -32,7 +32,8 @@ const startDevServers = (commands: string[]): void => {
 
   const children = commands.map((command) => {
     const [cmd, ...args] = command.split(" ");
-    const child = spawn(cmd, args, { stdio: "inherit", cwd: ROOT, shell: isWin });
+    const env = { ...process.env, PBSTAR_DEV_APP: args[args.indexOf("--environment") + 1] };
+    const child = spawn(cmd, args, { stdio: "inherit", cwd: ROOT, shell: isWin, env });
 
     // 无监听时子进程启动崩溃（如 ENOENT）会被静默吞掉，用户只看到端口不通
     child.on("error", (err) => {

@@ -8,7 +8,6 @@ import {
   findById,
   nextId,
 } from "../utils";
-import { getCurrentUserId } from "./main";
 
 /**
  * 通知记录：定向发送，receiverIds 为接收人用户 id 列表
@@ -162,8 +161,7 @@ export function deleteNotices(data: { idList?: number[] }) {
 }
 
 /** 当前用户可见的通知：接收人命中，按创建时间倒序，默认取最近 10 条 */
-export function getMyList(data: { limit?: number } = {}) {
-  const userId = getCurrentUserId();
+export function getMyList(data: { limit?: number }, userId: number) {
   if (!userId) return fail("登录已失效，请重新登录");
   const list = notices
     .filter((n) => n.receiverIds.includes(userId))
@@ -174,8 +172,7 @@ export function getMyList(data: { limit?: number } = {}) {
 }
 
 /** 当前用户未读数（铃铛轮询接口，响应体保持最小） */
-export function getUnreadCount() {
-  const userId = getCurrentUserId();
+export function getUnreadCount(_data: unknown, userId: number) {
   if (!userId) return fail("登录已失效，请重新登录");
   const count = notices.filter(
     (n) => n.receiverIds.includes(userId) && !isReadBy(n.id, userId),
@@ -184,8 +181,7 @@ export function getUnreadCount() {
 }
 
 /** 单条标记已读（重复标记幂等） */
-export function markRead(data: { id: number }) {
-  const userId = getCurrentUserId();
+export function markRead(data: { id: number }, userId: number) {
   if (!userId) return fail("登录已失效，请重新登录");
   const notice = findById(notices, data?.id);
   if (!notice) return fail("通知不存在");
@@ -202,8 +198,7 @@ export function markRead(data: { id: number }) {
 }
 
 /** 当前用户全部标记已读 */
-export function markAllRead() {
-  const userId = getCurrentUserId();
+export function markAllRead(_data: unknown, userId: number) {
   if (!userId) return fail("登录已失效，请重新登录");
   notices
     .filter((n) => n.receiverIds.includes(userId) && !isReadBy(n.id, userId))

@@ -2,6 +2,7 @@ import { defineConfig, loadEnv } from "@rsbuild/core";
 import type { EnvironmentConfig } from "@rsbuild/core";
 import { pluginVue } from "@rsbuild/plugin-vue";
 import { pluginSass } from "@rsbuild/plugin-sass";
+import { mockMiddleware } from "./develop/mock/middleware";
 import { distZipPlugin } from "./develop/plugins/distZipPlugin";
 import apps from "./apps/apps.json" with { type: "json" };
 
@@ -9,6 +10,9 @@ import apps from "./apps/apps.json" with { type: "json" };
 const { rawPublicVars } = loadEnv();
 const PUBLIC_TITLE = rawPublicVars.PUBLIC_TITLE;
 const PUBLIC_API_BASE_URL = rawPublicVars.PUBLIC_API_BASE_URL;
+
+const mock = rawPublicVars.PUBLIC_MOCK === "T";
+const proxyToMain = mock && process.env.PBSTAR_DEV_APP && process.env.PBSTAR_DEV_APP !== "main";
 
 const createAppConfig = (app: { appKey: string }): EnvironmentConfig => {
   const basePath = `./apps/${app.appKey}`;
@@ -57,11 +61,16 @@ export default defineConfig({
       "@Passets": "./assets",
     },
   },
+  dev: {
+    setupMiddlewares: (middlewares, server) => {
+      if (mock && server.environments.main) middlewares.unshift(mockMiddleware);
+    },
+  },
   server: {
     proxy: {
       "/api": {
-        target: PUBLIC_API_BASE_URL,
-        pathRewrite: { "^/api": "" },
+        target: proxyToMain ? "http://localhost:8800" : PUBLIC_API_BASE_URL,
+        pathRewrite: proxyToMain ? undefined : { "^/api": "" },
         changeOrigin: true,
       },
     },

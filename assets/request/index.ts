@@ -2,8 +2,6 @@ import axios from "axios";
 import type { AxiosRequestConfig } from "axios";
 import { ElMessage } from "element-plus";
 import { BUS_EVENTS } from "../stores/shared";
-import { isMockEnabled } from "../../develop/mock/persist";
-import { matchMock } from "../../develop/mock";
 
 declare module "axios" {
   export interface AxiosRequestConfig {
@@ -107,11 +105,6 @@ service.interceptors.response.use(
 );
 
 const request = async <T = unknown>(config: AxiosRequestConfig): Promise<Res<T>> => {
-  const mockRes = isMockEnabled
-    ? matchMock(config.method || "get", config.url || "", config.params ?? config.data)
-    : null;
-  if (mockRes) return mockRes as Promise<Res<T>>;
-
   const baseURL = config.url?.startsWith("http") ? "" : "/api";
 
   const response = await service({

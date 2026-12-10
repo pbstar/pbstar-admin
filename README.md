@@ -85,7 +85,7 @@ pnpm run create
 ├── main                        # 主应用（wujie 容器）
 ├── develop                     # 开发模块（CLI + 接口 mock）
 │ ├── cli                       # CLI：create/dev/build/add/remove/check
-│ └── mock                      # 接口 mock（可持久化到 localStorage）
+│ └── mock                      # 接口 mock（主应用开发服务提供，写入本地 JSON）
 ├── .env.example                # 环境变量模板（本地 .env 为 gitignore）
 ├── .gitignore                  # git忽略文件
 ├── .gitmodules                 # git子模块配置
@@ -112,3 +112,5 @@ pnpm run create
 ### 📚 灵感采集
 
 - [vue-vben-admin](https://github.com/vbenjs/vue-vben-admin)、[Geeker-Admin](https://github.com/HalseySpicy/Geeker-Admin)、[gi-demo](https://github.com/lin-97/gi-demo)、[teek-design-vue3](https://github.com/Kele-Bingtang/teek-design-vue3)
+
+开发时启用 `PUBLIC_MOCK=T` 后，各应用的 `/api` 请求共用主应用开发服务。首次使用从种子数据开始，旧浏览器的 `p_mock_data` 保留在原处。数据写入忽略提交的 `develop/.mock-data.json`，停服后移走该文件可重置。可用 `PBSTAR_MOCK_FILE` 指定独立测试数据文件。
