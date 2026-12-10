@@ -1,11 +1,7 @@
 <template>
-  <canvas
-    class="captchaCanvas"
-    ref="captchaCanvas"
-    :width="contentWidth"
-    :height="contentHeight"
-    @click="generateCaptcha"
-  ></canvas>
+  <button type="button" class="captcha-refresh" aria-label="更换验证码" title="更换验证码" @click="generateCaptcha">
+    <canvas ref="captchaCanvas" :width="contentWidth" :height="contentHeight"></canvas>
+  </button>
 </template>
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
@@ -133,9 +129,14 @@ onMounted(() => {
   generateCaptcha();
 });
 </script>
-<style scoped lang="scss">
-.captchaCanvas {
-  background-color: #fff;
+<style scoped>
+.captcha-refresh {
+  display: grid;
+  place-items: center;
+  padding: 0 4px;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md);
+  background: var(--c-bg-box);
   cursor: pointer;
 }
 </style>

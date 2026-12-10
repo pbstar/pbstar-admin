@@ -39,7 +39,7 @@ const mainConfig: EnvironmentConfig = {
   html: {
     template: "./main/src/assets/html/index.html",
     title: PUBLIC_TITLE,
-    favicon: "./main/src/assets/imgs/logo.png",
+    favicon: "./main/src/assets/imgs/logo.svg",
   },
   source: {
     entry: { index: "./main/src/main.ts" },

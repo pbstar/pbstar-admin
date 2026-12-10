@@ -18,7 +18,7 @@ async function signOut() {
 <template>
   <header class="topbar">
     <RouterLink class="brand" :to="HOME_PATH" :aria-label="title + ' 首页'">
-      <img src="@/assets/imgs/logo.png" alt="" width="30" height="30" />
+      <img src="@/assets/imgs/logo.svg" alt="" width="30" height="30" />
       <span>{{ title }}</span>
     </RouterLink>
     <AppSelect />
