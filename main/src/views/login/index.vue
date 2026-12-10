@@ -1,275 +1,147 @@
-<template>
-  <div class="login-container">
-    <!-- 左侧品牌区：拆分为 BrandPanel 子组件 -->
-    <BrandPanel :title="title" :year="year" />
-
-    <!-- 右侧表单区 -->
-    <div class="login-form-panel">
-      <div class="formInner">
-        <div class="top">
-          <h3>欢迎回来</h3>
-          <p>请使用您的账号登录系统</p>
-        </div>
-        <div class="formBox">
-          <el-input
-            v-model="loginForm.username"
-            placeholder="请输入账号"
-            clearable
-          >
-            <template #prefix>
-              <p-icon name="el-icon-user" />
-            </template>
-          </el-input>
-          <el-input
-            v-model="loginForm.password"
-            placeholder="请输入密码"
-            type="password"
-            show-password
-          >
-            <template #prefix>
-              <p-icon name="el-icon-lock" />
-            </template>
-          </el-input>
-          <el-input v-model="loginForm.captcha" placeholder="请输入验证码">
-            <template #prefix>
-              <p-icon name="el-icon-postcard" />
-            </template>
-            <template #suffix>
-              <p-verificationCode
-                identifyCodes="23456789"
-                @changeCode="changeCode"
-              />
-            </template>
-          </el-input>
-          <el-button type="primary" @click="handleSubmit"> 登 录 </el-button>
-        </div>
-        <!-- 演示账号卡片：点击自动填充，方便体验 -->
-        <div class="demo-card">
-          <div class="demo-title">
-            <p-icon name="el-icon-InfoFilled" :size="14" />
-            <span>演示账号（点击填充）</span>
-          </div>
-          <div class="demo-users">
-            <button
-              v-for="item in demoUsers"
-              :key="item.username"
-              type="button"
-              class="demo-user"
-              @click="fillDemoUser(item)"
-            >
-              <span class="role">{{ item.label }}</span>
-              <span class="cred">{{ item.username }} / {{ item.password }}</span>
-            </button>
-          </div>
-        </div>
-      </div>
-      <div class="login-footer">京ICP备2025125905号</div>
-    </div>
-  </div>
-</template>
 <script setup lang="ts">
-import { ref } from "vue";
+import { reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import { ElMessage } from "element-plus";
-import { pIcon, pVerificationCode } from "@Pcomponents";
-import { login } from "@/api";
+import { pVerificationCode } from "@Pcomponents";
 import useSharedStore from "@Passets/stores/shared";
-import BrandPanel from "./components/BrandPanel.vue";
+import { login } from "@/api";
+import logo from "@/assets/imgs/logo.svg";
 
-const sharedStore = useSharedStore();
-const router = useRouter();
-
-// 页面标题与版权年份（静态值，无需响应式）
-const title = import.meta.env.PUBLIC_TITLE ?? "";
+const title = import.meta.env.PUBLIC_TITLE || "PbstarAdmin";
 const year = new Date().getFullYear();
-
+const shared = useSharedStore();
+const router = useRouter();
+const form = reactive({ username: "", password: "", captcha: "" });
+const submitting = ref(false);
+const code = ref("");
 const demoUsers = [
-  { label: "超管", username: "admin", password: "123456" },
-  { label: "管理员", username: "common", password: "123456" },
-  { label: "用户", username: "user", password: "123456" },
+  { name: "超级管理员", username: "admin" },
+  { name: "管理员", username: "common" },
+  { name: "普通用户", username: "user" },
 ];
 
-let code = "";
-const changeCode = (e: string) => {
-  code = e;
-};
-
-const loginForm = ref({
-  username: "",
-  password: "",
-  captcha: "",
-});
-
-const fillDemoUser = (item: { username: string; password: string }) => {
-  loginForm.value.username = item.username;
-  loginForm.value.password = item.password;
-};
-
-const validateForm = () => {
-  if (!loginForm.value.username) {
-    ElMessage.error("请输入账号");
-    return false;
-  }
-  if (!loginForm.value.password) {
-    ElMessage.error("请输入密码");
-    return false;
-  }
-  if (!loginForm.value.captcha) {
-    ElMessage.error("请输入验证码");
-    return false;
-  }
-  if (loginForm.value.captcha !== code) {
-    ElMessage.error("验证码错误");
-    return false;
-  }
-  return true;
-};
-
-const handleSubmit = async () => {
-  if (!validateForm()) return;
-  const res = await login({
-    username: loginForm.value.username,
-    password: loginForm.value.password,
-  });
-  if (res.code === 200 && res.data) {
-    localStorage.setItem("p_token", res.data.token);
-    sharedStore.setUserInfo(res.data);
-    router.push({ path: "/" });
-    ElMessage.success("登录成功");
-  } else {
-    ElMessage.error(res.msg);
-  }
-};
-</script>
-<style scoped lang="scss">
-.login-container {
-  display: flex;
-  height: 100vh;
-  width: 100vw;
-  background-color: var(--c-bg);
-  overflow: hidden;
+function fillDemoUser(username: string) {
+  form.username = username;
+  form.password = "123456";
 }
 
-/* ========== 右侧表单区 ========== */
-.login-form-panel {
-  flex: 1;
-  height: 100%;
+function validationMessage() {
+  if (!form.username) return "请输入账号";
+  if (!form.password) return "请输入密码";
+  if (!form.captcha) return "请输入验证码";
+  if (form.captcha !== code.value) return "验证码错误";
+}
+
+async function submit() {
+  if (submitting.value) return;
+  const message = validationMessage();
+  if (message) return ElMessage.error(message);
+  submitting.value = true;
+  try {
+    const { code, data, msg } = await login({ username: form.username, password: form.password });
+    if (code !== 200 || !data) return ElMessage.error(msg || "登录失败");
+    localStorage.setItem("p_token", data.token);
+    shared.setUserInfo(data);
+    await router.push("/");
+    ElMessage.success("登录成功");
+  } finally {
+    submitting.value = false;
+  }
+}
+</script>
+
+<template>
+  <main class="login">
+    <div class="login-panel">
+      <section class="access" aria-labelledby="login-heading">
+        <div class="identity"><img :src="logo" alt="" width="30" height="30" />{{ title }}</div>
+        <h1 id="login-heading">账号登录</h1>
+        <form class="login-form" @submit.prevent="submit">
+          <label for="login-username">账号</label>
+          <el-input id="login-username" v-model="form.username" name="username"
+            autocomplete="username" placeholder="请输入账号" clearable />
+          <label for="login-password">密码</label>
+          <el-input id="login-password" v-model="form.password" name="password" type="password"
+            autocomplete="current-password" placeholder="请输入密码" show-password />
+          <label for="login-captcha">验证码</label>
+          <div class="captcha">
+            <el-input id="login-captcha" v-model="form.captcha" name="captcha" inputmode="numeric"
+              autocomplete="off" placeholder="请输入图中数字" />
+            <p-verification-code identify-codes="23456789" @change-code="code = $event" />
+          </div>
+          <el-button class="submit" type="primary" native-type="submit" :loading="submitting">登录</el-button>
+          <div class="demo" role="group" aria-label="填充演示账号">
+            <span>演示账号</span>
+            <button v-for="user in demoUsers" :key="user.username" type="button"
+              :title="'填充 ' + user.username" @click="fillDemoUser(user.username)">{{ user.name }}</button>
+          </div>
+        </form>
+      </section>
+    </div>
+    <footer>© {{ year }} {{ title }} <span>京ICP备2025125905号</span></footer>
+  </main>
+</template>
+
+<style scoped>
+.login {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  gap: var(--space-5);
+  min-height: 100dvh;
+  padding: clamp(24px, 6vh, 64px) 16px var(--space-5);
+  color: var(--c-text);
+  background: radial-gradient(ellipse at 50% 30%, #fff, transparent 65%), var(--c-bg-box);
+}
+.login-panel {
+  align-self: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  width: min(100%, 1024px);
+  overflow: hidden;
+  border: 1px solid var(--c-border);
+  border-radius: 18px;
+  background: var(--c-bg);
+  box-shadow: 0 14px 50px -24px #23345233;
+}
+.login-panel::before {
+  content: "";
+  background: #dce8f3 url("@/assets/imgs/login-workspace.jpg") 12% center / cover no-repeat;
+}
+.access { padding: clamp(32px, 4.5vw, 64px); }
+.identity { display: flex; align-items: center; gap: 9px; font-size: 17px; font-weight: 600; }
+h1 { margin: var(--space-6) 0 var(--space-5); font-size: 26px; font-weight: 650; line-height: 1.25; }
+.login-form { display: grid; }
+label { margin-bottom: 7px; font-size: var(--font-size-sm); font-weight: 550; }
+label:not(:first-of-type) { margin-top: var(--space-4); }
+.login-form :deep(.el-input__wrapper) { height: 42px; border-radius: var(--radius-md); }
+.captcha { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); }
+.submit.el-button { height: 42px; margin-top: var(--space-5); border-radius: var(--radius-md); font-weight: 600; }
+.demo {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  position: relative;
-  padding: var(--space-6);
-
-  .formInner {
-    width: 380px;
-    max-width: 100%;
-
-    .top {
-      margin-bottom: var(--space-6);
-      h3 {
-        font-size: 26px;
-        font-weight: 700;
-        color: var(--c-text);
-        letter-spacing: 0.5px;
-      }
-      p {
-        margin-top: var(--space-2);
-        font-size: var(--font-size-md);
-        color: var(--c-text2);
-      }
-    }
-  }
-
-  :deep(.el-input) {
-    margin-top: var(--space-4);
-    --el-input-bg-color: #f5f7fa;
-    .el-input__wrapper {
-      border-radius: var(--radius-md);
-    }
-  }
-  :deep(.el-input__inner),
-  :deep(.el-input__prefix),
-  :deep(.el-input__suffix),
-  :deep(.el-input__wrapper),
-  :deep(.el-button) {
-    height: 44px;
-  }
-  :deep(.el-input__prefix) {
-    color: var(--c-text2);
-  }
-  :deep(.el-button) {
-    margin-top: var(--space-5);
-    width: 100%;
-    font-size: var(--font-size-md);
-    font-weight: 600;
-    letter-spacing: 6px;
-    border: none;
-    border-radius: var(--radius-md);
-    background: linear-gradient(90deg, #2563eb, #1d4ed8);
-    transition: opacity 0.2s, transform 0.1s;
-    &:hover {
-      opacity: 0.9;
-    }
-    &:active {
-      transform: scale(0.99);
-    }
-  }
-
-  /* 演示账号卡片 */
-  .demo-card {
-    margin-top: var(--space-5);
-    padding: var(--space-4) var(--space-2);
-    border: 1px dashed var(--c-border);
-    border-radius: var(--radius-md);
-    background: var(--c-bg-box);
-    .demo-title {
-      display: flex;
-      align-items: center;
-      gap: var(--space-1);
-      font-size: var(--font-size-xs);
-      color: var(--c-text2);
-      :deep(.el-icon) {
-        color: var(--c-text3);
-      }
-    }
-    .demo-users {
-      margin-top: var(--space-2);
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: var(--space-2);
-      .demo-user {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 2px;
-        padding: var(--space-2);
-        border: none;
-        border-radius: var(--radius-sm);
-        background: var(--c-bg);
-        cursor: pointer;
-        .role {
-          font-size: var(--font-size-xs);
-          color: var(--c-text3);
-          font-weight: 600;
-        }
-        .cred {
-          text-wrap: nowrap;
-          font-size: var(--font-size-xs);
-          color: var(--c-text2);
-        }
-      }
-    }
-  }
-
-  .login-footer {
-    position: absolute;
-    bottom: var(--space-5);
-    left: 0;
-    right: 0;
-    text-align: center;
-    font-size: var(--font-size-xs);
-    color: var(--c-text2);
-  }
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--c-border);
+  color: var(--c-text2);
+  font-size: var(--font-size-xs);
+}
+.demo span { margin-right: auto; }
+.demo button {
+  padding: 4px 2px;
+  background: transparent;
+  border: 0;
+  color: var(--c-text3);
+  font: inherit;
+  cursor: pointer;
+}
+.demo button:hover { text-decoration: underline; }
+footer { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 12px; color: var(--c-text2); font-size: var(--font-size-xs); }
+@media (max-width: 740px) {
+  .login-panel { grid-template-columns: 1fr; max-width: 424px; }
+  .login-panel::before { display: none; }
+  .access { padding: clamp(22px, 6vw, 36px); }
 }
 </style>

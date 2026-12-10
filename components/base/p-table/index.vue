@@ -1,5 +1,5 @@
 <template>
-  <div class="tabulation">
+  <div class="tabulation" :class="{ fitted: fillHeight }">
     <!-- 顶部操作区 -->
     <div class="topBtn" v-if="$slots.topLeft || $slots.topRight">
       <div class="tLeft">
@@ -15,9 +15,10 @@
       class="table"
       :data="data"
       :row-key="rowKey"
-      :border="true"
-      :stripe="true"
-      :max-height="maxHeight"
+      :border="!fillHeight"
+      :stripe="!fillHeight"
+      :height="fillHeight ? '100%' : undefined"
+      :max-height="fillHeight ? undefined : maxHeight"
       show-overflow-tooltip
       @selection-change="handleSelectionChange"
     >
@@ -81,6 +82,7 @@ const props = defineProps({
     type: Boolean,
     default: true,
   },
+  fillHeight: Boolean,
   maxHeight: {
     type: [String, Number],
     default: "800",
@@ -195,5 +197,25 @@ watch(
       }
     }
   }
+}
+/* 仅在页面提供确定高度时启用，分页始终在表格滚动区之外。 */
+.fitted {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  container: fitted-table / inline-size;
+
+  .table { flex: 1; min-height: 0; }
+  .bot { flex: none; }
+  .bRight { width: 100%; }
+  .pagination { justify-content: flex-end; }
+  :deep(.el-pagination__total) { margin-right: auto; }
+}
+
+@container fitted-table (max-width: 850px) {
+  .pagination :deep(.el-pagination__jump) { display: none; }
 }
 </style>

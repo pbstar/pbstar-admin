@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch, onUnmounted, nextTick } from "vue";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { startApp, destroyApp, bus } from "wujie";
 import useSharedStore, { BUS_EVENTS } from "@Passets/stores/shared";
 import type { SharedStateSync } from "@Passets/stores/shared";
@@ -9,97 +9,125 @@ import AppLoadError from "@/components/layout/AppLoadError.vue";
 import { wujieErrorPatchPlugin } from "@/utils/wujiePatches";
 
 const route = useRoute();
+const router = useRouter();
 const sharedStore = useSharedStore();
 
 const subappContainer = ref<HTMLElement | null>(null);
-const currentAppKey = ref("");
-
-// 子应用加载失败空态（状态驱动，替代直接操作 innerHTML）
 const loadFailed = ref(false);
+let currentKey = "";
+const generation = ref(0);
+const reusableApps = new Set<string>();
+let mounted = false;
+let scopedLoading = false;
+const setLoading = (value: boolean) => sharedStore.patchSharedState({ isAppRouteLoading: value });
 
-// 共享状态经 bus 广播到达后，统一走 store 的 patchSharedState 落库
-const handleSharedPiniaChange = (data: SharedStateSync) => {
-  sharedStore.patchSharedState(data);
-};
+function dispose() {
+  generation.value++;
+  if (currentKey && (!mounted || loadFailed.value || !reusableApps.has(currentKey))) {
+    reusableApps.delete(currentKey);
+    destroyApp(currentKey);
+  }
+  mounted = false;
+  scopedLoading = false;
+  currentKey = "";
+  setLoading(false);
+}
 
-const handleRouteChange = () => {
-  const { appKey, appUrl } = route.meta;
-  if (!appKey || !appUrl || !route.query) return;
-  const subPath = (route.query[appKey as string] ?? "") as string;
+function routeToChild() {
+  const path = route.query[currentKey];
+  if (mounted && typeof path === "string") {
+    bus.$emit(BUS_EVENTS.SUBAPP_ROUTE_CHANGE, { appKey: currentKey, path });
+  }
+}
 
-  if (appKey === currentAppKey.value) {
-    bus.$emit(BUS_EVENTS.SUBAPP_ROUTE_CHANGE, { appKey, path: subPath });
-  } else {
-    if (currentAppKey.value) {
-      destroyApp(currentAppKey.value);
+function restoreHostHistory() {
+  // Wujie 重新挂载时会用空 state 改写同步参数，保留宿主当前历史项的位置和前后向地址。
+  const state = router.options.history.state;
+  if (window.history.state === null && state?.current === route.fullPath) {
+    window.history.replaceState(state, "", router.resolve(route.fullPath).href);
+  }
+}
+
+function mountHandlers(id: number, path: unknown) {
+  const active = () => generation.value === id && !loadFailed.value;
+  const onRouteLoading = (value: boolean) => {
+    if (!active()) return;
+    scopedLoading = true;
+    setLoading(value);
+  };
+  const afterMount = (appWindow: Window) => {
+    if (!active()) return;
+    restoreHostHistory();
+    mounted = true;
+    // Wujie 在容器移除时卸载页面；有完整生命周期的应用下次可复用脚本、重新挂载和取数。
+    if (typeof appWindow.__WUJIE_MOUNT === "function" && typeof appWindow.__WUJIE_UNMOUNT === "function") {
+      reusableApps.add(currentKey);
     }
-    currentAppKey.value = appKey as string;
-    startSubApp(appKey as string, appUrl as string, subPath);
-  }
-};
+    if (!scopedLoading) setLoading(false);
+    if (route.query[currentKey] !== path) routeToChild();
+  };
+  const fail = (error: unknown) => {
+    if (!active()) return;
+    restoreHostHistory();
+    console.error(`子应用 ${currentKey} 加载失败`, error);
+    loadFailed.value = true;
+    setLoading(false);
+  };
+  return { onRouteLoading, afterMount, fail };
+}
 
-const startSubApp = (appKey: string, appUrl: string, subPath: string) => {
+async function mountApp(key: string, url: string) {
+  dispose();
+  const id = generation.value;
+  currentKey = key;
   loadFailed.value = false;
-  sharedStore.patchSharedState({ isAppRouteLoading: true });
-
-  nextTick(() => {
-    startApp({
-      name: appKey,
-      url: appUrl,
-      el: subappContainer.value!,
-      sync: true,
+  setLoading(true);
+  await nextTick();
+  const el = subappContainer.value;
+  if (!el || generation.value !== id) return;
+  const path = route.query[key];
+  const { onRouteLoading, afterMount, fail } = mountHandlers(id, path);
+  try {
+    await startApp({
+      name: key, url, el, sync: true,
       plugins: [wujieErrorPatchPlugin],
-      props: {
-        path: subPath,
-        sharedPinia: sharedStore,
-      },
-      beforeLoad: () => {
-        sharedStore.patchSharedState({ isAppRouteLoading: true });
-      },
-      afterMount: () => {
-        // 延迟关闭 loading，确保子应用渲染完成
-        setTimeout(() => {
-          sharedStore.patchSharedState({ isAppRouteLoading: false });
-        }, 200);
-      },
-      loadError: (url, err) => {
-        sharedStore.patchSharedState({ isAppRouteLoading: false });
-        console.error(`子应用【${appKey}】的资源 ${url} 加载失败:`, err);
-        loadFailed.value = true;
-      },
+      props: { path, sharedPinia: sharedStore, onRouteLoading },
+      afterMount,
+      loadError: (_url, error) => fail(error),
     });
-  });
-};
+  } catch (error) {
+    fail(error);
+  }
+}
 
-const handleRetry = () => {
+function syncRoute(retry = false) {
   const { appKey, appUrl } = route.meta;
-  if (!appKey || !appUrl) return;
-  // 加载失败时容器 DOM 可能已被污染，先清空再重新挂载
-  if (currentAppKey.value) {
-    destroyApp(currentAppKey.value);
+  if (typeof appKey !== "string" || typeof appUrl !== "string") return;
+  if (!retry && currentKey === appKey) routeToChild();
+  else void mountApp(appKey, appUrl);
+}
+
+// 已发布的旧子应用仍发送无来源的 loading；新实例挂载期间由宿主独占遮罩。
+function handleSharedSync(data: SharedStateSync) {
+  if (data.userInfo !== undefined) sharedStore.patchSharedState({ userInfo: data.userInfo });
+  if (mounted && !scopedLoading && data.isAppRouteLoading !== undefined) {
+    setLoading(data.isAppRouteLoading);
   }
-  subappContainer.value!.innerHTML = "";
-  const subPath = (route.query[appKey as string] ?? "") as string;
-  currentAppKey.value = appKey as string;
-  startSubApp(appKey as string, appUrl as string, subPath);
-};
+}
 
-bus.$on(BUS_EVENTS.SHARED_STATE_SYNC, handleSharedPiniaChange);
-watch(() => route.fullPath, handleRouteChange, { immediate: true });
-
+bus.$on(BUS_EVENTS.SHARED_STATE_SYNC, handleSharedSync);
+watch(() => route.fullPath, () => syncRoute(), { immediate: true });
 onUnmounted(() => {
-  if (currentAppKey.value) {
-    destroyApp(currentAppKey.value);
-  }
-  currentAppKey.value = "";
-  bus.$off(BUS_EVENTS.SHARED_STATE_SYNC, handleSharedPiniaChange);
+  dispose();
+  reusableApps.forEach(key => destroyApp(key));
+  bus.$off(BUS_EVENTS.SHARED_STATE_SYNC, handleSharedSync);
 });
 </script>
 
 <template>
   <div class="subapp-container">
-    <div v-show="!loadFailed" ref="subappContainer" class="subapp"></div>
-    <AppLoadError v-if="loadFailed" @retry="handleRetry" />
+    <div v-show="!loadFailed" :key="generation" ref="subappContainer" class="subapp"></div>
+    <AppLoadError v-if="loadFailed" @retry="syncRoute(true)" />
     <LayoutLoading />
   </div>
 </template>

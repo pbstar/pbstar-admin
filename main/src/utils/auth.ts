@@ -11,17 +11,18 @@ export const whiteList = ["/login", "/403"];
 export const isFreeLogin =
   import.meta.env.DEV && import.meta.env.PUBLIC_FREE_LOGIN === "T";
 
-/** 免登录或白名单路径：直接放行 */
+/** 白名单路径：直接放行 */
 export const isPublicPath = (path: string) =>
-  isFreeLogin || whiteList.includes(path);
+  whiteList.includes(path);
 
 /**
  * 通过 token 拉取并落库用户信息（进入 /admin 且本地无 userInfo 时调用）
  * @returns true 成功；false 失败（调用方应跳回登录页）
  */
-export const getUserInfo = async (): Promise<boolean> => {
+const restoreUser = async (token: string): Promise<boolean> => {
   try {
     const userRes = await loginByToken();
+    if (localStorage.getItem("p_token") !== token) return false;
     if (userRes.code !== 200 || !userRes.data) {
       ElMessage.error(userRes.msg || "获取用户信息失败");
       return false;
@@ -35,6 +36,17 @@ export const getUserInfo = async (): Promise<boolean> => {
   }
 };
 
+let pending: { token: string; promise: Promise<boolean> } | undefined;
+
+export function getUserInfo(token: string) {
+  if (pending?.token === token) return pending.promise;
+  const promise = restoreUser(token).finally(() => {
+    if (pending?.promise === promise) pending = undefined;
+  });
+  pending = { token, promise };
+  return promise;
+}
+
 /**
  * 退出登录：清除本地登录态并跳转登录页（同步通知子应用清空用户信息）
  * 需在组件生命周期内调用（依赖当前激活的 pinia 实例）
@@ -42,7 +54,7 @@ export const getUserInfo = async (): Promise<boolean> => {
 export function logout() {
   localStorage.removeItem("p_token");
   useSharedStore().setUserInfo(null);
-  useAppsStore().setAppKey();
+  useAppsStore().appKey = "";
   bus.$emit(BUS_EVENTS.SHARED_STATE_SYNC, { userInfo: null });
   router.push({ path: "/login" });
 }

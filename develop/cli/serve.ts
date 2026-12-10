@@ -1,6 +1,4 @@
-import { existsSync, readdirSync } from "fs";
-import { join, dirname } from "path";
-import { fileURLToPath } from "url";
+import { root as ROOT, validateRegistry, isAbsentExternal, validateReleaseApp } from "./registry";
 import { execSync, spawn, spawnSync } from "child_process";
 import { checkbox } from "@inquirer/prompts";
 import { program } from "commander";
@@ -8,20 +6,8 @@ import chalk from "chalk";
 import apps from "../../apps/apps.json" with { type: "json" };
 import { banner, divider, ok, warn, fail, urlRow, padRight } from "./ui";
 
-// 仓库根目录：由 import.meta.url 推导，避免依赖进程 cwd（参照 check.ts）
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../");
-
+validateRegistry(apps);
 const allAppKeys = ["main", ...apps.map((item) => item.appKey)];
-
-/**
- * 未执行 `git submodule update --init` 时目录为空，直接启动会报出不直观的构建错误
- */
-const isUninitializedSubmodule = (appKey: string): boolean => {
-  const app = apps.find((item) => item.appKey === appKey);
-  if (!app || app.appType !== "out") return false;
-  const appPath = join(ROOT, "apps", appKey);
-  return !existsSync(appPath) || readdirSync(appPath).length === 0;
-};
 
 /**
  * @param isSingle 是否单选（仅 dev 模式主应用据此决定是否自动打开浏览器）
@@ -46,7 +32,8 @@ const startDevServers = (commands: string[]): void => {
 
   const children = commands.map((command) => {
     const [cmd, ...args] = command.split(" ");
-    const child = spawn(cmd, args, { stdio: "inherit", cwd: ROOT, shell: isWin });
+    const env = { ...process.env, PBSTAR_DEV_APP: args[args.indexOf("--environment") + 1] };
+    const child = spawn(cmd, args, { stdio: "inherit", cwd: ROOT, shell: isWin, env });
 
     // 无监听时子进程启动崩溃（如 ENOENT）会被静默吞掉，用户只看到端口不通
     child.on("error", (err) => {
@@ -158,7 +145,12 @@ const handleServe = async (mode: "dev" | "build", appsArg?: string) => {
     }
 
     // 外部子应用未初始化（git submodule 未拉取）时给出友好提示并跳过，而非让 rsbuild 报错
-    const uninitialized = appKeys.filter(isUninitializedSubmodule);
+    const selected = apps.filter(app => appKeys.includes(app.appKey));
+    const uninitialized = selected.filter(isAbsentExternal).map(app => app.appKey);
+    if (!isDev) {
+      const includesMain = appKeys.includes("main");
+      for (const app of includesMain ? apps : selected) validateReleaseApp(app, includesMain);
+    }
     uninitialized.forEach((appKey) => {
       warn(
         `外部子应用 "${appKey}" 尚未初始化，已跳过。请先执行 git submodule update --init 拉取代码。`,

@@ -2,6 +2,7 @@
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
     "paths": {
+      "@/*": ["${configDir}/src/*"],
       "@Pcomponents": ["./components/index.ts"],
       "@Pcomponents/*": ["./components/*"],
       "@Passets/*": ["./assets/*"]

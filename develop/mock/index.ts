@@ -1,5 +1,5 @@
-import type { Res } from "@Passets/request";
-import { persist } from "./persist";
+import type { Res } from "./utils";
+import { transact } from "./persist";
 import * as mainMock from "./data/main";
 import * as userMock from "./data/user";
 import * as roleMock from "./data/role";
@@ -8,7 +8,7 @@ import * as personMock from "./data/person";
 import * as noticeMock from "./data/notice";
 
 /** 各 mock 处理函数入参不同，此处分发层无法静态确定请求体形状，故 data 用 any（唯一动态边界） */
-type MockHandler = (data: any) => Res<unknown>;
+type MockHandler = (data: any, userId: number) => Res<unknown>;
 /** method:url -> handler 路由表 */
 const routes: Record<string, MockHandler> = {
   "post:/main/login": mainMock.login,
@@ -55,31 +55,9 @@ const routes: Record<string, MockHandler> = {
   "post:/example/person/delete": personMock.deletePersons,
 };
 
-/** 模拟网络延迟，避免 loading 状态一闪而过 */
-const MOCK_DELAY = 200;
-
-/**
- * @param method 请求方法（大小写不敏感）
- * @returns 命中路由表时返回 Promise<Res>；未命中或 mock 未开启时返回 null，交由真实请求处理
- */
-export function matchMock(
-  method: string,
-  url: string,
-  data: unknown,
-): Promise<Res<unknown>> | null {
-  const handler = routes[`${method.toLowerCase()}:${url}`];
-  if (!handler) {
-    console.warn(
-      `[mock] 未登记的接口，将发起真实请求：${method.toUpperCase()} ${url}`,
-    );
-    return null;
-  }
-
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      const result = handler(data);
-      persist();
-      resolve(result);
-    }, MOCK_DELAY);
-  });
+export function findHandler(method: string, pathname: string) {
+  const handler = routes[`${method.toLowerCase()}:${pathname}`];
+  if (!handler) return;
+  const write = /\/(create|update|delete|updateMyInfo|markRead|markAllRead)$/.test(pathname);
+  return (data: unknown, userId: number) => transact(() => handler(data, userId), write);
 }

@@ -1,21 +1,35 @@
 import type { Router } from "vue-router";
-import { isPublicPath } from "@/utils/auth";
+import { ElMessage } from "element-plus";
+import { getUserInfo, isFreeLogin, isPublicPath } from "@/utils/auth";
+import { useAppsStore } from "@/stores/apps";
+import useSharedStore from "@Passets/stores/shared";
 
-/**
- * 注册全局路由守卫（仅执行一次）
- * 统一处理登录态与白名单判断，避免在组件内重复注册累积
- * @param router vue-router 实例
- */
 export function setupRouterGuards(router: Router) {
-  router.beforeEach((to) => {
-    // 免登录或白名单直接放行
-    if (isPublicPath(to.path)) {
-      return true;
+  router.beforeEach(async to => {
+    if (isPublicPath(to.path)) return true;
+    const token = localStorage.getItem("p_token");
+    if (!isFreeLogin && !token) return "/login";
+    if (!to.matched.some(record => record.name === "admin")) return true;
+
+    const shared = useSharedStore();
+    if (isFreeLogin && !shared.userInfo) {
+      shared.setUserInfo({ id: 1, name: "开发用户", username: "dev", avatar: "", role: "admin", permissions: "all" });
     }
-    // 未登录跳转登录页
-    if (!localStorage.getItem("p_token")) {
-      return { path: "/login" };
+    if (token && !shared.userInfo && !(await getUserInfo(token))) {
+      if (localStorage.getItem("p_token") !== token) return false;
+      localStorage.removeItem("p_token");
+      return "/login";
+    }
+    const apps = useAppsStore();
+    await apps.loadMenus();
+    const key = to.meta.appKey;
+    if (typeof key === "string" && !apps.hasAppNav(key, to.query)) {
+      ElMessage.error("无权限访问");
+      return "/403";
     }
     return true;
+  });
+  router.afterEach((to, _from, failure) => {
+    if (!failure) useAppsStore().appKey = String(to.meta.appKey ?? "");
   });
 }

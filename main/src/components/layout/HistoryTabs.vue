@@ -1,162 +1,78 @@
-<template>
-  <div class="historyBox" ref="historyBox">
-    <div
-      class="tab home"
-      :class="{ active: path === HOME_PATH }"
-      @click="toItem({ appKey: '', path: '/' })"
-    >
-      <p-icon name="el-icon-house" />
-    </div>
-    <div class="list" ref="listRef">
-      <div
-        v-for="(item, index) in list"
-        :key="index"
-        class="tab"
-        :class="{ active: item.path === path }"
-        @click="toItem(item)"
-      >
-        <span class="name">{{ item.name }}</span>
-        <p-icon
-          class="close"
-          name="el-icon-Close"
-          size="12"
-          @click.stop="delItem(item.path)"
-        />
-      </div>
-    </div>
-  </div>
-</template>
 <script setup lang="ts">
+import { nextTick, ref, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import { pIcon } from "@Pcomponents";
-import { ref, nextTick, watch } from "vue";
-import { useRouter, useRoute } from "vue-router";
 import { useAppsStore } from "@/stores/apps";
 import { HOME_PATH } from "@/utils/appMenus";
-const router = useRouter();
-const route = useRoute();
-const appsStore = useAppsStore();
-const path = ref("");
-const list = ref<{ name: string; appKey: string; path: string }[]>([]);
-const historyBox = ref<HTMLDivElement | null>(null);
-const listRef = ref<HTMLDivElement | null>(null);
 
-// 添加历史记录
-const addItem = (fullPath: string) => {
-  if (fullPath === path.value) return;
-  path.value = fullPath;
-  const hasPath = list.value.find((item) => item.path === fullPath);
-  if (hasPath) return;
-  const app = appsStore.getApp();
-  if (!app || !app.navs) return;
-  const nav = app.navs.find((item) => item.url === fullPath);
-  if (!nav) return;
-  list.value.push({
-    name: nav.name,
-    appKey: app.appKey,
-    path: fullPath,
-  });
-  // 如果宽度超出，删除最前面的一条记录
-  nextTick(() => {
-    const width = (historyBox.value?.clientWidth ?? 0) - 100;
-    if ((listRef.value?.scrollWidth ?? 0) > width) {
-      list.value.shift();
-    }
-  });
-};
-// 删除历史记录
-const delItem = (url: string) => {
-  list.value = list.value.filter((item) => item.path !== url);
-  if (url === path.value) {
-    // 清空后回退默认首页
-    let toPath = "";
-    if (list.value.length === 0) {
-      toPath = "/";
-    } else {
-      toPath = list.value[list.value.length - 1].path;
-    }
-    router.push(toPath);
+const route = useRoute();
+const router = useRouter();
+const apps = useAppsStore();
+const tabs = ref<{ name: string; path: string }[]>([]);
+const strip = ref<HTMLElement>();
+
+watch(() => route.fullPath, async path => {
+  const nav = apps.currentApp?.navs.find(item => item.url === path);
+  if (nav && !tabs.value.some(tab => tab.path === path)) {
+    tabs.value.push({ name: nav.name, path });
   }
-};
-// 跳转路径
-const toItem = async (item: { appKey: string; path: string }) => {
-  if (item.path === path.value) return;
-  if (item.appKey !== appsStore.appKey) {
-    await appsStore.setAppKey(item.appKey);
-  }
-  router.push(item.path);
-};
-// 监听路由变化维护历史记录（watch 随组件销毁自动注销，避免全局钩子累积）
-watch(
-  () => route.fullPath,
-  (to) => addItem(to),
-  { immediate: true },
-);
+  await nextTick();
+  strip.value?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
+}, { immediate: true });
+
+function close(path: string) {
+  tabs.value = tabs.value.filter(tab => tab.path !== path);
+  if (route.fullPath === path) router.push(tabs.value.at(-1)?.path ?? HOME_PATH);
+}
 </script>
-<style scoped lang="scss">
-.historyBox {
-  width: 100%;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-.historyBox .home {
-  flex-shrink: 0;
-}
-.historyBox .list {
-  display: flex;
-  align-items: center;
-  height: 100%;
-  gap: var(--space-2);
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: none;
-  &::-webkit-scrollbar {
-    display: none;
-  }
-}
+
+<template>
+  <nav class="page-tabs" aria-label="已打开页面">
+    <RouterLink class="home tab" :class="{ active: $route.fullPath === HOME_PATH }" :to="HOME_PATH" aria-label="首页">
+      <p-icon name="el-icon-House" /><span>首页</span>
+    </RouterLink>
+    <div ref="strip" class="tab-strip">
+      <div v-for="tab in tabs" :key="tab.path" class="tab" :class="{ active: tab.path === $route.fullPath }">
+        <RouterLink v-slot="{ href, navigate }" :to="tab.path" custom>
+          <a :href="href" :aria-current="tab.path === $route.fullPath ? 'page' : undefined" @click="navigate">
+            {{ tab.name }}
+          </a>
+        </RouterLink>
+        <button type="button" class="close" :aria-label="'关闭' + tab.name" @click="close(tab.path)">
+          <p-icon name="el-icon-Close" size="12" />
+        </button>
+      </div>
+    </div>
+  </nav>
+</template>
+
+<style scoped>
+.page-tabs, .tab-strip, .tab { display: flex; align-items: center; }
+.page-tabs, .tab-strip { gap: var(--space-1); min-width: 0; }
+.tab-strip { overflow-x: auto; scrollbar-width: thin; }
 .tab {
-  flex-shrink: 0;
-  height: 28px;
-  display: flex;
-  align-items: center;
-  padding: 0 10px;
-  border: 1px solid var(--c-border);
+  flex: none;
+  height: 32px;
   border-radius: var(--radius-sm);
+  background: transparent;
   color: var(--c-text2);
-  cursor: pointer;
   font-size: var(--font-size-sm);
-  background: var(--c-bg);
-  transition:
-    color 0.15s,
-    border-color 0.15s;
 }
-.tab.active {
-  color: var(--c-text3);
-  border-color: var(--c-bg-theme);
-  background: var(--c-bg-theme-tint);
-  font-weight: 500;
+.tab.active { color: var(--c-text3); background: var(--c-bg); box-shadow: inset 0 -2px var(--c-bg-theme); }
+.tab:hover { color: var(--c-text3); background: var(--c-bg); }
+.tab a, .home { display: flex; align-items: center; gap: 6px; padding: 0 var(--space-3); text-decoration: none; }
+.tab a { height: 100%; color: inherit; padding-right: var(--space-1); }
+.close {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-right: var(--space-1);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
 }
-.tab:hover {
-  color: var(--c-text3);
-}
-.tab .name {
-  max-width: 96px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.tab .close {
-  margin-left: var(--space-2);
-  visibility: hidden;
-  border-radius: 50%;
-  transition: color 0.15s;
-}
-.tab:hover .close,
-.tab.active .close {
-  visibility: visible;
-}
-.tab .close:hover {
-  color: var(--c-text);
-}
+.close:hover { background: var(--c-bg-theme-tint); }
 </style>

@@ -1,104 +1,44 @@
-<div align="center">
-    <img src="https://github.com/pbstar/pbstar-admin/blob/main/main/src/assets/imgs/logo-w.png" height="80px" alt="PbstarAdmin Logo">
-    <h1 style="margin-bottom:30px;margin-top:10px; font-weight: bold;">PbstarAdmin 微后台🎉</h1>
-    <h4>
-        <div style="margin-bottom:5px;">基于 <strong>wujie 微前端 + rsbuild 高性能构建 + pnpm monorepo</strong> 的现代化架构</div>
-        <div style="margin-bottom:0;">集成 <strong>Vue3 + TypeScript + Pinia + Element Plus</strong> 主流技术体系，提供从开发到部署的完整解决方案</div>
-    </h4>
-</div>
+# PbstarAdmin 微后台
 
-<p align="center">
-    <a href="http://pbstar-admin-docs.pbstar.cn/">
-        <img src="https://img.shields.io/badge/📖_官方文档-5672CD?style=for-the-badge" alt="官方文档">
-    </a>
-    <a href="http://pbstar-admin.pbstar.cn/">
-        <img src="https://img.shields.io/badge/🚀_在线演示-FF5722?style=for-the-badge" alt="在线演示">
-    </a>
-    <a href="https://github.com/pbstar/pbstar-admin">
-        <img src="https://img.shields.io/badge/💬_微信-P24612582-07C160?style=for-the-badge" alt="WeChat">
-    </a>
-</p>
+基于 Vue 3、TypeScript 和 Element Plus 的微前端后台。主应用提供登录、权限导航和页签，通过 Wujie 加载系统管理、示例及外部子应用。工程使用 pnpm 工作区和 Rsbuild。
 
-## ✨ 项目特点
+[官方文档](http://pbstar-admin-docs.pbstar.cn/) · [在线演示](http://pbstar-admin.pbstar.cn/) · [更新日志](CHANGELOG.md) · 作者微信 P24612582
 
-- **🚀 微前端架构**: 基于腾讯 wujie 微前端框架，主子应用经共享 Pinia + wujie bus 同步状态，实现应用级解耦
-- **📦 智能模块化**: pnpm monorepo 工作区管理，支持内外部子应用（in/out类型），外部子应用可独立 git 仓库管理
-- **🧩 企业级组件化**: 共享组件库设计，@Pcomponents、@Passets 统一别名引用，支持跨应用组件复用
-- **🔐 统一权限模型**: 菜单与按钮合并为统一权限模型，后端权限 key 驱动菜单与按钮显隐
-- **⚙️ 全链路工程化**: 完整 CLI 工具链（create/dev/build/add/remove/check），自动化脚手架、依赖管理、打包部署
-- **⚡ 极致现代化**: 全量 TypeScript，基于 Rsbuild 高性能构建，多环境配置，支持子应用独立开发、调试、打包
+## 快速开始
 
-## 📋 环境要求
-
-- node >= 20.19.0（推荐使用 Node.js 22 LTS）
-- pnpm >= 9.15.0
-
-## 🚀 快速开始
+需要 Node.js ≥ 20.19 和 pnpm ≥ 9.15。首次检出时同步外部子模块：
 
 ```bash
-# 克隆项目
-git clone https://github.com/pbstar/pbstar-admin.git
-# 进入项目目录
+git clone --recurse-submodules https://github.com/pbstar/pbstar-admin.git
 cd pbstar-admin
-# 克隆外部子应用仓库（可选）
-git submodule update --init
-# 安装pnpm（如果已安装pnpm，请忽略此步骤）
-npm install -g pnpm
-# 安装依赖
 pnpm install
-# ts 检查
-pnpm run check
-# 启动项目
-pnpm run dev
-# 打包项目
-pnpm run build
-# 添加指定依赖包
-pnpm run add
-# 移除指定依赖包
-pnpm run remove
-# 创建子应用
-pnpm run create
+cp .env.example .env.development
 ```
 
-## 📁 项目结构
+本地演示可在 `.env.development` 中设置 `PUBLIC_MOCK=T`，然后运行 `pnpm run dev --apps all`，从主应用 [localhost:8800](http://localhost:8800) 进入。开发 mock 由主应用统一提供，数据保存在 `develop/.mock-data.json`。停服后移走该文件可恢复种子数据，`PBSTAR_MOCK_FILE` 可指定独立数据文件。连接后端时设置 `PUBLIC_MOCK=F` 和 `PUBLIC_API_BASE_URL`。
 
-```
-├── apps                        # 子应用
-│ ├── example                   # 示例应用（内部，in）
-│ ├── system                    # 系统应用（内部，in）
-│ ├── out-app                   # 外部子应用（git submodule，独立仓库，out）
-│ ├── appInit.ts                # 子应用公共初始化逻辑
-│ ├── useMicroApp.ts            # 微应用挂载公共逻辑
-│ └── apps.json                 # 子应用构建/CLI 清单（appKey/appType/devPort/proUrl）
-├── assets                      # 共享模块（stores/utils/directives/constants/css/iconfont）
-├── components                  # 共享组件库（@Pcomponents）
-├── main                        # 主应用（wujie 容器）
-├── develop                     # 开发模块（CLI + 接口 mock）
-│ ├── cli                       # CLI：create/dev/build/add/remove/check
-│ └── mock                      # 接口 mock（可持久化到 localStorage）
-├── .env.example                # 环境变量模板（本地 .env 为 gitignore）
-├── .gitignore                  # git忽略文件
-├── .gitmodules                 # git子模块配置
-├── env.d.ts                    # 全局类型声明
-├── package.json                # 依赖
-├── tsconfig.base.json          # TypeScript 公共配置
-├── pnpm-workspace.yaml         # 工作区配置
-├── rsbuild.config.ts           # 打包配置
-└── README.md                   # 说明
-```
+| 命令 | 用途 |
+| --- | --- |
+| `pnpm run dev` / `pnpm run build` | 交互选择应用。传 `--apps system,example` 指定目标，传 `--apps all` 选择全部。 |
+| `pnpm run check` | 校验应用登记和模板入口，对主应用、开发工具及已检出的子应用执行类型检查。 |
+| `pnpm run create` | 新建内部子应用、接入已有外部工程，或为已有首个提交的外部仓库初始化模板。 |
+| `pnpm run add` / `pnpm run remove` | 为选定的工作区工程添加或移除依赖。 |
 
-## 💝 致谢
+## 子应用接入与发布
 
-本项目能够顺利完成，离不开以下优秀开源项目和工具，在此表示衷心感谢：
+- 名称、图标、分组、端口及生产入口 `proUrl` 统一维护在 [apps/apps.json](apps/apps.json)。接入已有工程需提供 `package.json`、`tsconfig.json`、`src/main.ts` 和默认导出菜单树的 `src/constants/menus.ts`。
+- 创建后运行 `pnpm install`，再给目标角色配置菜单权限。使用外部模板时，先在子仓库提交模板，再在主仓库提交子模块指针。
+- 单独构建主应用也需要所有已登记子应用的菜单源码及生产入口。已有检出可用 `git submodule update --init` 同步外部应用。菜单有改动时同步发布主应用。
 
-### 🏗️ 核心架构
+## 管理页面组件
 
-- [**git-submodule**](https://git-scm.com/docs/git-submodule) - 用于实现外部子应用的独立版本控制
-- [**wujie**](https://github.com/Tencent/wujie) - 腾讯开源的微前端框架，提供强大的微前端解决方案
-- [**rsbuild**](https://github.com/web-infra-dev/rsbuild) - 基于 Rspack 的高性能构建工具，提供极速的构建体验
-- [**pnpm**](https://github.com/pnpm/pnpm) - 快速、节省磁盘空间的包管理器，优化依赖管理
-- [**vue**](https://github.com/vuejs/core) - 渐进式 JavaScript 框架，构建用户界面的基础
+`@Pcomponents` 提供共享组件，`@Passets` 提供请求、状态、权限和样式。新列表可参考[通知管理](apps/system/src/views/notice/index.vue)及其[详情表单](apps/system/src/views/notice/components/detail.vue)。
 
-### 📚 灵感采集
+| 用途 | 用法 |
+| --- | --- |
+| 标题和筛选 | 在有可用高度的容器中用 `p-list-page` 布局，`p-title` 默认插槽放新增按钮，`p-search compact` 内放查询字段。 |
+| 表格和分页 | `p-table fill-height` 内部滚动。用 `#column` 定义列，传入 `pagination` 并监听 `paginationChange`。 |
+| 详情抽屉 | `p-dialog` 设置 `type="drawer"`、`title` 和 `mode`（`add`、`edit`、`view`）。页面监听 `save`，保存成功后关闭，也可用 `#footer` 自定义操作。 |
+| 字段 | `p-form-fields` 内的 `p-item` 使用顶部标签，筛选栏使用横向标签。 |
 
-- [vue-vben-admin](https://github.com/vbenjs/vue-vben-admin)、[Geeker-Admin](https://github.com/HalseySpicy/Geeker-Admin)、[gi-demo](https://github.com/lin-97/gi-demo)、[teek-design-vue3](https://github.com/Kele-Bingtang/teek-design-vue3)
+灵感来源：[vue-vben-admin](https://github.com/vbenjs/vue-vben-admin)、[Geeker-Admin](https://github.com/HalseySpicy/Geeker-Admin)、[gi-demo](https://github.com/lin-97/gi-demo)、[teek-design-vue3](https://github.com/Kele-Bingtang/teek-design-vue3)。

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onBeforeMount } from "vue";
+import { computed, ref } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import {
   getNoticeList,
@@ -10,60 +10,27 @@ import {
 import type { NoticeItem } from "@/api/notice";
 import { pTable, pSearch, pTitle, pDialog, pItem } from "@Pcomponents";
 import { getNoticeTypeLabel, getNoticeTypeTag } from "./constants";
+import { usePagedList } from "@/composables/usePagedList";
+import useSharedStore from "@Passets/stores/shared";
+import { hasPermission } from "@Passets/utils/permission";
 import Detail from "./components/detail.vue";
 
+const shared = useSharedStore();
+const actionCount = computed(() => ["notice_view", "notice_edit", "notice_delete"]
+  .filter(key => hasPermission(key, shared.userInfo?.permissions)).length);
 const searchValue = ref<{ title?: string }>({});
-const tableData = ref<NoticeItem[]>([]);
-const pagination = ref({
-  pageNumber: 1,
-  pageSize: 10,
-  total: 0,
-});
+const { tableData, pagination, loading, initTable, tablePaginationChange, toSearch } =
+  usePagedList(page => getNoticeList({ ...searchValue.value, ...page }));
 const detailType = ref("");
 const detailId = ref<number>(0);
 const isDetail = ref(false);
 const detailRef = ref<InstanceType<typeof Detail> | null>(null);
 
-onBeforeMount(() => {
-  initTable();
-});
 
-const toSearch = () => {
-  pagination.value.pageNumber = 1;
-  initTable();
-};
 const toReset = () => {
   searchValue.value = {};
   toSearch();
 };
-const tablePaginationChange = ({
-  pageNumber,
-  pageSize,
-}: {
-  pageNumber: number;
-  pageSize: number;
-}) => {
-  pagination.value.pageNumber = pageNumber;
-  pagination.value.pageSize = pageSize;
-  initTable();
-};
-const initTable = () => {
-  const params = {
-    pageNumber: pagination.value.pageNumber,
-    pageSize: pagination.value.pageSize,
-    ...searchValue.value,
-  };
-  tableData.value = [];
-  getNoticeList(params).then((res) => {
-    if (res && res.code === 200) {
-      tableData.value = res.data.list;
-      pagination.value.total = res.data.total;
-    } else {
-      ElMessage.error(res?.msg || "操作异常");
-    }
-  });
-};
-
 const handleView = (row: NoticeItem) => {
   detailType.value = "view";
   detailId.value = row.id;
@@ -115,29 +82,29 @@ const handleSave = () => {
     }
   });
 };
-const handleBack = () => {
-  isDetail.value = false;
-};
 </script>
 
 <template>
-  <div class="page">
-    <p-title :list="['通知管理']"></p-title>
+  <div class="p-list-page">
+    <p-title title="通知管理">
+      <el-button v-permission="'notice_add'" type="primary" @click="handleAdd">新增通知</el-button>
+    </p-title>
 
-    <p-search style="margin-top: 10px" @search="toSearch" @reset="toReset">
-      <p-item class="item" label="标题">
-        <el-input v-model="searchValue.title" placeholder="请输入标题" />
+    <p-search compact @search="toSearch" @reset="toReset">
+      <p-item label="通知标题">
+        <el-input v-model="searchValue.title" placeholder="请输入标题" clearable @keyup.enter="toSearch" />
       </p-item>
     </p-search>
 
     <p-table
-      style="margin-top: 10px"
+      fill-height
       :data="tableData"
       :pagination="pagination"
+      :loading="loading"
       @paginationChange="tablePaginationChange"
     >
       <template #column>
-        <el-table-column prop="title" label="标题" min-width="200" />
+        <el-table-column prop="title" label="标题" min-width="138" />
         <el-table-column prop="type" label="类型" width="100">
           <template #default="{ row }">
             <el-tag :type="getNoticeTypeTag(row.type)" size="small">
@@ -149,7 +116,7 @@ const handleBack = () => {
           <template #default="{ row }">{{ row.receiverIds.length }}</template>
         </el-table-column>
         <el-table-column prop="createTime" label="创建时间" width="180" />
-        <el-table-column prop="operation" label="操作" fixed="right" width="200">
+        <el-table-column v-if="actionCount" prop="operation" label="操作" fixed="right" :width="24 + 38 * actionCount">
           <template #default="{ row }">
             <el-button
               v-permission="'notice_view'"
@@ -178,32 +145,10 @@ const handleBack = () => {
           </template>
         </el-table-column>
       </template>
-      <template #topLeft>
-        <el-button v-permission="'notice_add'" type="primary" @click="handleAdd()"
-          >新增</el-button
-        >
-      </template>
     </p-table>
 
-    <p-dialog title="通知管理详情页" type="drawer" v-model="isDetail">
-      <Detail ref="detailRef" :type="detailType" :id="detailId"></Detail>
-      <template #footer>
-        <el-button type="primary" @click="handleSave()"> 保存 </el-button>
-        <el-button @click="handleBack()"> 返回 </el-button>
-      </template>
+    <p-dialog v-model="isDetail" type="drawer" title="通知" :mode="detailType" @save="handleSave">
+      <Detail :key="`${detailType}-${detailId}`" ref="detailRef" :type="detailType" :id="detailId" />
     </p-dialog>
   </div>
 </template>
-
-<style scoped lang="scss">
-.page {
-  width: 100%;
-  padding: 0 10px 10px;
-  background-color: var(--c-bg);
-  .item {
-    width: 250px;
-    margin-bottom: 10px;
-    margin-right: 10px;
-  }
-}
-</style>

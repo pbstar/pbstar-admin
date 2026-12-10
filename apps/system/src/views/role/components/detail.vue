@@ -5,7 +5,7 @@ import { getPermissionList } from "@/api/permission";
 import type { PermissionItem } from "@/api/permission";
 import { getRoleDetail } from "@/api/role";
 import type { RolePayload } from "@/api/role";
-import { pCollapse, pItem } from "@Pcomponents";
+import { pItem } from "@Pcomponents";
 import appGroups from "@Passets/constants/apps";
 
 /** 应用列表已改为按分组维护的二级数组，这里展平供权限树逐个应用挂靠 */
@@ -38,15 +38,11 @@ const props = defineProps({
   },
 });
 const detailInfo = ref<RoleForm>({ id: 0, name: "", key: "", permissions: [] });
-const detailType = ref("");
-const detailId = ref<number>(0);
 const permissionTree = ref<PermissionTreeNode[]>([]);
 
 onBeforeMount(() => {
-  detailType.value = props.type;
-  detailId.value = props.id;
   getPermissionTree();
-  if (detailType.value == "view" || detailType.value == "edit") {
+  if (props.type == "view" || props.type == "edit") {
     getDetailInfo();
   }
 });
@@ -80,7 +76,7 @@ const getPermissionTree = () => {
 };
 
 const getDetailInfo = () => {
-  getRoleDetail({ id: detailId.value })
+  getRoleDetail({ id: props.id })
     .then((res) => {
       if (res && res.code == 200) {
         detailInfo.value = {
@@ -106,60 +102,39 @@ defineExpose({
 </script>
 
 <template>
-  <div class="detail">
-    <p-collapse title="基础信息" :isControl="false" :showDownLine="false">
-      <div class="items">
-        <p-item
-          class="dtItem"
-          label="角色名称"
-          :showText="detailType === 'view'"
-          :text="detailInfo.name"
-        >
-          <el-input v-model="detailInfo.name" placeholder="请输入角色名称" />
-        </p-item>
-        <p-item
-          class="dtItem"
-          label="角色Key"
-          :showText="detailType === 'view'"
-          :text="detailInfo.key"
-        >
-          <el-input
-            v-model="detailInfo.key"
-            placeholder="请输入角色Key"
-            :disabled="detailInfo.id === 1"
-          />
-        </p-item>
-        <p-item
-          class="dtItem"
-          label="权限"
-          :showText="detailType === 'view'"
-          :text="detailInfo.permissions.join(',')"
-        >
-          <el-tree-select
-            v-model="detailInfo.permissions"
-            :data="permissionTree"
-            show-checkbox
-            multiple
-            :check-strictly="false"
-            placeholder="请选择权限"
-            :disabled="detailInfo.id === 1"
-          />
-        </p-item>
-      </div>
-    </p-collapse>
+  <div class="p-form-fields">
+    <p-item
+      label="角色名称"
+      :showText="props.type === 'view'"
+      :text="detailInfo.name"
+    >
+      <el-input v-model="detailInfo.name" placeholder="请输入角色名称" />
+    </p-item>
+    <p-item
+      label="角色Key"
+      :showText="props.type === 'view'"
+      :text="detailInfo.key"
+    >
+      <el-input
+        v-model="detailInfo.key"
+        placeholder="请输入角色Key"
+        :disabled="detailInfo.id === 1"
+      />
+    </p-item>
+    <p-item
+      label="权限"
+      :showText="props.type === 'view'"
+      :text="detailInfo.permissions.join(',')"
+    >
+      <el-tree-select
+        v-model="detailInfo.permissions"
+        :data="permissionTree"
+        show-checkbox
+        multiple
+        :check-strictly="false"
+        placeholder="请选择权限"
+        :disabled="detailInfo.id === 1"
+      />
+    </p-item>
   </div>
 </template>
-
-<style scoped lang="scss">
-.detail {
-  .items {
-    display: flex;
-    flex-direction: column;
-
-    .dtItem {
-      width: 100%;
-      margin-bottom: 10px;
-    }
-  }
-}
-</style>

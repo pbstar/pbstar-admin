@@ -1,68 +1,30 @@
 <script setup lang="ts">
-import { ref, onBeforeMount, onMounted } from "vue";
+import { ref, onMounted } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { getUserList, deleteUsers, createUser, updateUser } from "@/api/user";
 import type { UserItem } from "@/api/user";
 import { getAllRoles } from "@/api/role";
 import type { RoleOption } from "@/api/role";
 import { pTable, pSearch, pTitle, pDialog, pItem } from "@Pcomponents";
+import { usePagedList } from "@/composables/usePagedList";
 import Detail from "./components/detail.vue";
 
 const searchValue = ref<{ name?: string; username?: string; role?: string }>({});
-const tableData = ref<UserItem[]>([]);
 const roleOptions = ref<{ label: string; value: string }[]>([]);
-const pagination = ref({
-  pageNumber: 1,
-  pageSize: 10,
-  total: 0,
-});
+const { tableData, pagination, loading, initTable, tablePaginationChange, toSearch } =
+  usePagedList(page => getUserList({ ...searchValue.value, ...page }));
 const detailType = ref("");
 const detailId = ref<number>(0);
 const isDetail = ref(false);
 const detailRef = ref<InstanceType<typeof Detail> | null>(null);
 
-onBeforeMount(() => {
-  initTable();
-});
 onMounted(() => {
   getRoleList();
 });
 
-const toSearch = () => {
-  pagination.value.pageNumber = 1;
-  initTable();
-};
 const toReset = () => {
   searchValue.value = {};
   toSearch();
-};
-const tablePaginationChange = ({
-  pageNumber,
-  pageSize,
-}: {
-  pageNumber: number;
-  pageSize: number;
-}) => {
-  pagination.value.pageNumber = pageNumber;
-  pagination.value.pageSize = pageSize;
-  initTable();
-};
-const initTable = () => {
-  const params = {
-    pageNumber: pagination.value.pageNumber,
-    pageSize: pagination.value.pageSize,
-    ...searchValue.value,
-  };
-  tableData.value = [];
-  getUserList(params)
-    .then((res) => {
-      if (res && res.code === 200) {
-        tableData.value = res.data.list;
-        pagination.value.total = res.data.total;
-      } else {
-        ElMessage.error(res?.msg || "操作异常");
-      }
-    });
 };
 const getRoleList = () => {
   getAllRoles()
@@ -130,23 +92,22 @@ const handleSave = () => {
       }
     });
 };
-const handleBack = () => {
-  isDetail.value = false;
-};
 </script>
 
 <template>
-  <div class="page">
-    <p-title :list="['用户管理']"></p-title>
+  <div class="p-list-page">
+    <p-title title="用户管理">
+      <el-button v-permission="'user_add'" type="primary" @click="handleAdd()">新增用户</el-button>
+    </p-title>
 
-    <p-search style="margin-top: 10px" @search="toSearch" @reset="toReset">
-      <p-item class="item" label="姓名">
+    <p-search compact @search="toSearch" @reset="toReset">
+      <p-item label="姓名">
         <el-input v-model="searchValue.name" placeholder="请输入姓名" />
       </p-item>
-      <p-item class="item" label="账号">
+      <p-item label="账号">
         <el-input v-model="searchValue.username" placeholder="请输入账号" />
       </p-item>
-      <p-item class="item" label="角色">
+      <p-item label="角色">
         <el-select v-model="searchValue.role" placeholder="请选择角色">
           <el-option
             v-for="item in roleOptions"
@@ -159,9 +120,10 @@ const handleBack = () => {
     </p-search>
 
     <p-table
-      style="margin-top: 10px"
+      fill-height
       :data="tableData"
       :pagination="pagination"
+      :loading="loading"
       @paginationChange="tablePaginationChange"
     >
       <template #column>
@@ -188,7 +150,7 @@ const handleBack = () => {
           prop="operation"
           label="操作"
           fixed="right"
-          width="200"
+          width="138"
         >
           <template #default="{ row }">
             <el-button type="primary" size="small" link @click="handleView(row)">
@@ -209,33 +171,10 @@ const handleBack = () => {
           </template>
         </el-table-column>
       </template>
-      <template #topLeft>
-        <el-button v-permission="'user_add'" type="primary" @click="handleAdd()">
-          新增
-        </el-button>
-      </template>
     </p-table>
 
-    <p-dialog title="用户管理详情页" type="drawer" v-model="isDetail">
-      <Detail ref="detailRef" :type="detailType" :id="detailId"></Detail>
-      <template #footer>
-        <el-button type="primary" @click="handleSave()"> 保存 </el-button>
-        <el-button @click="handleBack()"> 返回 </el-button>
-      </template>
+    <p-dialog v-model="isDetail" type="drawer" title="用户" :mode="detailType" @save="handleSave">
+      <Detail :key="`${detailType}-${detailId}`" ref="detailRef" :type="detailType" :id="detailId" />
     </p-dialog>
   </div>
 </template>
-
-<style scoped lang="scss">
-.page {
-  width: 100%;
-  padding: 0 10px 10px;
-  background-color: var(--c-bg);
-
-  .item {
-    width: 250px;
-    margin-bottom: 10px;
-    margin-right: 10px;
-  }
-}
-</style>

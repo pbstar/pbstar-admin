@@ -1,4 +1,4 @@
-import { ref } from "vue";
+import { computed, ref, shallowRef } from "vue";
 import { defineStore } from "pinia";
 import type { LocationQuery } from "vue-router";
 import { filterMenuTree } from "@Passets/utils/permission";
@@ -32,88 +32,55 @@ function flattenNavs(items: NavItem[]): NavItem[] {
   ]);
 }
 
+function buildNavs(items: MenuItem[], appKey: string): NavItem[] {
+  return items.map(item => ({
+    id: item.key ?? item.name,
+    name: item.name,
+    icon: item.icon || "",
+    url: item.url ? `/admin/${appKey}?${appKey}=${encodeURIComponent(item.url)}` : null,
+    children: item.children && buildNavs(item.children, appKey),
+  }));
+}
+
+function useAppMenus() {
+  const menus = shallowRef(new Map<string, MenuItem[]>());
+  let loading: Promise<void> | undefined;
+
+  function loadMenus() {
+    if (!loading) {
+      loading = Promise.all(appList.map(async app =>
+        [app.appKey, await loadAppMenus(app.appKey)] as const,
+      )).then(entries => {
+        menus.value = new Map(entries);
+        // 未拉取的可选应用、瞬时加载失败的菜单允许下次重试。
+        if (entries.some(([, items]) => !items.length)) loading = undefined;
+      }).catch(error => { loading = undefined; throw error; });
+    }
+    return loading;
+  }
+
+  return { menus, loadMenus };
+}
+
 export const useAppsStore = defineStore("apps", () => {
-  const myApps = ref<AppItem[]>([]);
   const appKey = ref("");
+  const { menus, loadMenus } = useAppMenus();
+  const shared = useSharedStore();
+  const visibleApps = computed<AppItem[]>(() => appList.flatMap(app => {
+    const permissions = shared.userInfo?.permissions;
+    const visible = filterMenuTree(menus.value.get(app.appKey) ?? [], permissions);
+    if (!visible.length) return [];
+    const navsTree = buildNavs(visible, app.appKey);
+    return [{ ...app, navsTree, navs: flattenNavs(navsTree) }];
+  }));
 
-  // 应用列表不再请求后端，改为前端硬编码清单 + 按 permissions 过滤：
-  // 应用可见 ⇔ 该应用下至少存在一个当前用户可见的菜单（复用 filterMenuTree）
-  const setMyApps = async () => {
-    const sharedStore = useSharedStore();
-    const permissions = sharedStore.userInfo?.permissions;
-    const visible: AppItem[] = [];
-    for (const item of appList) {
-      const menus = await loadAppMenus(item.appKey);
-      if (!filterMenuTree(menus, permissions).length) continue;
-      visible.push({
-        appKey: item.appKey,
-        name: item.name,
-        icon: item.icon,
-        group: item.group,
-        navs: [],
-        navsTree: [],
-      });
-    }
-    myApps.value = visible;
-  };
+  function hasAppNav(key: string, query: LocationQuery) {
+    const path = query[key];
+    if (typeof path !== "string") return false;
+    const url = `/admin/${key}?${key}=${encodeURIComponent(path)}`;
+    return visibleApps.value.find(app => app.appKey === key)?.navs.some(nav => nav.url === url);
+  }
 
-  const setAppKey = async (key?: string) => {
-    appKey.value = "";
-    if (key) {
-      // 校验 appKey 属于当前用户的应用，避免传入未知 appKey
-      const app = myApps.value.find((item) => item.appKey === key);
-      if (app) {
-        appKey.value = key;
-      }
-    }
-    await setAppNavs();
-    return true;
-  };
-
-  const getApp = () => {
-    return myApps.value.find((item) => item.appKey === appKey.value) || null;
-  };
-
-  // setMyApps 已剔除多余字段，直接返回即可（navs/navsTree 为内部字段）
-  const getApps = () => {
-    return myApps.value;
-  };
-
-  const setAppNavs = async () => {
-    const app = getApp();
-    if (!app) return;
-    const menuItems = await loadAppMenus(appKey.value);
-    const sharedStore = useSharedStore();
-    const visible = filterMenuTree(
-      menuItems,
-      sharedStore.userInfo?.permissions,
-    );
-    const toNavItem = (item: MenuItem): NavItem => ({
-      id: item.key ?? item.name,
-      name: item.name,
-      url: item.url
-        ? `/admin/${app.appKey}?${app.appKey}=${encodeURIComponent(item.url)}`
-        : null,
-      icon: item.icon || "",
-      children: item.children?.map(toNavItem),
-    });
-    app.navsTree = visible.map(toNavItem);
-    app.navs = flattenNavs(app.navsTree);
-  };
-
-  const hasAppNav = (query: LocationQuery) => {
-    const app = getApp();
-    if (!app || !query) return false;
-    const url = `/admin/${app.appKey}?${app.appKey}=${encodeURIComponent(String(query[app.appKey] ?? ""))}`;
-    return app.navs.some((nav) => nav.url === url);
-  };
-
-  return {
-    appKey,
-    setMyApps,
-    setAppKey,
-    getApp,
-    getApps,
-    hasAppNav,
-  };
+  const currentApp = computed(() => visibleApps.value.find(app => app.appKey === appKey.value) ?? null);
+  return { appKey, visibleApps, currentApp, loadMenus, hasAppNav };
 });

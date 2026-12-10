@@ -1,62 +1,24 @@
 <script setup lang="ts">
-import { ref, onBeforeMount } from "vue";
+import { ref } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { getRoleList, deleteRoles, createRole, updateRole } from "@/api/role";
 import type { RoleItem } from "@/api/role";
 import { pTable, pSearch, pTitle, pDialog, pItem } from "@Pcomponents";
+import { usePagedList } from "@/composables/usePagedList";
 import Detail from "./components/detail.vue";
 
 const searchValue = ref<{ name?: string; key?: string }>({});
-const tableData = ref<RoleItem[]>([]);
-const pagination = ref({
-  pageNumber: 1,
-  pageSize: 10,
-  total: 0,
-});
+const { tableData, pagination, loading, initTable, tablePaginationChange, toSearch } =
+  usePagedList(page => getRoleList({ ...searchValue.value, ...page }));
 const detailType = ref("");
 const detailId = ref<number>(0);
 const isDetail = ref(false);
 const detailRef = ref<InstanceType<typeof Detail> | null>(null);
 
-onBeforeMount(() => {
-  initTable();
-});
 
-const toSearch = () => {
-  pagination.value.pageNumber = 1;
-  initTable();
-};
 const toReset = () => {
   searchValue.value = {};
   toSearch();
-};
-const tablePaginationChange = ({
-  pageNumber,
-  pageSize,
-}: {
-  pageNumber: number;
-  pageSize: number;
-}) => {
-  pagination.value.pageNumber = pageNumber;
-  pagination.value.pageSize = pageSize;
-  initTable();
-};
-const initTable = () => {
-  const params = {
-    pageNumber: pagination.value.pageNumber,
-    pageSize: pagination.value.pageSize,
-    ...searchValue.value,
-  };
-  tableData.value = [];
-  getRoleList(params)
-    .then((res) => {
-      if (res && res.code === 200) {
-        tableData.value = res.data.list;
-        pagination.value.total = res.data.total;
-      } else {
-        ElMessage.error(res?.msg || "操作异常");
-      }
-    });
 };
 const handleView = (row: RoleItem) => {
   detailType.value = "view";
@@ -104,28 +66,28 @@ const handleSave = () => {
       }
     });
 };
-const handleBack = () => {
-  isDetail.value = false;
-};
 </script>
 
 <template>
-  <div class="page">
-    <p-title :list="['角色管理']"></p-title>
+  <div class="p-list-page">
+    <p-title title="角色管理">
+      <el-button type="primary" @click="handleAdd()">新增角色</el-button>
+    </p-title>
 
-    <p-search style="margin-top: 10px" @search="toSearch" @reset="toReset">
-      <p-item class="item" label="角色名称">
+    <p-search compact @search="toSearch" @reset="toReset">
+      <p-item label="角色名称">
         <el-input v-model="searchValue.name" placeholder="请输入角色名称" />
       </p-item>
-      <p-item class="item" label="角色Key">
+      <p-item label="角色Key">
         <el-input v-model="searchValue.key" placeholder="请输入角色Key" />
       </p-item>
     </p-search>
 
     <p-table
-      style="margin-top: 10px"
+      fill-height
       :data="tableData"
       :pagination="pagination"
+      :loading="loading"
       @paginationChange="tablePaginationChange"
     >
       <template #column>
@@ -136,7 +98,7 @@ const handleBack = () => {
           prop="operation"
           label="操作"
           fixed="right"
-          width="200"
+          width="138"
         >
           <template #default="{ row }">
             <el-button type="primary" size="small" link @click="handleView(row)">
@@ -157,31 +119,10 @@ const handleBack = () => {
           </template>
         </el-table-column>
       </template>
-      <template #topLeft>
-        <el-button type="primary" @click="handleAdd()"> 新增 </el-button>
-      </template>
     </p-table>
 
-    <p-dialog title="角色管理详情页" type="drawer" v-model="isDetail">
-      <Detail ref="detailRef" :type="detailType" :id="detailId"></Detail>
-      <template #footer>
-        <el-button type="primary" @click="handleSave()"> 保存 </el-button>
-        <el-button @click="handleBack()"> 返回 </el-button>
-      </template>
+    <p-dialog v-model="isDetail" type="drawer" title="角色" :mode="detailType" @save="handleSave">
+      <Detail :key="`${detailType}-${detailId}`" ref="detailRef" :type="detailType" :id="detailId" />
     </p-dialog>
   </div>
 </template>
-
-<style scoped lang="scss">
-.page {
-  width: 100%;
-  padding: 0 10px 10px;
-  background-color: var(--c-bg);
-
-  .item {
-    width: 250px;
-    margin-bottom: 10px;
-    margin-right: 10px;
-  }
-}
-</style>

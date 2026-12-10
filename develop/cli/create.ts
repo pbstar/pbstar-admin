@@ -1,151 +1,96 @@
-import { program } from "commander";
 import { input, select } from "@inquirer/prompts";
-import chalk from "chalk";
-import fs from "fs-extra";
-import path from "path";
-import { fileURLToPath } from "url";
+import { execFileSync } from "node:child_process";
+import { closeSync, cpSync, mkdirSync, openSync, readFileSync, readdirSync,
+  renameSync, rmSync, writeFileSync } from "node:fs";
+import { join, relative } from "node:path";
 import { replaceInFile } from "replace-in-file";
-import { execSync } from "child_process";
-import { banner, step, divider, ok, warn, fail } from "./ui";
+import { prepareExternal, registerExternal, undoRegistration } from "./registerExternal";
+import { root, templateDir, validKey, validateEntries, validateRegistry, type AppRecord } from "./registry";
+import { banner, ok, fail } from "./ui";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const appsDir = join(root, "apps");
+const manifest = join(appsDir, "apps.json");
+const required = (value: string) => Boolean(value.trim()) || "不能为空";
 
-const TEMPLATE_DIR = path.join(__dirname, "../template");
-const APPS_DIR = path.join(__dirname, "../../apps");
+async function readOptions() {
+  const mode = await select({ message: "子应用接入方式", choices: [
+    { name: "内部应用：用模板创建", value: "internal" },
+    { name: "外部应用：接入已有工程", value: "existing" },
+    { name: "外部应用：用模板初始化已提交的仓库", value: "template" },
+  ] });
+  const appKey = await input({ message: "appKey", validate: v => validKey(v) || "请输入有效的非保留应用标识" });
+  const name = (await input({ message: "应用名称", default: appKey, validate: required })).trim();
+  const group = (await input({ message: "分组", default: "内置应用", validate: required })).trim();
+  const icon = (await input({ message: "图标", default: "el-icon-menu", validate: required })).trim();
+  const url = mode === "internal" ? "" : await input({ message: "Git 仓库地址", validate: v =>
+    /^(https?:\/\/[^\s]+|git@[\w.-]+:[^\s]+)\.git$/.test(v) || "请输入 HTTPS 或 SSH 仓库地址" });
+  return { mode, appKey, name, group, icon, url };
+}
 
-/** 校验 appKey：非空、避开保留名、仅小写字母/数字/连字符 */
-const validateAppKey = (value: string): string | boolean => {
-  const blackList = ["main", "components"];
-  if (value.trim() === "") return "请输入子应用appKey";
-  if (blackList.includes(value)) return `子应用appKey不能为 ${value}`;
-  if (!/^[a-z0-9-]+$/.test(value))
-    return "子应用appKey只能包含小写字母、数字和连字符";
-  return true;
-};
+async function copyTemplate(target: string, key: string, external: boolean) {
+  for (const entry of readdirSync(templateDir)) {
+    if (!external && entry === ".gitignore") continue;
+    const destination = join(target, entry);
+    if (readdirSync(target).includes(entry)) throw Error(`模板与现有文件冲突：${entry}`);
+    cpSync(join(templateDir, entry), destination, { recursive: true, force: false, errorOnExist: true });
+  }
+  // 仅替换模板自身的文件，保留外部仓库的 README 和其它内容。
+  const files = readdirSync(templateDir, { recursive: true, withFileTypes: true })
+    .filter(entry => entry.isFile() && entry.name !== ".gitignore")
+    .map(entry => join(target, relative(templateDir, entry.parentPath), entry.name));
+  await replaceInFile({ files, disableGlobs: true, from: /app-template-package-name/g, to: key });
+}
 
-/** 校验 git 仓库地址（https 或 ssh 格式，.git 结尾） */
-const validateGitUrl = (value: string): string | boolean => {
-  if (value.trim() === "") return "请输入Git仓库地址";
-  if (!value.match(/^https?:\/\/.+\.git$/) && !value.match(/^git@.+:.+\.git$/))
-    return "请输入有效的Git仓库地址（https或ssh格式）";
-  return true;
-};
+async function prepareFiles(options: Awaited<ReturnType<typeof readOptions>>, target: string) {
+  if (options.url) {
+    execFileSync("git", ["clone", "--", options.url, target], { cwd: root, stdio: "inherit" });
+    execFileSync("git", ["rev-parse", "--verify", "HEAD"], { cwd: target });
+  }
+  if (options.mode !== "existing") await copyTemplate(target, options.appKey, Boolean(options.url));
+  validateEntries(target);
+}
 
-program
-  .version("1.0.0")
-  .description("创建一个新的子应用")
-  .action(async () => {
-    banner("🔧 创建新子应用");
-    try {
-      step(1, 3, "选择子应用类型");
-      const appType = await select({
-        message: "子应用类型",
-        choices: [
-          { value: "in", name: "in（内部子应用，随主仓库维护）" },
-          { value: "out", name: "out（外部子应用，独立 git 仓库）" },
-        ],
-      });
-
-      step(2, 3, "填写子应用 appKey");
-      const appKey = await input({
-        message: "子应用appKey",
-        validate: validateAppKey,
-      });
-      if (fs.existsSync(path.join(APPS_DIR, appKey))) {
-        fail(`目录 ${appKey} 已存在，请选择其他名称或删除现有的目录。`);
-        process.exit(1);
-      }
-
-      let gitUrl = "";
-      if (appType === "out") {
-        step(3, 3, "填写Git仓库地址（外部子应用）");
-        gitUrl = await input({
-          message: "Git仓库地址",
-          validate: validateGitUrl,
-        });
-      }
-
-      ok(`创建子应用：${appKey}`);
-
-      if (appType === "out" && gitUrl) {
-        ok(`添加 Git 子模块：${gitUrl}`);
-        try {
-          execSync(`git submodule add ${gitUrl} apps/${appKey}`, {
-            cwd: path.join(__dirname, "../../"),
-            stdio: "inherit",
-          });
-        } catch (error) {
-          fail("Git 子模块添加失败：");
-          console.error((error as Error).message);
-          warn(
-            "失败原因可能为仓库为空或不存在。如果仓库为空，请先提交一次代码，或重新创建带README的仓库。",
-          );
-          process.exit(1);
-        }
-      }
-
-      const appsJsonPath = path.join(APPS_DIR, "apps.json");
-      if (fs.existsSync(appsJsonPath)) {
-        const appsJson = fs.readJsonSync(appsJsonPath);
-        const appIndex = appsJson.findIndex(
-          (item: { appKey: string }) => item.appKey === appKey,
-        );
-        if (appIndex !== -1) {
-          fail(`子应用 ${appKey} 已存在，请选择其他名称或删除现有的子应用。`);
-          process.exit(1);
-        }
-        const maxPort = Math.max(
-          ...appsJson.map((item: { devPort: number }) => item.devPort),
-        );
-        const port = maxPort + 1;
-        if (port < 8801 || port > 8899) {
-          fail(
-            "端口号超出范围（ 8801-8899 ），请检测子应用配置（ /pbstar-admin/apps/apps.json ）。",
-          );
-          process.exit(1);
-        }
-        appsJson.push({
-          appKey,
-          appType,
-          devPort: port,
-          proUrl: "",
-        });
-        fs.writeJsonSync(appsJsonPath, appsJson, { spaces: 2 });
-      }
-
-      if (appType === "in") {
-        fs.mkdirSync(path.join(APPS_DIR, appKey), { recursive: true });
-      }
-
-      // 复制模板文件（.gitignore 仅外部子应用需要，先排除）
-      await fs.copy(TEMPLATE_DIR, path.join(APPS_DIR, appKey), {
-        filter: (src) => !src.endsWith(".gitignore"),
-      });
-
-      if (appType === "out") {
-        await fs.copy(
-          path.join(TEMPLATE_DIR, ".gitignore"),
-          path.join(APPS_DIR, appKey, ".gitignore"),
-        );
-      }
-
-      await replaceInFile({
-        files: [path.join(APPS_DIR, appKey) + "/**/*"],
-        from: [/app-template-package-name/g],
-        to: [appKey],
-      });
-
-      divider();
-      ok("子应用创建成功");
-      console.log("  下一步：");
-      console.log(
-        `  ${chalk.cyan("➜")}  ${chalk.cyan("pnpm run dev")}  启动子应用`,
-      );
-    } catch (err) {
-      fail("创建失败：");
-      console.error(err);
-      process.exit(1);
+async function createApp(options: Awaited<ReturnType<typeof readOptions>>, lock: string) {
+  const { appKey, name, group, icon, url } = options;
+  const records: AppRecord[] = JSON.parse(readFileSync(manifest, "utf8"));
+  validateRegistry(records);
+  let devPort = 8801;
+  while (records.some(app => app.devPort === devPort)) devPort++;
+  records.push({ appKey, name, group, icon, devPort, appType: url ? "out" : "in", proUrl: "" });
+  validateRegistry(records);
+  validateEntries(templateDir);
+  const target = join(appsDir, appKey);
+  const external = url ? prepareExternal(appKey) : null;
+  writeFileSync(lock, JSON.stringify(records, null, 2) + "\n");
+  mkdirSync(target); // 独占新目录，失败时只清理本次创建的内容。
+  let registering = false;
+  try {
+    await prepareFiles(options, target);
+    if (external) {
+      registering = true;
+      registerExternal(url, external);
     }
-  });
+    renameSync(lock, manifest);
+  } catch (error) {
+    if (registering && external) undoRegistration(external);
+    rmSync(target, { recursive: true, force: true });
+    throw error;
+  }
+}
 
-program.parse(process.argv);
+async function main() {
+  banner("创建子应用");
+  const options = await readOptions();
+  const lock = manifest + ".lock";
+  const fd = openSync(lock, "wx");
+  closeSync(fd);
+  try {
+    await createApp(options, lock);
+  } catch (error) {
+    rmSync(lock, { force: true });
+    throw error;
+  }
+  ok(`已登记 ${options.appKey}。请执行 pnpm install，并在发布前填写 proUrl。`);
+}
+
+main().catch(error => { fail(String(error)); process.exitCode = 1; });
