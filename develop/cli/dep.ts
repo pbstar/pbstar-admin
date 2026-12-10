@@ -50,7 +50,8 @@ const handleDep = async (mode: "add" | "remove") => {
     }
     let command = `pnpm ${isAdd ? "add" : "remove"} ${packageName}`;
     if (currentValue !== "全局工程") {
-      command += ` --filter ${currentValue}`;
+      const app = apps.find(item => item.appKey === currentValue);
+      command += ` --filter ${app ? `./apps/${app.appKey}` : currentValue}`;
     } else {
       command += " -w";
     }
