@@ -47,7 +47,7 @@ export function updateMyInfo(data: { name?: string; avatar?: string; username?: 
   return ok(null);
 }
 
-/** 仪表盘概览：由现有用户/角色数据聚合而来，应用数用固定值（应用清单已迁至前端 assets/constants/apps.ts） */
+/** 仪表盘统计随当前 mock 数据和应用清单更新 */
 export function getDashboardStats() {
   return ok({
     userCount: users.length,
