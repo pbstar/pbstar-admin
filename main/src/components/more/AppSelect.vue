@@ -5,11 +5,10 @@ import { useAppsStore, type AppItem } from "@/stores/apps";
 import AppEntry from "./AppEntry.vue";
 
 const apps = useAppsStore();
-const current = computed(() => apps.getApp());
 const popover = ref<{ hide(): void }>();
 const groups = computed(() => {
   const groups = new Map<string, AppItem[]>();
-  for (const app of apps.getApps()) {
+  for (const app of apps.visibleApps) {
     if (!groups.has(app.group)) groups.set(app.group, []);
     groups.get(app.group)!.push(app);
   }
@@ -18,19 +17,21 @@ const groups = computed(() => {
 </script>
 
 <template>
-  <el-popover ref="popover" trigger="click" placement="bottom-start" :width="280">
+  <el-popover ref="popover" trigger="click" placement="bottom-start" :width="296" :show-arrow="false">
     <template #reference>
-      <button class="apps header-action" type="button" aria-label="切换应用">
-        <p-icon :name="current?.icon || 'el-icon-Grid'" />
-        <span class="name">{{ current?.name || "选择应用" }}</span>
+      <button class="apps header-action" type="button" :aria-label="apps.currentApp ? '切换应用，当前为' + apps.currentApp.name : '切换应用'">
+        <p-icon :name="apps.currentApp?.icon || 'el-icon-Grid'" />
+        <span class="name">{{ apps.currentApp?.name || "切换应用" }}</span>
         <p-icon name="el-icon-ArrowDown" size="12" />
       </button>
     </template>
     <div class="app-groups">
       <section v-for="[name, entries] in groups" :key="name">
         <h2>{{ name }}</h2>
-        <AppEntry v-for="app in entries" :key="app.appKey" class="child"
-          :app="app" :current="app.appKey === current?.appKey" @click="popover?.hide()" />
+        <div class="choices">
+          <AppEntry v-for="app in entries" :key="app.appKey" compact :app="app"
+            :current="app.appKey === apps.currentApp?.appKey" @click="popover?.hide()" />
+        </div>
       </section>
       <el-empty v-if="!groups.size" description="暂无应用" :image-size="48" />
     </div>
@@ -38,8 +39,11 @@ const groups = computed(() => {
 </template>
 
 <style scoped>
-.apps { background: var(--c-bg-box); }
-.app-groups { max-height: 340px; overflow-y: auto; --entry-padding: 8px 10px; }
-.app-groups h2 { margin: 8px 0; font-size: var(--font-size-xs); color: var(--c-text2); }
-.child { margin-bottom: var(--space-1); border-color: transparent; }
+.apps { min-width: 0; background: transparent; }
+.name { max-width: 12em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.apps[aria-expanded="true"] { background: var(--c-menu-active-bg); }
+.app-groups { max-height: min(360px, 65vh); overflow-y: auto; }
+.app-groups section + section { margin-top: var(--space-3); border-top: 1px solid var(--c-border-light); }
+.app-groups h2 { margin: 6px 4px; font-size: var(--font-size-xs); color: var(--c-text2); font-weight: 500; }
+.choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
 </style>

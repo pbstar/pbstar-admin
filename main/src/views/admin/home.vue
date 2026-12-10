@@ -32,9 +32,9 @@ onMounted(async () => {
     <section aria-labelledby="my-apps">
       <h2 id="my-apps">我的应用</h2>
       <div class="app-grid">
-        <AppEntry v-for="app in apps.getApps()" :key="app.appKey" class="app-item" :app="app" />
+        <AppEntry v-for="app in apps.visibleApps" :key="app.appKey" :app="app" />
       </div>
-      <el-empty v-if="!apps.getApps().length" description="暂无应用" />
+      <el-empty v-if="!apps.visibleApps.length" description="暂无应用" />
     </section>
   </div>
 </template>
@@ -59,5 +59,5 @@ onMounted(async () => {
 .metric dt .el-icon { color: var(--c-text3); }
 .metric dd { margin-top: 6px; color: var(--c-text); font-size: 30px; font-weight: 600; font-variant-numeric: tabular-nums; }
 h2 { margin: 0 0 var(--space-3); font-size: var(--font-size-lg); color: var(--c-text); }
-.app-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); gap: var(--space-3); }
+.app-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(235px, 100%), 1fr)); gap: var(--space-3); }
 </style>

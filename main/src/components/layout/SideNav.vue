@@ -8,7 +8,7 @@ import MenuTree from "./MenuTree.vue";
 const apps = useAppsStore();
 const collapsed = ref(false);
 const home = { id: "home", name: "首页", url: HOME_PATH, icon: "el-icon-House" };
-const items = computed(() => apps.getApp()?.navsTree ?? [home]);
+const items = computed(() => apps.currentApp?.navsTree ?? [home]);
 </script>
 
 <template>

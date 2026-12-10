@@ -81,9 +81,6 @@ export const useAppsStore = defineStore("apps", () => {
     return visibleApps.value.find(app => app.appKey === key)?.navs.some(nav => nav.url === url);
   }
 
-  return {
-    appKey, loadMenus, hasAppNav,
-    getApp: () => visibleApps.value.find(app => app.appKey === appKey.value) ?? null,
-    getApps: () => visibleApps.value,
-  };
+  const currentApp = computed(() => visibleApps.value.find(app => app.appKey === appKey.value) ?? null);
+  return { appKey, visibleApps, currentApp, loadMenus, hasAppNav };
 });

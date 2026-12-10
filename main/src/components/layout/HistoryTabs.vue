@@ -12,7 +12,7 @@ const tabs = ref<{ name: string; path: string }[]>([]);
 const strip = ref<HTMLElement>();
 
 watch(() => route.fullPath, async path => {
-  const nav = apps.getApp()?.navs.find(item => item.url === path);
+  const nav = apps.currentApp?.navs.find(item => item.url === path);
   if (nav && !tabs.value.some(tab => tab.path === path)) {
     tabs.value.push({ name: nav.name, path });
   }
