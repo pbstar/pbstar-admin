@@ -60,6 +60,16 @@ pnpm run remove
 pnpm run create
 ```
 
+## 子应用接入与发布
+
+运行 `pnpm run create`，选择内部模板、接入已有外部工程，或为已有首个提交的外部仓库初始化模板。已有工程须提供 `package.json`、`tsconfig.json`、`src/main.ts` 和默认导出菜单树的 `src/constants/menus.ts`。模板初始化遇到同名文件时会提示冲突。外部模板生成后，先在子仓库提交模板，再在主仓库记录更新后的子模块指针。
+
+应用名称、图标、分组和构建信息统一维护在 [apps/apps.json](apps/apps.json)。创建成功后执行 `pnpm install` 更新工作区依赖，并为目标角色配置对应菜单权限。应用选择器及系统权限树自动读取登记信息。
+
+- `pnpm run check` 检查主应用、开发工具和已检出的子应用，同时校验模板及登记信息。未初始化的可选外部应用会单独列出。
+- `pnpm run build --apps system,example` 只构建列出的目标。`--apps all` 包含主应用及所有登记项。构建前请为目标子应用配置生产入口 `proUrl` 并初始化所需子模块。
+- 菜单由主应用构建时导入。发布涉及外部应用菜单的改动时，主仓库应检出相应的子模块版本，并同步发布主应用。
+
 ## 📁 项目结构
 
 ```
@@ -69,7 +79,7 @@ pnpm run create
 │ ├── out-app                   # 外部子应用（git submodule，独立仓库，out）
 │ ├── appInit.ts                # 子应用公共初始化逻辑
 │ ├── useMicroApp.ts            # 微应用挂载公共逻辑
-│ └── apps.json                 # 子应用构建/CLI 清单（appKey/appType/devPort/proUrl）
+│ └── apps.json                 # 子应用登记（构建、地址、分组和展示信息）
 ├── assets                      # 共享模块（stores/utils/directives/constants/css/iconfont）
 ├── components                  # 共享组件库（@Pcomponents）
 ├── main                        # 主应用（wujie 容器）
