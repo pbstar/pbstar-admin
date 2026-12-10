@@ -116,7 +116,7 @@ onUnmounted(() => {
 <template>
   <el-popover trigger="click" :width="320" @before-enter="handleBeforeEnter">
     <template #reference>
-      <div class="bellBox">
+      <button type="button" class="bellBox header-action" :aria-label="'通知，' + unreadCount + ' 条未读'">
         <el-badge
           :value="unreadCount"
           :hidden="unreadCount === 0"
@@ -125,7 +125,7 @@ onUnmounted(() => {
         >
           <p-icon class="bell" name="el-icon-Bell" size="18" />
         </el-badge>
-      </div>
+      </button>
     </template>
 
     <div class="notice">
@@ -161,23 +161,7 @@ onUnmounted(() => {
 </template>
 
 <style scoped lang="scss">
-.bellBox {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 32px;
-  width: 32px;
-  cursor: pointer;
-  border-radius: var(--radius-sm);
-  transition: background-color 0.2s;
-
-  .bell {
-    color: var(--c-text-theme);
-  }
-}
-.bellBox:hover {
-  background-color: rgba(255, 255, 255, 0.08);
-}
+.bellBox { background: transparent; }
 
 .notice {
   .head {
