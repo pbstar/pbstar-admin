@@ -57,11 +57,3 @@ export function removeByIdList(list: { id: number }[], idList: number[]): void {
 export function findById<T extends { id: number }>(list: T[], id: number): T | undefined {
   return list.find((item) => item.id === id);
 }
-
-/**
- * 判断 createTime（形如 "2026-08-10 09:00:00"）是否为当天
- */
-export function isToday(createTime: string): boolean {
-  const today = new Date().toISOString().slice(0, 10);
-  return createTime.slice(0, 10) === today;
-}

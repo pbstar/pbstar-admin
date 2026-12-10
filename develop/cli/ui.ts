@@ -1,7 +1,7 @@
 import chalk from "chalk";
 
 /** 统一配色：各 CLI 共用同一套主题，避免样式散乱 */
-export const theme = {
+const theme = {
   primary: chalk.cyan,
   accent: chalk.green,
   warn: chalk.yellow,
@@ -62,21 +62,11 @@ export function divider(): void {
   console.log(theme.muted("  " + "─".repeat(50)));
 }
 
-/** 小结标题（左侧竖条引导） */
-export function section(text: string): void {
-  console.log(theme.muted("  ▍" + text));
-}
-
 /** 一条「标签 + 名称 + ➜ URL」的服务行，列对齐 */
 export function urlRow(label: string, name: string, url: string): void {
   console.log(
     `  ${theme.primary.bold(padRight(label, 10))}${theme.primary.bold(padRight(name, 14))}${theme.accent("➜")}  ${theme.primary.underline(url)}`,
   );
-}
-
-/** 带序号的步骤标题：步骤 1/3 · 说明 */
-export function step(current: number, total: number, text: string): void {
-  console.log(`\n  ${theme.primary.bold(`[${current}/${total}]`)} ${text}`);
 }
 
 /** 成功提示 */

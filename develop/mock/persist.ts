@@ -21,7 +21,7 @@ function replace<T>(target: T[], source?: T[]) {
   target.splice(0, target.length, ...source);
 }
 
-/** 从 localStorage 恢复数据到内存数组；字段缺失/非数组则保持现状（初始即种子数据） */
+/** 从快照恢复内存数组，旧数据缺失的字段沿用种子值 */
 function restore(data: Partial<MockData>) {
   replace(users, data.users);
   replace(roles, data.roles);

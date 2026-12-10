@@ -38,15 +38,14 @@ export function createMicroApp(App: Component, useList: Plugin[] = []) {
     app.mount("#root");
   };
 
-  if (window.__POWERED_BY_WUJIE__) {
-    window.__WUJIE_MOUNT = () => {
-      render();
-    };
+  const unmount = () => {
+    instance?.unmount();
+    instance = null;
+  };
 
-    window.__WUJIE_UNMOUNT = () => {
-      instance?.unmount();
-      instance = null;
-    };
+  if (window.__POWERED_BY_WUJIE__) {
+    window.__WUJIE_MOUNT = render;
+    window.__WUJIE_UNMOUNT = unmount;
   } else {
     document.body.innerHTML = `
       <div style="padding:10px;">
@@ -55,11 +54,5 @@ export function createMicroApp(App: Component, useList: Plugin[] = []) {
     `;
   }
 
-  return {
-    instance,
-    unmount: () => {
-      instance?.unmount();
-      instance = null;
-    },
-  };
+  return { instance, unmount };
 }

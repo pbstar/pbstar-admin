@@ -20,9 +20,6 @@ importers:
       element-plus:
         specifier: ^2.14.4
         version: 2.14.4(vue@3.5.41(typescript@5.9.3))
-      es-toolkit:
-        specifier: ^1.50.0
-        version: 1.50.0
       pinia:
         specifier: ^4.0.2
         version: 4.0.2(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.41(typescript@5.9.3))
@@ -78,6 +75,8 @@ importers:
       md-editor-v3:
         specifier: ^5.8.4
         version: 5.8.4(vue@3.5.41(typescript@5.9.3))
+
+  apps/out-app: {}
 
   apps/system: {}
 
@@ -1305,9 +1304,6 @@ packages:
   es-set-tostringtag@2.1.0:
     resolution: {integrity: sha512-j6vWzfrGVfyXxge+O0x5sh6cvxAog0a/4Rdd2K36zCMV5eJ+/+tOAngRO8cODMNWbVRdVlmGZQL2YS3yR8bIUA==}
     engines: {node: '>= 0.4'}
-
-  es-toolkit@1.50.0:
-    resolution: {integrity: sha512-OyZKhUVvEep9ITEiwHn8GKnMRQIVqoSIX7WnRbkWgJkllCujilqP2rD0u979tkl8wqyc8ICwlc1UBVv/Sl1G6w==}
 
   es5-ext@0.10.64:
     resolution: {integrity: sha512-p2snDhiLaXe6dahss1LddxqEm+SkuDvV8dnIQG0MWjyHpcMNfXKPE+/Cc0y+PhxJX3A4xGNeFCj5oc0BUh6deg==}
@@ -3468,8 +3464,6 @@ snapshots:
       get-intrinsic: 1.3.0
       has-tostringtag: 1.0.2
       hasown: 2.0.4
-
-  es-toolkit@1.50.0: {}
 
   es5-ext@0.10.64:
     dependencies:
