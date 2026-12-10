@@ -11,9 +11,9 @@ export const whiteList = ["/login", "/403"];
 export const isFreeLogin =
   import.meta.env.DEV && import.meta.env.PUBLIC_FREE_LOGIN === "T";
 
-/** 免登录或白名单路径：直接放行 */
+/** 白名单路径：直接放行 */
 export const isPublicPath = (path: string) =>
-  isFreeLogin || whiteList.includes(path);
+  whiteList.includes(path);
 
 /**
  * 通过 token 拉取并落库用户信息（进入 /admin 且本地无 userInfo 时调用）
