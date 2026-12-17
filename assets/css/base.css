@@ -54,8 +54,9 @@ div::-webkit-scrollbar-track {
   background: var(--c-scrollbar-track);
 }
 
-/* 三段式列表中只有表格滚动；字段排列由所在区域统一选择。 */
+/* 列表中只有表格滚动；字段排列由所在区域统一选择。 */
 .p-list-page {
+  container: list-page / inline-size;
   height: 100%;
   min-height: 0;
   min-width: 0;
@@ -65,6 +66,12 @@ div::-webkit-scrollbar-track {
   padding: var(--space-2) var(--space-4) var(--space-3);
   background: var(--c-bg);
 }
+.p-list-page > .pagination { flex: none; justify-content: flex-end; }
+.p-list-page > .pagination .el-pagination__total { margin-right: auto; }
+@container list-page (max-width: 850px) {
+  .p-list-page > .pagination .el-pagination__jump { display: none; }
+}
+
 .p-form-fields {
   --field-direction: column;
   --field-gap: 6px;

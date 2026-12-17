@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { computed, ref, onMounted } from "vue";
+import { shallowRef, watch, computed, ref, onMounted } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { getUserList, deleteUsers, createUser, updateUser } from "@/api/user";
 import type { UserItem } from "@/api/user";
 import { getAllRoles } from "@/api/role";
 import type { RoleOption } from "@/api/role";
 import { pTable, pSearch, pTitle, pDialog, pItem } from "@Pcomponents";
-import { usePagedList } from "@Passets/composables/usePagedList";
 import useSharedStore from "@Passets/stores/shared";
 import { hasPermission } from "@Passets/utils/permission";
 import Detail from "./components/detail.vue";
@@ -16,8 +15,41 @@ const actionCount = computed(() => ["user_view", "user_edit", "user_delete"]
   .filter(key => hasPermission(key, shared.userInfo?.permissions)).length);
 const searchValue = ref<{ name?: string; username?: string; role?: string }>({});
 const roleOptions = ref<RoleOption[]>([]);
-const { tableData, pagination, loading, initTable, tablePaginationChange, toSearch } =
-  usePagedList(page => getUserList({ ...searchValue.value, ...page }));
+const pageNumber = ref(1);
+const pageSize = ref(10);
+const total = ref(0);
+const tableData = shallowRef<UserItem[]>([]);
+const loading = ref(false);
+let sequence = 0;
+
+async function initTable() {
+  const id = ++sequence;
+  loading.value = true;
+  try {
+    const res = await getUserList({
+      ...searchValue.value, pageNumber: pageNumber.value, pageSize: pageSize.value,
+    });
+    if (id !== sequence) return;
+    if (res.code !== 200) {
+      tableData.value = [];
+      return ElMessage.error(res.msg || "查询失败");
+    }
+    tableData.value = res.data.list;
+    total.value = res.data.total;
+  } catch {
+    if (id === sequence) tableData.value = [];
+  } finally {
+    if (id === sequence) loading.value = false;
+  }
+}
+
+// 调整每页条数可能同时修正页码，合并为一次查询。
+watch([pageNumber, pageSize], initTable, { immediate: true });
+function toSearch() {
+  if (pageNumber.value === 1) initTable();
+  else pageNumber.value = 1;
+}
+
 const detailType = ref("");
 const detailId = ref<number>(0);
 const isDetail = ref(false);
@@ -109,9 +141,8 @@ const handleSave = () => {
 
     <p-table
       :data="tableData"
-      :pagination="pagination"
+      :index-offset="(pageNumber - 1) * pageSize"
       :loading="loading"
-      @paginationChange="tablePaginationChange"
     >
       <template #column>
         <el-table-column prop="name" label="姓名" />
@@ -161,6 +192,14 @@ const handleSave = () => {
         </el-table-column>
       </template>
     </p-table>
+    <el-pagination
+      class="pagination"
+      v-model:current-page="pageNumber"
+      v-model:page-size="pageSize"
+      :page-sizes="[10, 20, 50, 100]"
+      layout="total, sizes, prev, pager, next, jumper"
+      :total="total"
+    />
 
     <p-dialog v-model="isDetail" type="drawer" title="用户" :mode="detailType" @save="handleSave">
       <Detail :key="`${detailType}-${detailId}`" ref="detailRef" :type="detailType" :id="detailId" :roles="roleOptions" />

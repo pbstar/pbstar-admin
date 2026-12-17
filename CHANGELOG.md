@@ -16,7 +16,7 @@
 
 - `p-title` 统一传 `title`，移除列表页内的多标题切换。图表分区改用原生标题，移除 `p-collapse`。
 - `p-search` 默认紧凑排列并显示搜索、重置，移除旧版折叠栏及其配置。`p-table` 默认填满剩余高度，使用有明确高度的 `p-list-page` 容器。删除 `compact`、`fill-height`、`maxHeight` 和表格的 `topLeft`、`topRight`、`botLeft` 插槽，页面操作放入 `p-title`。
-- 示例列表与三个系统列表共用 `@Passets/composables/usePagedList`，增删改查仍在各自页面维护。
+- 列表页直接维护增删改查和 Element Plus 分页，保留快速翻页时的响应顺序保护。
 - `@Passets/constants/apps` 导出 `apps`、`groupApps` 和 `AppInfo`，替代旧版默认分组导出。子应用初始化函数不再返回实例快照和空对象。
 
 ### 后续补丁

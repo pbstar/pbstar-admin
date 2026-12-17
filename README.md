@@ -37,7 +37,7 @@ cp .env.example .env.development
 | 用途 | 用法 |
 | --- | --- |
 | 标题和筛选 | 在有可用高度的容器中用 `class="p-list-page"` 布局，`p-title` 默认插槽放新增按钮，`p-search` 内放查询字段。 |
-| 表格和分页 | `p-table` 内部滚动。用 `#column` 定义列，传入 `pagination` 并监听 `paginationChange`。 |
+| 表格和分页 | `p-table` 用 `#column` 定义列，内部滚动。页面直接使用 `el-pagination`，监听页码和每页条数，按需传入表格序号偏移 `index-offset`。 |
 | 详情抽屉 | `p-dialog` 设置 `type="drawer"`、`title` 和 `mode`（`add`、`edit`、`view`）。页面监听 `save`，保存成功后关闭，也可用 `#footer` 自定义操作。 |
 | 字段 | `class="p-form-fields"` 内的 `p-item` 使用顶部标签，筛选栏使用横向标签。 |
 
