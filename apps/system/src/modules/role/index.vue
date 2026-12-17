@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { shallowRef, watch, computed, ref } from "vue";
+import { shallowRef, onBeforeMount, onBeforeUnmount, computed, ref } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { getRoleList, deleteRoles, createRole, updateRole } from "./api";
 import type { RoleItem } from "./api";
@@ -41,8 +41,10 @@ async function initTable() {
   }
 }
 
-// 调整每页条数可能同时修正页码，合并为一次查询。
-watch([pageNumber, pageSize], initTable, { immediate: true });
+onBeforeMount(initTable);
+onBeforeUnmount(() => { sequence++; });
+
+// 跨页搜索由分页器在页码更新后触发查询。
 function toSearch() {
   if (pageNumber.value === 1) initTable();
   else pageNumber.value = 1;
@@ -159,6 +161,7 @@ async function handleSave() {
       :page-sizes="[10, 20, 50, 100]"
       layout="total, sizes, prev, pager, next, jumper"
       :total="total"
+      @change="initTable"
     />
 
     <p-dialog v-model="isDetail" type="drawer" title="角色" :mode="detailType"
