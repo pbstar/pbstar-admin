@@ -1,28 +1,22 @@
-import request from "@Passets/request";
-import type { PageResult } from "@Passets/request";
-import type {
-  RoleItem,
-  RoleOption,
-  RoleListParams,
-  RolePayload,
-} from "./types";
+import request, { type PageResult } from "@Passets/request";
+import type { RoleItem, RoleOption, RoleListParams, RolePayload } from "./types";
 
 export * from "./types";
 
 export const getRoleList = (data: RoleListParams) =>
-  request.post<PageResult<RoleItem>>({ url: "/system/role/getList", data });
+  request.post<PageResult<RoleItem>>("/system/role/getList", data);
 
 export const getAllRoles = () =>
-  request.get<RoleOption[]>({ url: "/system/role/getAllList" });
+  request.get<RoleOption[]>("/system/role/getAllList");
 
 export const getRoleDetail = (data: { id: number }) =>
-  request.get<RoleItem>({ url: "/system/role/getDetail", data });
+  request.get<RoleItem>("/system/role/getDetail", { params: data });
 
 export const createRole = (data: RolePayload) =>
-  request.post({ url: "/system/role/create", data });
+  request.post("/system/role/create", data);
 
 export const updateRole = (data: RolePayload) =>
-  request.post({ url: "/system/role/update", data });
+  request.post("/system/role/update", data);
 
 export const deleteRoles = (idList: number[]) =>
-  request.post({ url: "/system/role/delete", data: { idList } });
+  request.post("/system/role/delete", { idList });
