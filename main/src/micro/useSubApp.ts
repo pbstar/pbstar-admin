@@ -108,6 +108,8 @@ class SubApp {
     try {
       await startApp({
         name: key, url, el, sync: true,
+        // Mermaid 的全局构建依赖原生脚本作用域，交给 iframe 直接加载，避免 Wujie 包裹后丢失导出。
+        plugins: [{ jsIgnores: [/^https:\/\/unpkg\.com\/mermaid@[\d.]+\/dist\/mermaid\.min\.js$/] }],
         props: {
           path, navigationId: ++this.navigationId, onRouteLoading, onRouteError,
           sharedPinia: { userInfo: this.sharedStore.userInfo && { ...this.sharedStore.userInfo } },
