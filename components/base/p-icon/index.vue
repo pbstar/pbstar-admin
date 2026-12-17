@@ -1,61 +1,19 @@
-<template>
-  <el-icon v-if="iconType === 'ep'" :size="size" :color="color">
-    <component :is="epIcon" />
-  </el-icon>
-  <i
-    v-else-if="iconType === 'icon'"
-    class="el-icon iconfont"
-    :class="name"
-    :style="iconStyle"
-  ></i>
-</template>
-
 <script setup lang="ts">
 import { computed } from "vue";
-import type { Component } from "vue";
-import * as ElIcons from "@element-plus/icons-vue";
-import "@Passets/iconfont/iconfont.css";
+import * as icons from "@element-plus/icons-vue";
 
-const props = defineProps({
-  name: { type: String, default: "" },
-  size: { type: [String, Number], default: 16 },
-  color: { type: String, default: "" },
-});
+const props = defineProps<{ name?: string; size?: string | number; color?: string }>();
 
-const iconType = computed(() =>
-  props.name?.startsWith("el-icon-")
-    ? "ep"
-    : props.name?.startsWith("p-icon-")
-      ? "icon"
-      : "",
-);
-
-const epIcon = computed(() => {
-  if (iconType.value !== "ep") return null;
-  const iconName = props.name
-    .replace("el-icon", "")
-    .replace(/-(\w)/g, (_, c) => c.toUpperCase());
-  if (!iconName || !(ElIcons as Record<string, Component>)[iconName]) {
-    console.warn(`图标 ${iconName} 不存在`);
-    return null;
-  }
-  return (ElIcons as Record<string, Component>)[iconName];
-});
-
-const iconStyle = computed(() => {
-  const size = props.size;
-  return {
-    fontSize: isNaN(Number(size)) ? size : `${size}px`,
-    color: props.color,
-  };
+// 菜单使用 el-icon-pie-chart，模板也可以写 el-icon-PieChart。
+const icon = computed(() => {
+  if (!props.name?.startsWith("el-icon-")) return;
+  const key = props.name.slice(7).replace(/-(\w)/g, (_, c) => c.toUpperCase());
+  return icons[key as keyof typeof icons];
 });
 </script>
 
-<style lang="scss" scoped>
-.iconfont {
-  display: inline-block;
-  font-style: normal;
-  line-height: 1;
-  vertical-align: middle;
-}
-</style>
+<template>
+  <el-icon v-if="icon" :size="size ?? 16" :color="color">
+    <component :is="icon" />
+  </el-icon>
+</template>

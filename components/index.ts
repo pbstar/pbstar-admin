@@ -8,5 +8,4 @@ export { default as pTable } from "./base/p-table/index.vue";
 export { default as pTitle } from "./base/p-title/index.vue";
 
 // 扩展组件
-export { default as pIconSelect } from "./more/p-iconSelect/index.vue";
 export { default as pVerificationCode } from "./more/p-verificationCode/index.vue";

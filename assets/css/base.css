@@ -28,20 +28,14 @@ body {
 }
 
 /* 字体设置 */
-*:not(.iconfont),
-*:not(.iconfont)::before,
-*:not(.iconfont)::after {
+*,
+*::before,
+*::after {
   font-family:
     PingFangSC,
     PingFang SC,
     Microsoft YaHei,
     sans-serif;
-}
-/* 在字体加载时先显示备用字体 */
-.iconfont,
-.iconfont::before,
-.iconfont::after {
-  font-display: swap;
 }
 
 /* 滚动条样式 */

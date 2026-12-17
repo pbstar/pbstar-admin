@@ -132,43 +132,4 @@ const post = <T = unknown>({ url, data, config = {} }: RequestParams): Promise<R
   });
 };
 
-const download = async (url: string, fileName: string): Promise<void> => {
-  const isSameOrigin =
-    url.startsWith("blob:") ||
-    new URL(url, window.location.origin).origin === window.location.origin;
-
-  if (isSameOrigin) {
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = fileName;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  } else {
-    try {
-      const response = await fetch(url, {
-        method: "GET",
-        headers: { "Content-Type": "application/octet-stream" },
-      });
-
-      if (!response.ok) throw new Error("下载失败");
-
-      const blob = await response.blob();
-      const blobUrl = URL.createObjectURL(blob);
-
-      const link = document.createElement("a");
-      link.href = blobUrl;
-      link.download = fileName;
-      document.body.appendChild(link);
-      link.click();
-
-      URL.revokeObjectURL(blobUrl);
-      document.body.removeChild(link);
-    } catch (error) {
-      console.error("下载错误:", error);
-      ElMessage.error("下载失败！");
-    }
-  }
-};
-
-export default { get, post, download };
+export default { get, post };
