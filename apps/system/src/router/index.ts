@@ -16,7 +16,7 @@ const router = createRouter({
     {
       path: "/role",
       name: "role",
-      component: () => import("@/views/role/index.vue"),
+      component: () => import("@/modules/role/index.vue"),
     },
     {
       path: "/notice",

@@ -5,9 +5,9 @@ import type {
   RoleOption,
   RoleListParams,
   RolePayload,
-} from "./role.types";
+} from "./types";
 
-export * from "./role.types";
+export * from "./types";
 
 export const getRoleList = (data: RoleListParams) =>
   request.post<PageResult<RoleItem>>({ url: "/system/role/getList", data });

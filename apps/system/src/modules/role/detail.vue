@@ -3,8 +3,8 @@ import { ref, onBeforeMount } from "vue";
 import { ElMessage } from "element-plus";
 import { getPermissionList } from "@/api/permission";
 import type { PermissionItem } from "@/api/permission";
-import { getRoleDetail } from "@/api/role";
-import type { RolePayload } from "@/api/role";
+import { getRoleDetail } from "./api";
+import type { RolePayload } from "./api";
 import { pItem } from "@Pcomponents";
 import { apps } from "@Passets/constants/apps";
 
@@ -29,7 +29,7 @@ const detailInfo = ref<RoleForm>({ id: 0, name: "", key: "", permissions: [] });
 const permissionTree = ref<PermissionTreeNode[]>([]);
 
 function buildTree(permissions: PermissionItem[]) {
-  return  apps.map<PermissionTreeNode>((app) => {
+  return apps.map<PermissionTreeNode>((app) => {
     const appPermissions = permissions.filter((item: PermissionItem) => item.appKey === app.appKey);
     const groups = appPermissions.filter((item: PermissionItem) => item.type === "group");
     return {

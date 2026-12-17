@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { shallowRef, watch, computed, ref } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
-import { getRoleList, deleteRoles, createRole, updateRole } from "@/api/role";
-import type { RoleItem } from "@/api/role";
+import { getRoleList, deleteRoles, createRole, updateRole } from "./api";
+import type { RoleItem } from "./api";
 import { pTable, pSearch, pTitle, pDialog, pItem } from "@Pcomponents";
 import useSharedStore from "@Passets/stores/shared";
 import { hasPermission } from "@Passets/utils/permission";
-import Detail from "./components/detail.vue";
+import Detail from "./detail.vue";
 
 const shared = useSharedStore();
 // 角色查看沿用菜单权限，只有编辑、删除需要额外授权。
