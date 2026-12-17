@@ -10,6 +10,7 @@
     "remove": "pnpm run -filter develop remove",
     "build": "pnpm run -filter develop build",
     "check": "pnpm run -filter develop check",
+    "mock:sync": "node --import tsx develop/cli/syncPermissions.ts",
     "test": "node --import tsx --test tests/*.test.ts",
     "test:browser": "node --test tests/browser.mjs"
   },

@@ -77,6 +77,8 @@ async function run(mode: Mode, value?: string) {
 
   const includesMain = keys.includes("main");
   for (const app of includesMain ? apps : selected) validateReleaseApp(app, includesMain);
+  const { catalog } = await import("./menus");
+  catalog(includesMain ? apps : selected);
   banner(`构建 ${keys.join("、")}`);
   for (const key of keys) {
     execFileSync("rsbuild", ["build", "--environment", key], { stdio: "inherit", cwd: root, shell: isWin });

@@ -1,3 +1,4 @@
+import { menuPages, readMenus } from "./menus";
 import { input, select } from "@inquirer/prompts";
 import { execFileSync } from "node:child_process";
 import { closeSync, mkdirSync, openSync, readFileSync,
@@ -34,6 +35,7 @@ function prepareFiles(options: Awaited<ReturnType<typeof readOptions>>, target: 
   }
   if (options.mode !== "existing") copyTemplate(target, options.appKey, Boolean(options.url));
   validateEntries(target);
+  return menuPages(options.appKey, readMenus(target));
 }
 
 function createApp(options: Awaited<ReturnType<typeof readOptions>>, lock: string) {
@@ -51,12 +53,13 @@ function createApp(options: Awaited<ReturnType<typeof readOptions>>, lock: strin
   mkdirSync(target); // 独占新目录，失败时只清理本次创建的内容。
   let registering = false;
   try {
-    prepareFiles(options, target);
+    const pages = prepareFiles(options, target);
     if (external) {
       registering = true;
       registerExternal(url, external);
     }
     renameSync(lock, manifest);
+    return pages;
   } catch (error) {
     if (registering && external) undoRegistration(external);
     rmSync(target, { recursive: true, force: true });
@@ -71,11 +74,13 @@ async function main() {
   const fd = openSync(lock, "wx");
   closeSync(fd);
   try {
-    createApp(options, lock);
+    const pages = createApp(options, lock);
+    for (const page of pages) ok(`待登记菜单权限：${page.key}（${page.name}）`);
   } catch (error) {
     rmSync(lock, { force: true });
     throw error;
   }
+  ok(`Mock 可在停服后运行 pnpm mock:sync，角色授权需手动配置。`);
   ok(`已登记 ${options.appKey}。请执行 pnpm install，并在发布前填写 proUrl。`);
 }
 

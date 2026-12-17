@@ -1,3 +1,4 @@
+import { roles } from "./role";
 import type { PermissionItem, PermissionListParams, PermissionPayload } from "../../../apps/system/src/api/permission.types";
 import {
   ok,
@@ -46,6 +47,8 @@ export const permissions: PermissionItem[] = [
   menu(25, "example", 20, "example_editorMd", "Markdown编辑器"),
   menu(26, "example", 21, "example_editorRt", "富文本编辑器"),
   menu(27, "example", 22, "example_bigScreen", "数据大屏"),
+  group(34, "out-app", "外部应用"),
+  menu(35, "out-app", 34, "out-app_list", "列表"),
 ];
 
 export function getList(data: PermissionListParams = {}) {
@@ -71,6 +74,19 @@ export function getDetail(data: { id: number }) {
   return ok(permission);
 }
 
+function inUse(key: string) {
+  return key && roles.some(role => role.permissions.split(",").includes(key));
+}
+
+export function validatePermission(item: PermissionItem, records: PermissionItem[]) {
+  if (!item.appKey || !item.name.trim()) return "请选择应用并填写名称";
+  if (item.type === "group") return;
+  if (!item.key.trim() || item.key === "all" || /[,\s]/.test(item.key)) return "权限 Key 无效";
+  if (records.some(other => other.id !== item.id && other.key === item.key)) return "权限 Key 重复";
+  const parent = records.find(other => other.id === item.groupId);
+  if (parent?.type !== "group" || parent.appKey !== item.appKey) return "请选择本应用下的有效分组";
+}
+
 export function create(data: PermissionPayload) {
   const permission: PermissionItem = {
     id: nextId(permissions),
@@ -81,6 +97,8 @@ export function create(data: PermissionPayload) {
     name: data?.name || "",
     remark: data?.remark || "",
   };
+  const error = validatePermission(permission, permissions);
+  if (error) return fail(error);
   permissions.push(permission);
   return ok(null);
 }
@@ -89,17 +107,22 @@ export function update(data: PermissionPayload) {
   if (!data.id) return fail("权限不存在");
   const permission = findById(permissions, data.id);
   if (!permission) return fail("权限不存在");
-  permission.appKey = data?.appKey ?? permission.appKey;
-  permission.name = data?.name ?? permission.name;
-  permission.remark = data?.remark ?? permission.remark;
+  const next = { ...permission, name: data.name ?? permission.name, remark: data.remark ?? permission.remark };
   if (permission.type !== "group") {
-    permission.groupId = data?.groupId ?? permission.groupId;
-    permission.key = data?.key ?? permission.key;
+    next.groupId = data.groupId ?? permission.groupId;
+    next.key = data.key ?? permission.key;
+    if (next.key !== permission.key && inUse(permission.key)) return fail("已有角色使用该权限，无法修改 Key");
   }
+  const error = validatePermission(next, permissions);
+  if (error) return fail(error);
+  Object.assign(permission, next);
   return ok(null);
 }
 
 export function deletePermissions(data: { idList?: number[] }) {
-  removeByIdList(permissions, data?.idList || []);
+  const ids = data.idList ?? [];
+  if (permissions.some(item => ids.includes(item.id) && inUse(item.key))) return fail("已有角色使用该权限");
+  if (permissions.some(item => ids.includes(item.groupId) && !ids.includes(item.id))) return fail("请先删除分组下的权限");
+  removeByIdList(permissions, ids);
   return ok(null);
 }

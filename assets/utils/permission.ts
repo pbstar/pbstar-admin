@@ -51,7 +51,7 @@ export function filterMenuTree(items: MenuItem[], permissions: string | undefine
       if (children.length) {
         result.push({ ...item, children });
       }
-    } else if (hasPermission(item.key, permissions)) {
+    } else if (item.url && item.key?.trim() && hasPermission(item.key, permissions)) {
       result.push(item);
     }
   }

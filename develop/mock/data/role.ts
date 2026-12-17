@@ -1,3 +1,4 @@
+import { users } from "./user";
 import type { RoleItem, RoleListParams, RolePayload } from "../../../apps/system/src/api/role.types";
 import { ok, fail, paginate, fuzzyFilter, removeByIdList, findById, nextId } from "../utils";
 
@@ -42,11 +43,16 @@ export function getDetail(data: { id: number }) {
   return ok(role);
 }
 
+function inUse(key: string) {
+  return users.some(user => user.role === key);
+}
+
 export function create(data: Partial<RolePayload>) {
+  if (!data.key?.trim() || roles.some(role => role.key === data.key?.trim())) return fail("角色 Key 为空或重复");
   const role: RoleItem = {
     id: nextId(roles),
     name: data?.name || "",
-    key: data?.key || "",
+    key: data.key.trim(),
     permissions: data?.permissions || "",
   };
   roles.push(role);
@@ -57,13 +63,17 @@ export function update(data: Partial<RolePayload>) {
   if (!data.id) return fail("角色不存在");
   const role = findById(roles, data.id);
   if (!role) return fail("角色不存在");
+  const key = data.key?.trim() ?? role.key;
+  if (key !== role.key && inUse(role.key)) return fail("已有用户使用该角色，无法修改 Key");
+  if (!key || roles.some(item => item.id !== role.id && item.key === key)) return fail("角色 Key 为空或重复");
   role.name = data?.name ?? role.name;
-  role.key = data?.key ?? role.key;
+  role.key = key;
   role.permissions = data?.permissions ?? role.permissions;
   return ok(null);
 }
 
 export function deleteRoles(data: { idList?: number[] }) {
+  if (roles.some(role => data.idList?.includes(role.id) && inUse(role.key))) return fail("已有用户使用该角色");
   removeByIdList(roles, data?.idList || []);
   return ok(null);
 }

@@ -1,3 +1,5 @@
+import { catalog, menuPages, readMenus } from "./menus";
+import { missingPages } from "./permissions";
 import { spawn } from "child_process";
 import path from "node:path";
 import { mkdtempSync, rmSync } from "node:fs";
@@ -11,6 +13,7 @@ banner("🔍 TypeScript 类型检查");
 const targets = ["main/tsconfig.json", "develop/tsconfig.json"];
 validateRegistry(apps);
 validateEntries(templateDir);
+for (const page of missingPages(catalog(apps))) warn(`Mock 种子未登记 ${page.appKey} / ${page.key}`);
 for (const app of apps) {
   if (isAbsentExternal(app)) {
     warn(`跳过未初始化的外部应用：${app.appKey}`);
@@ -47,6 +50,7 @@ const sample = mkdtempSync(path.join(ROOT, "apps/.check-"));
 async function checkAll() {
   try {
     copyTemplate(sample, "sample", false);
+    menuPages("sample", readMenus(sample));
     targets.push(path.join(sample, "tsconfig.json"));
     return await Promise.all(targets.map(runCheck));
   } finally {
