@@ -14,7 +14,7 @@ import { can } from "@/permissions";
 import Detail from "./detail.vue";
 
 const actionCount = ["notice_view", "notice_edit", "notice_delete"].filter(can).length;
-const detailType = ref("");
+const detailType = ref<"add" | "edit" | "view">("add");
 const detailId = ref(0);
 const isDetail = ref(false);
 const saving = ref(false);
@@ -124,48 +124,46 @@ async function handleSave() {
       :index-offset="(pageNumber - 1) * pageSize"
       :loading="loading"
     >
-      <template #column>
-        <el-table-column prop="title" label="标题" min-width="138" />
-        <el-table-column prop="type" label="类型" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getNoticeTypeTag(row.type)" size="small">
-              {{ getNoticeTypeLabel(row.type) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="receiverIds" label="接收人数" width="100">
-          <template #default="{ row }">{{ row.receiverIds.length }}</template>
-        </el-table-column>
-        <el-table-column prop="createTime" label="创建时间" width="180" />
-        <el-table-column v-if="actionCount" prop="operation" label="操作" fixed="right" :width="24 + 38 * actionCount">
-          <template #default="{ row }">
-            <el-button
-              v-if="can('notice_view')"
-              type="primary"
-              size="small"
-              link
-              @click="handleView(row)"
-              >查看</el-button
-            >
-            <el-button
-              v-if="can('notice_edit')"
-              type="primary"
-              size="small"
-              link
-              @click="handleEdit(row)"
-              >编辑</el-button
-            >
-            <el-button
-              v-if="can('notice_delete')"
-              type="danger"
-              size="small"
-              link
-              @click="handleDelete(row)"
-              >删除</el-button
-            >
-          </template>
-        </el-table-column>
-      </template>
+      <el-table-column prop="title" label="标题" min-width="138" />
+      <el-table-column prop="type" label="类型" width="100">
+        <template #default="{ row }">
+          <el-tag :type="getNoticeTypeTag(row.type)" size="small">
+            {{ getNoticeTypeLabel(row.type) }}
+          </el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column prop="receiverIds" label="接收人数" width="100">
+        <template #default="{ row }">{{ row.receiverIds.length }}</template>
+      </el-table-column>
+      <el-table-column prop="createTime" label="创建时间" width="180" />
+      <el-table-column v-if="actionCount" prop="operation" label="操作" fixed="right" :width="24 + 38 * actionCount">
+        <template #default="{ row }">
+          <el-button
+            v-if="can('notice_view')"
+            type="primary"
+            size="small"
+            link
+            @click="handleView(row)"
+            >查看</el-button
+          >
+          <el-button
+            v-if="can('notice_edit')"
+            type="primary"
+            size="small"
+            link
+            @click="handleEdit(row)"
+            >编辑</el-button
+          >
+          <el-button
+            v-if="can('notice_delete')"
+            type="danger"
+            size="small"
+            link
+            @click="handleDelete(row)"
+            >删除</el-button
+          >
+        </template>
+      </el-table-column>
     </p-table>
     <el-pagination
       class="pagination"
@@ -177,7 +175,7 @@ async function handleSave() {
       @change="initTable"
     />
 
-    <p-dialog v-model="isDetail" type="drawer" title="通知" :mode="detailType"
+    <p-dialog v-model="isDetail" title="通知" :mode="detailType"
       :saving="saving" :save-disabled="!detailRef?.ready" @save="handleSave">
       <Detail :key="`${detailType}-${detailId}`" ref="detailRef" :type="detailType" :id="detailId" />
     </p-dialog>

@@ -1,14 +1,13 @@
 <template>
-  <component
-    :is="drawer ? ElDrawer : ElDialog"
-    :model-value="props.modelValue"
-    v-bind="componentProps"
+  <el-drawer
+    v-model="open"
+    :size="isFullscreen ? '100%' : 'min(520px, 100%)'"
+    @closed="isFullscreen = false"
     :title="heading"
     append-to-body
     :show-close="false"
     class="p-dialog-custom"
     destroy-on-close
-    @update:model-value="emit('update:modelValue', $event)"
   >
     <template #header="{ titleId }">
       <div class="dialog-header">
@@ -16,60 +15,40 @@
         <div class="dialog-header-btn-group">
           <button type="button" class="dialog-header-btn" :aria-label="isFullscreen ? '退出全屏' : '全屏'"
             :aria-pressed="isFullscreen" @click="isFullscreen = !isFullscreen">
-            <p-icon name="el-icon-FullScreen" />
+            <p-icon name="FullScreen" />
           </button>
-          <button type="button" class="dialog-header-btn" aria-label="关闭" @click="close">
-            <p-icon name="el-icon-Close" size="20" />
+          <button type="button" class="dialog-header-btn" aria-label="关闭" @click="open = false">
+            <p-icon name="Close" size="20" />
           </button>
         </div>
       </div>
     </template>
     <slot />
     <template #footer>
-      <slot name="footer">
-        <template v-if="mode">
-          <el-button @click="close">{{ mode === 'view' ? '关闭' : '取消' }}</el-button>
-          <el-button v-if="mode !== 'view'" type="primary" :loading="saving"
-            :disabled="saveDisabled" @click="emit('save')">保存</el-button>
-        </template>
-      </slot>
+      <el-button @click="open = false">{{ mode === 'view' ? '关闭' : '取消' }}</el-button>
+      <el-button v-if="mode !== 'view'" type="primary" :loading="saving"
+        :disabled="saveDisabled" @click="emit('save')">保存</el-button>
     </template>
-  </component>
+  </el-drawer>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from "vue";
-import { ElDialog, ElDrawer } from "element-plus";
+import { computed, ref } from "vue";
 import pIcon from "../p-icon/index.vue";
 
+const open = defineModel<boolean>({ required: true });
 const props = defineProps<{
-  type?: "box" | "drawer";
-  modelValue: boolean;
   title: string;
-  mode?: string;
+  mode: "add" | "edit" | "view";
   saving?: boolean;
   saveDisabled?: boolean;
-  width?: string;
 }>();
-const drawer = computed(() => props.type === "drawer");
-const emit = defineEmits(["update:modelValue", "save"]);
-
-const close = () => emit("update:modelValue", false);
+const emit = defineEmits<{ save: [] }>();
+const isFullscreen = ref(false);
 const heading = computed(() => {
   if (props.mode === "add") return `新增${props.title}`;
   if (props.mode === "edit") return `编辑${props.title}`;
-  return props.mode === "view" ? `${props.title}详情` : props.title;
-});
-const isFullscreen = ref(false);
-
-watch(() => props.modelValue, open => {
-  if (!open) isFullscreen.value = false;
-});
-
-const componentProps = computed(() => {
-  const width = props.width || (drawer.value ? "520px" : "500px");
-  const size = isFullscreen.value ? "100%" : `min(${width}, 100%)`;
-  return drawer.value ? { size } : { width: size, fullscreen: isFullscreen.value };
+  return `${props.title}详情`;
 });
 </script>
 
@@ -115,8 +94,6 @@ const componentProps = computed(() => {
 
 <style lang="scss">
 .p-dialog-custom {
-  --el-dialog-border-radius: var(--radius-lg);
-
   .el-drawer__header {
     margin-bottom: 0;
   }
@@ -124,9 +101,6 @@ const componentProps = computed(() => {
   .el-drawer__body {
     min-height: 0;
     padding: 20px;
-  }
-  .el-dialog__header {
-    padding-bottom: 0;
   }
 }
 </style>

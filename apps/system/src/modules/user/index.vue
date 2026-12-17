@@ -10,7 +10,7 @@ import { can } from "@/permissions";
 import Detail from "./detail.vue";
 
 const actionCount = ["user_view", "user_edit", "user_delete"].filter(can).length;
-const detailType = ref("");
+const detailType = ref<"add" | "edit" | "view">("add");
 const detailId = ref(0);
 const isDetail = ref(false);
 const saving = ref(false);
@@ -139,52 +139,50 @@ async function handleSave() {
       :index-offset="(pageNumber - 1) * pageSize"
       :loading="loading"
     >
-      <template #column>
-        <el-table-column prop="name" label="姓名" />
-        <el-table-column prop="avatar" label="头像">
-          <template #default="{ row }">
-            <div style="display: flex">
-              <img
-                style="width: 26px; height: 26px; border-radius: 50%"
-                v-if="row.avatar"
-                :src="row.avatar"
-                alt=""
-              />
-            </div>
-          </template>
-        </el-table-column>
-        <el-table-column prop="username" label="账号" />
-        <el-table-column prop="role" label="角色">
-          <template #default="{ row }">
-            {{ getRoleLabel(row.role) }}
-          </template>
-        </el-table-column>
-        <el-table-column
-          v-if="actionCount"
-          prop="operation"
-          label="操作"
-          fixed="right"
-          :width="24 + 38 * actionCount"
-        >
-          <template #default="{ row }">
-            <el-button v-if="can('user_view')" type="primary" size="small" link @click="handleView(row)">
-              查看
-            </el-button>
-            <el-button v-if="can('user_edit')" type="primary" size="small" link @click="handleEdit(row)">
-              编辑
-            </el-button>
-            <el-button
-              v-if="row.id !== 1 && can('user_delete')"
-              type="danger"
-              size="small"
-              link
-              @click="handleDelete(row)"
-            >
-              删除
-            </el-button>
-          </template>
-        </el-table-column>
-      </template>
+      <el-table-column prop="name" label="姓名" />
+      <el-table-column prop="avatar" label="头像">
+        <template #default="{ row }">
+          <div style="display: flex">
+            <img
+              style="width: 26px; height: 26px; border-radius: 50%"
+              v-if="row.avatar"
+              :src="row.avatar"
+              alt=""
+            />
+          </div>
+        </template>
+      </el-table-column>
+      <el-table-column prop="username" label="账号" />
+      <el-table-column prop="role" label="角色">
+        <template #default="{ row }">
+          {{ getRoleLabel(row.role) }}
+        </template>
+      </el-table-column>
+      <el-table-column
+        v-if="actionCount"
+        prop="operation"
+        label="操作"
+        fixed="right"
+        :width="24 + 38 * actionCount"
+      >
+        <template #default="{ row }">
+          <el-button v-if="can('user_view')" type="primary" size="small" link @click="handleView(row)">
+            查看
+          </el-button>
+          <el-button v-if="can('user_edit')" type="primary" size="small" link @click="handleEdit(row)">
+            编辑
+          </el-button>
+          <el-button
+            v-if="row.id !== 1 && can('user_delete')"
+            type="danger"
+            size="small"
+            link
+            @click="handleDelete(row)"
+          >
+            删除
+          </el-button>
+        </template>
+      </el-table-column>
     </p-table>
     <el-pagination
       class="pagination"
@@ -196,7 +194,7 @@ async function handleSave() {
       @change="initTable"
     />
 
-    <p-dialog v-model="isDetail" type="drawer" title="用户" :mode="detailType"
+    <p-dialog v-model="isDetail" title="用户" :mode="detailType"
       :saving="saving" :save-disabled="!detailRef?.ready || !roleOptions.length" @save="handleSave">
       <Detail :key="`${detailType}-${detailId}`" ref="detailRef" :type="detailType" :id="detailId" :roles="roleOptions" />
     </p-dialog>

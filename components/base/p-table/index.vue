@@ -1,27 +1,19 @@
 <script setup lang="ts" generic="T extends object">
-const props = withDefaults(defineProps<{
+defineOptions({ inheritAttrs: false });
+const { indexOffset = 0 } = defineProps<{
   data: T[];
-  rowKey?: string | ((row: T) => string);
   indexOffset?: number;
-  showSelection?: boolean;
-  showIndex?: boolean;
   loading?: boolean;
-}>(), {
-  showIndex: true,
-  indexOffset: 0,
-});
-
-const emit = defineEmits(["selectionChange"]);
-const getIndex = (index: number) => props.indexOffset + index + 1;
+}>();
+const getIndex = (index: number) => indexOffset + index + 1;
 </script>
 
 <template>
   <div class="tabulation">
-    <el-table v-loading="loading" class="table" :data="data" :row-key="rowKey"
-      height="100%" show-overflow-tooltip @selection-change="emit('selectionChange', $event)">
-      <el-table-column v-if="showSelection" type="selection" width="55" />
-      <el-table-column v-if="showIndex" label="序号" type="index" :index="getIndex" width="60" />
-      <slot name="column" />
+    <el-table v-loading="loading" class="table" :data="data" v-bind="$attrs"
+      height="100%" show-overflow-tooltip>
+      <el-table-column label="序号" type="index" :index="getIndex" width="60" />
+      <slot />
     </el-table>
   </div>
 </template>

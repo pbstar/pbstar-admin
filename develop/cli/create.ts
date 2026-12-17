@@ -22,7 +22,7 @@ async function readOptions() {
   const appKey = await input({ message: "appKey", validate: v => validKey(v) || "请输入有效的非保留应用标识" });
   const name = (await input({ message: "应用名称", default: appKey, validate: required })).trim();
   const group = (await input({ message: "分组", default: "内置应用", validate: required })).trim();
-  const icon = (await input({ message: "图标", default: "el-icon-menu", validate: required })).trim();
+  const icon = (await input({ message: "Element Plus 图标名", default: "Menu", validate: required })).trim();
   const url = mode === "internal" ? "" : await input({ message: "Git 仓库地址", validate: v =>
     /^(https?:\/\/[^\s]+|git@[\w.-]+:[^\s]+)\.git$/.test(v) || "请输入 HTTPS 或 SSH 仓库地址" });
   return { mode, appKey, name, group, icon, url };

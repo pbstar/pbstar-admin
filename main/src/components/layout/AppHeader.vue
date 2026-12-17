@@ -28,7 +28,7 @@ async function signOut() {
         <button class="header-action userBox" type="button" aria-label="账户菜单">
           <img :src="userInfo?.avatar || defaultAvatar" alt="" width="28" height="28" />
           <span>{{ userInfo?.name || '管理员' }}</span>
-          <p-icon name="el-icon-ArrowDown" size="12" />
+          <p-icon name="ArrowDown" size="12" />
         </button>
         <template #dropdown>
           <el-dropdown-menu>

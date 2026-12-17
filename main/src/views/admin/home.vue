@@ -9,9 +9,9 @@ import AppEntry from "@/components/more/AppEntry.vue";
 const apps = useAppsStore();
 const totals = ref<DashboardStats>();
 const metrics = [
-  { key: "userCount", label: "用户数", icon: "el-icon-User" },
-  { key: "appCount", label: "应用数", icon: "el-icon-Grid" },
-  { key: "roleCount", label: "角色数", icon: "el-icon-Avatar" },
+  { key: "userCount", label: "用户数", icon: "User" },
+  { key: "appCount", label: "应用数", icon: "Grid" },
+  { key: "roleCount", label: "角色数", icon: "Avatar" },
 ] as const;
 
 onMounted(async () => {

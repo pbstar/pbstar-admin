@@ -1,7 +1,7 @@
 <template>
   <div :class="['p-loading-mask', { fixed: isFixed }]">
     <div class="p-loading-wrapper">
-      <p-icon name="el-icon-Loading" size="24" />
+      <p-icon name="Loading" size="24" />
       <span class="text">加载中...</span>
     </div>
   </div>

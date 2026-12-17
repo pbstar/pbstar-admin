@@ -19,7 +19,7 @@ const preview = computed(() => pages.value.slice(0, 2).map(nav => nav.name).join
       <small v-if="!compact && preview">{{ preview }}</small>
     </span>
     <p-icon v-if="current || !compact" class="indicator" aria-hidden="true"
-      :name="current ? 'el-icon-Select' : 'el-icon-Right'" size="14" />
+      :name="current ? 'Select' : 'Right'" size="14" />
   </component>
 </template>
 

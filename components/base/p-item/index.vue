@@ -1,17 +1,16 @@
 <script setup lang="ts">
 defineProps<{
-  label?: string;
+  label: string;
   showText?: boolean;
   text?: string | number;
   isRequired?: boolean;
   isTextWrap?: boolean;
-  labelWidth?: string;
 }>();
 </script>
 
 <template>
   <div class="item">
-    <div v-if="label" class="label" :style="{ '--label-width': labelWidth }">
+    <div class="label">
       <span v-if="isRequired" class="required">*</span>
       <el-tooltip :disabled="label.length <= 8" :content="label" placement="bottom">
         <span class="label-text">{{ label }}</span>
@@ -20,8 +19,6 @@ defineProps<{
     <div class="value">
       <div v-if="showText" class="text" :class="{ wrap: isTextWrap }">{{ text }}</div>
       <div v-else class="input"><slot /></div>
-      <div v-if="$slots.right" class="right"><slot name="right" /></div>
-      <div v-if="$slots.bottom" class="tip"><slot name="bottom" /></div>
     </div>
   </div>
 </template>
@@ -34,7 +31,7 @@ defineProps<{
   gap: var(--field-gap, 0);
 }
 .label {
-  width: var(--field-label-width, var(--label-width, 100px));
+  width: var(--field-label-width, 100px);
   height: var(--field-label-height, 30px);
   line-height: 16px;
   margin-right: var(--space-2);
@@ -66,6 +63,4 @@ defineProps<{
   white-space: nowrap;
 }
 .wrap { padding-block: 5px; line-height: 20px; white-space: normal; word-break: break-word; }
-.right { margin-left: 6px; }
-.tip { width: 100%; margin-top: 4px; }
 </style>

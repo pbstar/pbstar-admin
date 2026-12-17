@@ -5,7 +5,7 @@
     "devPort": 8801,
     "proUrl": "http://pbstar-admin-system.pbstar.cn/",
     "name": "系统应用",
-    "icon": "el-icon-setting",
+    "icon": "Setting",
     "group": "内置应用"
   },
   {
@@ -14,7 +14,7 @@
     "devPort": 8802,
     "proUrl": "http://pbstar-admin-example.pbstar.cn/",
     "name": "示例应用",
-    "icon": "el-icon-menu",
+    "icon": "Menu",
     "group": "内置应用"
   },
   {
@@ -23,7 +23,7 @@
     "devPort": 8803,
     "proUrl": "http://pbstar-admin-out-app.pbstar.cn/",
     "name": "外部应用",
-    "icon": "el-icon-link",
+    "icon": "Link",
     "group": "内置应用"
   }
 ]

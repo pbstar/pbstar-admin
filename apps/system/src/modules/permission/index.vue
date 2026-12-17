@@ -24,7 +24,7 @@ interface AppTreeNode {
   children?: AppTreeNode[];
 }
 
-const detailType = ref("");
+const detailType = ref<"add" | "edit" | "view">("add");
 const detailId = ref(0);
 const isDetail = ref(false);
 const saving = ref(false);
@@ -149,54 +149,52 @@ function handleNodeClick(data: AppTreeNode) {
         </p-search>
 
         <p-table :data="tableData" row-key="id">
-          <template #column>
-            <el-table-column prop="name" label="名称" />
-            <el-table-column prop="type" label="类型" width="90">
-              <template #default="{ row }">
-                <el-tag :type="typeTagMap[row.type]">{{ typeLabelMap[row.type] }}</el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column prop="key" label="权限Key" />
-            <el-table-column prop="remark" label="备注" />
-            <el-table-column
-              prop="operation"
-              label="操作"
-              fixed="right"
-              width="138"
-            >
-              <template #default="{ row }">
-                <el-button
-                  type="primary"
-                  size="small"
-                  link
-                  @click="handleView(row)"
-                >
-                  查看
-                </el-button>
-                <el-button
-                  type="primary"
-                  size="small"
-                  link
-                  @click="handleEdit(row)"
-                >
-                  编辑
-                </el-button>
-                <el-button
-                  type="danger"
-                  size="small"
-                  link
-                  @click="handleDelete(row)"
-                >
-                  删除
-                </el-button>
-              </template>
-            </el-table-column>
-          </template>
+          <el-table-column prop="name" label="名称" />
+          <el-table-column prop="type" label="类型" width="90">
+            <template #default="{ row }">
+              <el-tag :type="typeTagMap[row.type]">{{ typeLabelMap[row.type] }}</el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column prop="key" label="权限Key" />
+          <el-table-column prop="remark" label="备注" />
+          <el-table-column
+            prop="operation"
+            label="操作"
+            fixed="right"
+            width="138"
+          >
+            <template #default="{ row }">
+              <el-button
+                type="primary"
+                size="small"
+                link
+                @click="handleView(row)"
+              >
+                查看
+              </el-button>
+              <el-button
+                type="primary"
+                size="small"
+                link
+                @click="handleEdit(row)"
+              >
+                编辑
+              </el-button>
+              <el-button
+                type="danger"
+                size="small"
+                link
+                @click="handleDelete(row)"
+              >
+                删除
+              </el-button>
+            </template>
+          </el-table-column>
         </p-table>
       </div>
     </div>
 
-    <p-dialog v-model="isDetail" type="drawer" title="权限" :mode="detailType"
+    <p-dialog v-model="isDetail" title="权限" :mode="detailType"
       :saving="saving" :save-disabled="!detailRef?.ready" @save="handleSave">
       <Detail :key="`${detailType}-${detailId}`"
         ref="detailRef"

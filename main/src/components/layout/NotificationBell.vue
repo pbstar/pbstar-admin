@@ -123,7 +123,7 @@ onUnmounted(() => {
           :max="99"
           type="danger"
         >
-          <p-icon class="bell" name="el-icon-Bell" size="18" />
+          <p-icon class="bell" name="Bell" size="18" />
         </el-badge>
       </button>
     </template>

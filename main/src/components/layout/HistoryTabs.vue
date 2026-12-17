@@ -29,7 +29,7 @@ function close(path: string) {
 <template>
   <nav class="page-tabs" aria-label="已打开页面">
     <RouterLink class="home tab" :class="{ active: $route.fullPath === HOME_PATH }" :to="HOME_PATH" aria-label="首页">
-      <p-icon name="el-icon-House" /><span>首页</span>
+      <p-icon name="House" /><span>首页</span>
     </RouterLink>
     <div ref="strip" class="tab-strip">
       <div v-for="tab in tabs" :key="tab.path" class="tab" :class="{ active: tab.path === $route.fullPath }">
@@ -39,7 +39,7 @@ function close(path: string) {
           </a>
         </RouterLink>
         <button type="button" class="close" :aria-label="'关闭' + tab.name" @click="close(tab.path)">
-          <p-icon name="el-icon-Close" size="12" />
+          <p-icon name="Close" size="12" />
         </button>
       </div>
     </div>

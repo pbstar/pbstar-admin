@@ -14,9 +14,9 @@ const groups = computed(() => groupApps(apps.visibleApps));
   <el-popover ref="popover" trigger="click" placement="bottom-start" :width="296" :show-arrow="false">
     <template #reference>
       <button class="apps header-action" type="button" :aria-label="apps.currentApp ? '切换应用，当前为' + apps.currentApp.name : '切换应用'">
-        <p-icon :name="apps.currentApp?.icon || 'el-icon-Grid'" />
+        <p-icon :name="apps.currentApp?.icon || 'Grid'" />
         <span class="name">{{ apps.currentApp?.name || "切换应用" }}</span>
-        <p-icon name="el-icon-ArrowDown" size="12" />
+        <p-icon name="ArrowDown" size="12" />
       </button>
     </template>
     <div class="app-groups">

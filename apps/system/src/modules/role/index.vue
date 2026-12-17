@@ -9,7 +9,7 @@ import Detail from "./detail.vue";
 
 // 角色查看沿用菜单权限，只有编辑、删除需要额外授权。
 const actionCount = 1 + ["role_edit", "role_delete"].filter(can).length;
-const detailType = ref("");
+const detailType = ref<"add" | "edit" | "view">("add");
 const detailId = ref(0);
 const isDetail = ref(false);
 const saving = ref(false);
@@ -120,35 +120,33 @@ async function handleSave() {
       :index-offset="(pageNumber - 1) * pageSize"
       :loading="loading"
     >
-      <template #column>
-        <el-table-column prop="name" label="角色名称" />
-        <el-table-column prop="key" label="角色Key" />
-        <el-table-column prop="permissions" label="权限" show-overflow-tooltip />
-        <el-table-column
-          prop="operation"
-          label="操作"
-          fixed="right"
-          :width="24 + 38 * actionCount"
-        >
-          <template #default="{ row }">
-            <el-button type="primary" size="small" link @click="handleView(row)">
-              查看
-            </el-button>
-            <el-button v-if="can('role_edit')" type="primary" size="small" link @click="handleEdit(row)">
-              编辑
-            </el-button>
-            <el-button
-              v-if="row.id !== 1 && can('role_delete')"
-              type="danger"
-              size="small"
-              link
-              @click="handleDelete(row)"
-            >
-              删除
-            </el-button>
-          </template>
-        </el-table-column>
-      </template>
+      <el-table-column prop="name" label="角色名称" />
+      <el-table-column prop="key" label="角色Key" />
+      <el-table-column prop="permissions" label="权限" show-overflow-tooltip />
+      <el-table-column
+        prop="operation"
+        label="操作"
+        fixed="right"
+        :width="24 + 38 * actionCount"
+      >
+        <template #default="{ row }">
+          <el-button type="primary" size="small" link @click="handleView(row)">
+            查看
+          </el-button>
+          <el-button v-if="can('role_edit')" type="primary" size="small" link @click="handleEdit(row)">
+            编辑
+          </el-button>
+          <el-button
+            v-if="row.id !== 1 && can('role_delete')"
+            type="danger"
+            size="small"
+            link
+            @click="handleDelete(row)"
+          >
+            删除
+          </el-button>
+        </template>
+      </el-table-column>
     </p-table>
     <el-pagination
       class="pagination"
@@ -160,7 +158,7 @@ async function handleSave() {
       @change="initTable"
     />
 
-    <p-dialog v-model="isDetail" type="drawer" title="角色" :mode="detailType"
+    <p-dialog v-model="isDetail" title="角色" :mode="detailType"
       :saving="saving" :save-disabled="!detailRef?.ready" @save="handleSave">
       <Detail :key="`${detailType}-${detailId}`" ref="detailRef" :type="detailType" :id="detailId" />
     </p-dialog>

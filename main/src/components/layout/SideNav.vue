@@ -7,7 +7,7 @@ import MenuTree from "./MenuTree.vue";
 
 const apps = useAppsStore();
 const collapsed = ref(false);
-const home = { id: "home", name: "首页", url: HOME_PATH, icon: "el-icon-House" };
+const home = { id: "home", name: "首页", url: HOME_PATH, icon: "House" };
 const items = computed(() => apps.currentApp?.navsTree ?? [home]);
 </script>
 
@@ -18,7 +18,7 @@ const items = computed(() => apps.currentApp?.navsTree ?? [home]);
     </el-menu>
     <button type="button" class="collapseBtn" :aria-label="collapsed ? '展开侧栏' : '收起侧栏'"
       :aria-expanded="!collapsed" @click="collapsed = !collapsed">
-      <p-icon :name="collapsed ? 'el-icon-Expand' : 'el-icon-Fold'" />
+      <p-icon :name="collapsed ? 'Expand' : 'Fold'" />
       <span v-if="!collapsed">收起侧栏</span>
     </button>
   </nav>

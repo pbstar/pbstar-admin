@@ -9,7 +9,7 @@ import Detail from "./detail.vue";
 
 const isDetail = ref(false);
 const saving = ref(false);
-const detailType = ref("");
+const detailType = ref<"add" | "edit" | "view">("add");
 const detailId = ref(0);
 const detailRef = ref<InstanceType<typeof Detail>>();
 
@@ -137,22 +137,20 @@ async function handleSave() {
       </p-item>
     </p-search>
     <p-table :data="tableData" :index-offset="(pageNumber - 1) * pageSize" :loading="loading">
-      <template #column>
-        <el-table-column prop="name" label="姓名" />
-        <el-table-column prop="age" label="年龄" />
-        <el-table-column prop="sex" label="性别">
-          <template #default="{ row }">{{ getOptionLabel(sexOptions, row.sex) }}</template>
-        </el-table-column>
-        <el-table-column prop="ethnic" label="民族" />
-        <el-table-column prop="isHealthy" label="是否健康" />
-        <el-table-column label="操作" fixed="right" width="138">
-          <template #default="{ row }">
-            <el-button type="primary" size="small" link @click="handleView(row)">查看</el-button>
-            <el-button type="primary" size="small" link @click="handleEdit(row)">编辑</el-button>
-            <el-button type="danger" size="small" link @click="handleDelete(row)">删除</el-button>
-          </template>
-        </el-table-column>
-      </template>
+      <el-table-column prop="name" label="姓名" />
+      <el-table-column prop="age" label="年龄" />
+      <el-table-column prop="sex" label="性别">
+        <template #default="{ row }">{{ getOptionLabel(sexOptions, row.sex) }}</template>
+      </el-table-column>
+      <el-table-column prop="ethnic" label="民族" />
+      <el-table-column prop="isHealthy" label="是否健康" />
+      <el-table-column label="操作" fixed="right" width="138">
+        <template #default="{ row }">
+          <el-button type="primary" size="small" link @click="handleView(row)">查看</el-button>
+          <el-button type="primary" size="small" link @click="handleEdit(row)">编辑</el-button>
+          <el-button type="danger" size="small" link @click="handleDelete(row)">删除</el-button>
+        </template>
+      </el-table-column>
     </p-table>
     <el-pagination
       class="pagination"
@@ -163,7 +161,7 @@ async function handleSave() {
       :total="total"
       @change="initTable"
     />
-    <p-dialog v-model="isDetail" type="drawer" title="用户" :mode="detailType"
+    <p-dialog v-model="isDetail" title="用户" :mode="detailType"
       :saving="saving" :save-disabled="!detailRef?.ready" @save="handleSave">
       <Detail :key="`${detailType}-${detailId}`" ref="detailRef" :type="detailType" :id="detailId" />
     </p-dialog>

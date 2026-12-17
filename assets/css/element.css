@@ -25,12 +25,6 @@
   line-height: 24px;
 }
 
-/* 日期选择器宽度 */
-.el-date-editor.el-input,
-.el-date-editor.el-input__wrapper {
-  width: 100%;
-}
-
 /* 表格样式 */
 .el-table .el-table__cell {
   padding: 6px 0;
@@ -44,9 +38,4 @@
 .el-radio,
 .el-checkbox {
   margin-right: 20px;
-}
-
-/* 标签页内边距 */
-.el-tabs__item {
-  padding: 0 10px;
 }
