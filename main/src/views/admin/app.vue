@@ -77,6 +77,8 @@ async function syncRoute() {
   };
   await startApp({
     name: instanceName(key), url: appUrl, el: container.value,
+    // 用户正在等待页面，连续重排时浏览器可能一直不调度空闲回调。
+    fiber: false,
     // Mermaid 的全局构建依赖原生脚本作用域，交给 iframe 直接加载。
     plugins: [{ jsIgnores: [/^https:\/\/unpkg\.com\/mermaid@[\d.]+\/dist\/mermaid\.min\.js$/] }],
     props: mountProps(id),
