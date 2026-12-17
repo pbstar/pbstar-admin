@@ -3,7 +3,7 @@ import path from "path";
 import chalk from "chalk";
 import apps from "../../apps/apps.json" with { type: "json" };
 import { root as ROOT, templateDir, validateRegistry, validateEntries, isAbsentExternal } from "./registry";
-import { banner, divider, ok, fail, warn } from "./ui";
+import { banner, ok, fail, warn } from "./ui";
 
 banner("🔍 TypeScript 类型检查");
 const targets = ["main/tsconfig.json", "develop/tsconfig.json"];
@@ -42,7 +42,6 @@ const runCheck = (
 
 const results = await Promise.all(targets.map(runCheck));
 
-divider();
 const failed = results.filter((r) => r.code !== 0);
 if (failed.length) {
   fail(`以下工程类型检查未通过：${failed.map((r) => r.tsconfig).join("、")}`);

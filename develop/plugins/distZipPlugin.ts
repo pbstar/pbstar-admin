@@ -1,7 +1,7 @@
-import JSZip from "jszip";
-import fs from "fs-extra";
-import path from "path";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
 import dayjs from "dayjs";
+import JSZip from "jszip";
 import type { RsbuildPlugin } from "@rsbuild/core";
 
 export const distZipPlugin = (): RsbuildPlugin => ({
@@ -9,45 +9,21 @@ export const distZipPlugin = (): RsbuildPlugin => ({
   setup(api) {
     api.onAfterBuild(async () => {
       const { distPath, rootPath } = api.context;
-      const distName = path.basename(distPath);
       const zipDir = path.join(rootPath, "develop", "distZip");
-      const zipPath = path.join(
-        zipDir,
-        `${distName}${dayjs().format("YYYYMMDDHHmm")}.zip`,
-      );
-
-      await fs.ensureDir(zipDir);
-
+      const name = path.basename(distPath) + dayjs().format("YYYYMMDDHHmm");
+      const zipPath = path.join(zipDir, name + ".zip");
       const zip = new JSZip();
 
-      const addFilesToZip = async (
-        dirPath: string,
-        zipFolder: JSZip,
-      ): Promise<void> => {
-        const items = await fs.readdir(dirPath);
+      for (const entry of await readdir(distPath, { recursive: true, withFileTypes: true })) {
+        const file = path.join(entry.parentPath, entry.name);
+        const relative = path.relative(distPath, file).split(path.sep).join("/");
+        if (entry.isDirectory()) zip.folder(relative);
+        else if (entry.isFile()) zip.file(relative, await readFile(file));
+      }
 
-        for (const item of items) {
-          const itemPath = path.join(dirPath, item);
-          const stats = await fs.stat(itemPath);
-
-          if (stats.isDirectory()) {
-            const subFolder = zipFolder.folder(item);
-            if (subFolder) {
-              await addFilesToZip(itemPath, subFolder);
-            }
-          } else {
-            const fileData = await fs.readFile(itemPath);
-            zipFolder.file(item, fileData);
-          }
-        }
-      };
-
-      await addFilesToZip(distPath, zip);
-
-      const zipBuffer = await zip.generateAsync({ type: "nodebuffer" });
-      await fs.writeFile(zipPath, zipBuffer);
-
-      console.log(`✅ ZIP生成成功: ${zipPath}`);
+      await mkdir(zipDir, { recursive: true });
+      await writeFile(zipPath, await zip.generateAsync({ type: "nodebuffer" }));
+      console.log(`ZIP 生成成功 ${zipPath}`);
     });
   },
 });

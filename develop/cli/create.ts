@@ -3,7 +3,6 @@ import { execFileSync } from "node:child_process";
 import { closeSync, cpSync, mkdirSync, openSync, readFileSync, readdirSync,
   renameSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import { replaceInFile } from "replace-in-file";
 import { prepareExternal, registerExternal, undoRegistration } from "./registerExternal";
 import { root, templateDir, validKey, validateEntries, validateRegistry, type AppRecord } from "./registry";
 import { banner, ok, fail } from "./ui";
@@ -27,7 +26,7 @@ async function readOptions() {
   return { mode, appKey, name, group, icon, url };
 }
 
-async function copyTemplate(target: string, key: string, external: boolean) {
+function copyTemplate(target: string, key: string, external: boolean) {
   for (const entry of readdirSync(templateDir)) {
     if (!external && entry === ".gitignore") continue;
     const destination = join(target, entry);
@@ -38,19 +37,24 @@ async function copyTemplate(target: string, key: string, external: boolean) {
   const files = readdirSync(templateDir, { recursive: true, withFileTypes: true })
     .filter(entry => entry.isFile() && entry.name !== ".gitignore")
     .map(entry => join(target, relative(templateDir, entry.parentPath), entry.name));
-  await replaceInFile({ files, disableGlobs: true, from: /app-template-package-name/g, to: key });
+  for (const file of files) {
+    const text = readFileSync(file, "utf8");
+    if (text.includes("app-template-package-name")) {
+      writeFileSync(file, text.replaceAll("app-template-package-name", key));
+    }
+  }
 }
 
-async function prepareFiles(options: Awaited<ReturnType<typeof readOptions>>, target: string) {
+function prepareFiles(options: Awaited<ReturnType<typeof readOptions>>, target: string) {
   if (options.url) {
     execFileSync("git", ["clone", "--", options.url, target], { cwd: root, stdio: "inherit" });
     execFileSync("git", ["rev-parse", "--verify", "HEAD"], { cwd: target });
   }
-  if (options.mode !== "existing") await copyTemplate(target, options.appKey, Boolean(options.url));
+  if (options.mode !== "existing") copyTemplate(target, options.appKey, Boolean(options.url));
   validateEntries(target);
 }
 
-async function createApp(options: Awaited<ReturnType<typeof readOptions>>, lock: string) {
+function createApp(options: Awaited<ReturnType<typeof readOptions>>, lock: string) {
   const { appKey, name, group, icon, url } = options;
   const records: AppRecord[] = JSON.parse(readFileSync(manifest, "utf8"));
   validateRegistry(records);
@@ -65,7 +69,7 @@ async function createApp(options: Awaited<ReturnType<typeof readOptions>>, lock:
   mkdirSync(target); // 独占新目录，失败时只清理本次创建的内容。
   let registering = false;
   try {
-    await prepareFiles(options, target);
+    prepareFiles(options, target);
     if (external) {
       registering = true;
       registerExternal(url, external);
@@ -85,7 +89,7 @@ async function main() {
   const fd = openSync(lock, "wx");
   closeSync(fd);
   try {
-    await createApp(options, lock);
+    createApp(options, lock);
   } catch (error) {
     rmSync(lock, { force: true });
     throw error;

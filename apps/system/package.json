@@ -2,8 +2,5 @@
   "name": "system",
   "version": "0.0.0",
   "private": true,
-  "type": "module",
-  "scripts": {},
-  "dependencies": {},
-  "devDependencies": {}
+  "type": "module"
 }

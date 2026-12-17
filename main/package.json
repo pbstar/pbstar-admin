@@ -3,7 +3,6 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "scripts": {},
   "dependencies": {
     "wujie": "^2.1.0"
   }

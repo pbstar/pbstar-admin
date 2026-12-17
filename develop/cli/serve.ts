@@ -1,210 +1,97 @@
-import { root as ROOT, validateRegistry, isAbsentExternal, validateReleaseApp } from "./registry";
-import { execSync, spawn, spawnSync } from "child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { checkbox } from "@inquirer/prompts";
 import { program } from "commander";
-import chalk from "chalk";
 import apps from "../../apps/apps.json" with { type: "json" };
-import { banner, divider, ok, warn, fail, urlRow, padRight } from "./ui";
+import { root, validateRegistry, isAbsentExternal, validateReleaseApp } from "./registry";
+import { banner, ok, warn, fail } from "./ui";
 
 validateRegistry(apps);
-const allAppKeys = ["main", ...apps.map((item) => item.appKey)];
+const ports = new Map<string, number>([["main", 8800]]);
+for (const app of apps) ports.set(app.appKey, app.devPort);
+const isWin = process.platform === "win32";
+type Mode = "dev" | "build";
 
-/**
- * @param isSingle 是否单选（仅 dev 模式主应用据此决定是否自动打开浏览器）
- */
-const buildCommand = (appKey: string, mode: "dev" | "build", isSingle: boolean): string => {
-  if (appKey === "main") {
-    return mode === "dev"
-      ? `rsbuild dev --environment main --port 8800${isSingle ? " --open" : ""}`
-      : "rsbuild build --environment main";
-  }
-  const app = apps.find((item) => item.appKey === appKey)!;
-  return mode === "dev"
-    ? `rsbuild dev --environment ${appKey} --port ${app.devPort}`
-    : `rsbuild build --environment ${appKey}`;
-};
-
-const startDevServers = (commands: string[]): void => {
-  // Windows 下 node_modules/.bin 内的命令是 .cmd/.ps1 shim，spawn 不开 shell 会直接 ENOENT
-  const isWin = process.platform === "win32";
-  // Ctrl+C 统一退出后不再把子进程的正常消亡误报为异常
-  let isShuttingDown = false;
-
-  const children = commands.map((command) => {
-    const [cmd, ...args] = command.split(" ");
-    const env = { ...process.env, PBSTAR_DEV_APP: args[args.indexOf("--environment") + 1] };
-    const child = spawn(cmd, args, { stdio: "inherit", cwd: ROOT, shell: isWin, env });
-
-    // 无监听时子进程启动崩溃（如 ENOENT）会被静默吞掉，用户只看到端口不通
-    child.on("error", (err) => {
-      fail(`${command} 启动失败：${err.message}`);
+function startDevServers(keys: string[]) {
+  let stopping = false;
+  const children = keys.map(key => {
+    const args = ["dev", "--environment", key, "--port", String(ports.get(key))];
+    if (keys.length === 1 && key === "main") args.push("--open");
+    const child = spawn("rsbuild", args, {
+      stdio: "inherit", cwd: root, shell: isWin,
+      env: { ...process.env, PBSTAR_DEV_APP: key },
+    });
+    child.on("error", err => {
+      process.exitCode = 1;
+      fail(`${key} 启动失败，${err.message}`);
     });
     child.on("exit", (code, signal) => {
-      if (isShuttingDown || signal) return;
-      if (code !== 0) {
-        warn(`${command} 异常退出（退出码 ${code}），请检查上方该模块的日志输出`);
-      }
+      if (!stopping && !signal && code !== 0) warn(`${key} 异常退出（退出码 ${code}）`);
     });
+    console.log(`  ${key.padEnd(16)} http://localhost:${ports.get(key)}`);
     return child;
   });
+  console.log("请通过主应用访问，按 Ctrl+C 停止全部服务。");
 
-  // Ctrl+C / kill 时一并结束所有 dev 服务，避免残留进程
-  const killAll = (signal: NodeJS.Signals) => {
-    isShuttingDown = true;
-    children.forEach((child) => {
-      if (isWin && child.pid) {
-        spawnSync("taskkill", ["/pid", String(child.pid), "/T", "/F"]);
-      } else {
-        child.kill(signal);
-      }
-    });
+  function stop(signal: NodeJS.Signals) {
+    stopping = true;
+    for (const child of children) {
+      if (isWin && child.pid) spawnSync("taskkill", ["/pid", String(child.pid), "/T", "/F"]);
+      else child.kill(signal);
+    }
     process.exit(0);
-  };
-  process.once("SIGINT", () => killAll("SIGINT"));
-  process.once("SIGTERM", () => killAll("SIGTERM"));
-};
-
-/**
- * 手动打印已启动 dev 服务的访问地址（替代 rsbuild 默认打印，输出更简洁美观）
- * main 是唯一访问入口：子应用经 wujie 运行时挂载，弱化展示便于排查即可
- */
-const printDevUrls = (appKeys: string[]): void => {
-  banner("🚀 PbstarAdmin 开发服务已启动");
-  divider();
-
-  const subApps = apps.filter((app) => appKeys.includes(app.appKey));
-  urlRow("主应用", "main", "http://localhost:8800");
-  subApps.forEach((app) => {
-    console.log(
-      `  ${chalk.gray("▸")}  ${chalk.gray.bold(padRight(app.appKey, 22))} ${chalk.gray("http://localhost:" + app.devPort)}`,
-    );
-  });
-
-  console.log();
-  console.log(
-    chalk.gray("  ✨ 子应用经 wujie 运行时加载，请通过主应用地址访问。按 Ctrl+C 停止全部服务。"),
-  );
-};
-
-/** 交互选择要处理的应用模块（main 锁定必选） */
-const selectAppsInteractively = async (
-  verb: string,
-): Promise<string[]> =>
-  checkbox({
-    message: `请选择要${verb}的应用模块`,
-    choices: allAppKeys.map((value) => {
-      const app = apps.find((item) => item.appKey === value);
-      return {
-        value,
-        name: value === "main" ? "main（主应用）" : value,
-        description:
-          value === "main"
-            ? "唯一访问入口，经 wujie 加载子应用，固定参与"
-            : app
-              ? `devPort ${app.devPort}`
-              : undefined,
-        checked: value === "main",
-        disabled: value === "main" ? "必选" : false,
-      };
-    }),
-  });
-
-/**
- * 解析 --apps 参数（逗号分隔的 appKey 列表，或 all 表示全部），非法值打印错误并返回 null。
- * dev 模式下主应用是唯一访问入口（与交互模式锁定必选一致），始终自动补入
- */
-const parseAppArg = (value: string, mode: "dev" | "build"): string[] | null => {
-  const names = value
-    .split(",")
-    .map((name) => name.trim())
-    .filter(Boolean);
-  if (!names.length || names.some((name) => name !== "all" && !allAppKeys.includes(name))) {
-    fail(`--apps 值无效："${value}"，可选值：${allAppKeys.join("、")} 或 all`);
-    return null;
   }
-  let keys = names.includes("all") ? [...allAppKeys] : [...new Set(names)];
-  if (mode === "dev") {
-    keys = ["main", ...keys.filter((key) => key !== "main")];
-  }
-  return keys;
-};
+  process.once("SIGINT", () => stop("SIGINT"));
+  process.once("SIGTERM", () => stop("SIGTERM"));
+}
 
-const handleServe = async (mode: "dev" | "build", appsArg?: string) => {
-  const isDev = mode === "dev";
-  const verb = isDev ? "启动" : "构建";
-  banner(isDev ? "🚀 PbstarAdmin 开发服务" : "📦 PbstarAdmin 构建");
-  try {
-    // 传了 --apps 则跳过交互式选择，支持 CI / 脚本化调用
-    let appKeys: string[];
-    if (appsArg !== undefined) {
-      const parsed = parseAppArg(appsArg, mode);
-      if (!parsed) process.exit(1);
-      appKeys = parsed;
-    } else {
-      appKeys = await selectAppsInteractively(verb);
-    }
-
-    // 外部子应用未初始化（git submodule 未拉取）时给出友好提示并跳过，而非让 rsbuild 报错
-    const selected = apps.filter(app => appKeys.includes(app.appKey));
-    const uninitialized = selected.filter(isAbsentExternal).map(app => app.appKey);
-    if (!isDev) {
-      const includesMain = appKeys.includes("main");
-      for (const app of includesMain ? apps : selected) validateReleaseApp(app, includesMain);
-    }
-    uninitialized.forEach((appKey) => {
-      warn(
-        `外部子应用 "${appKey}" 尚未初始化，已跳过。请先执行 git submodule update --init 拉取代码。`,
-      );
+async function selectApps(mode: Mode, value?: string) {
+  const all = [...ports.keys()];
+  if (value === undefined) {
+    const keys = await checkbox({
+      message: `请选择要${mode === "dev" ? "启动" : "构建"}的应用模块`,
+      choices: [
+        { value: "main", name: "main（主应用）", checked: true, disabled: "必选" },
+        ...apps.map(app => ({ value: app.appKey, name: app.appKey, description: `端口 ${app.devPort}` })),
+      ],
     });
-    const validAppKeys = appKeys.filter((appKey) => !uninitialized.includes(appKey));
-    if (validAppKeys.length === 0) {
-      fail("没有可用的应用模块，操作已取消。");
-      process.exit(1);
-    }
-
-    const isSingle = validAppKeys.length === 1;
-    const commands = validAppKeys.map((appKey) => buildCommand(appKey, mode, isSingle));
-
-    divider();
-    ok(`将${verb} ${validAppKeys.length} 个应用：${chalk.bold(validAppKeys.join("、"))}`);
-    console.log();
-
-    if (isDev) {
-      // dev 模式：长驻进程，并行启动多个
-      startDevServers(commands);
-      printDevUrls(validAppKeys);
-    } else {
-      // build 模式：串行构建，输出清晰、资源占用平稳
-      commands.forEach((command) =>
-        execSync(command, { stdio: "inherit", cwd: ROOT }),
-      );
-      ok("构建完成");
-    }
-  } catch (err) {
-    fail("操作失败：");
-    console.error(err);
-    process.exit(1);
+    return [...new Set(["main", ...keys])];
   }
-};
+  const names = value.split(",").map(name => name.trim()).filter(Boolean);
+  if (!names.length || names.some(name => name !== "all" && !ports.has(name))) {
+    throw Error(`--apps 值无效，支持 ${all.join("、")} 或 all`);
+  }
+  if (names.includes("all")) return all;
+  return [...new Set(mode === "dev" ? ["main", ...names] : names)];
+}
 
-program
-  .version("1.0.0")
-  .description("运行应用模块")
-  .command("dev")
-  .description("启动应用模块")
-  .option(
-    "--apps <names>",
-    "指定要启动的应用模块，逗号分隔或 all（如 --apps system,example / --apps all）",
-  )
-  .action((opts: { apps?: string }) => handleServe("dev", opts.apps));
+async function run(mode: Mode, value?: string) {
+  const keys = await selectApps(mode, value);
+  const selected = apps.filter(app => keys.includes(app.appKey));
+  if (mode === "dev") {
+    banner("PbstarAdmin 开发服务");
+    const missing = selected.filter(isAbsentExternal).map(app => app.appKey);
+    for (const key of missing) warn(`跳过尚未初始化的外部应用 ${key}，请执行 git submodule update --init`);
+    startDevServers(keys.filter(key => !missing.includes(key)));
+    return;
+  }
 
-program
-  .command("build")
-  .description("构建应用模块")
-  .option(
-    "--apps <names>",
-    "指定要构建的应用模块，逗号分隔或 all（如 --apps system,example / --apps all）",
-  )
-  .action((opts: { apps?: string }) => handleServe("build", opts.apps));
+  const includesMain = keys.includes("main");
+  for (const app of includesMain ? apps : selected) validateReleaseApp(app, includesMain);
+  banner(`构建 ${keys.join("、")}`);
+  for (const key of keys) {
+    execFileSync("rsbuild", ["build", "--environment", key], { stdio: "inherit", cwd: root, shell: isWin });
+  }
+  ok("构建完成");
+}
 
-program.parse(process.argv);
+for (const mode of ["dev", "build"] as const) {
+  program.command(mode)
+    .description(mode === "dev" ? "启动应用模块" : "构建应用模块")
+    .option("--apps <names>", "指定应用，逗号分隔或 all（如 --apps system,example）")
+    .action(({ apps }) => run(mode, apps));
+}
+
+program.parseAsync().catch(error => {
+  fail(String(error));
+  process.exitCode = 1;
+});

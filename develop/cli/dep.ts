@@ -1,14 +1,10 @@
 import { execFileSync } from "child_process";
-import { join, dirname } from "path";
-import { fileURLToPath } from "url";
+import { root as ROOT } from "./registry";
 import { input, select } from "@inquirer/prompts";
 import { program } from "commander";
 import chalk from "chalk";
 import apps from "../../apps/apps.json" with { type: "json" };
-import { banner, divider, ok, fail } from "./ui";
-
-// 仓库根目录：由 import.meta.url 推导，避免依赖进程 cwd
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../");
+import { banner, ok, fail } from "./ui";
 
 const projects = [
   "全局工程",
@@ -51,7 +47,6 @@ const handleDep = async (mode: "add" | "remove") => {
     const args = [...scope, mode];
     if (isAdd && packageType === "devDependencies") args.push("-D");
     args.push(...packages);
-    divider();
     ok(`执行：${chalk.cyan(["pnpm", ...args].join(" "))}`);
     // 复用 pnpm run 提供的 JS 入口，Windows 也无需经 cmd.exe 转义包名。
     const pnpm = process.env.npm_execpath;
