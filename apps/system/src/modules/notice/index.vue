@@ -6,13 +6,13 @@ import {
   createNotice,
   updateNotice,
   deleteNotices,
-} from "@/api/notice";
-import type { NoticeItem } from "@/api/notice";
+} from "./api";
+import type { NoticeItem } from "./api";
 import { pTable, pSearch, pTitle, pDialog, pItem } from "@Pcomponents";
 import { getNoticeTypeLabel, getNoticeTypeTag } from "./constants";
 import useSharedStore from "@Passets/stores/shared";
 import { hasPermission } from "@Passets/utils/permission";
-import Detail from "./components/detail.vue";
+import Detail from "./detail.vue";
 
 const shared = useSharedStore();
 const actionCount = computed(() => ["notice_view", "notice_edit", "notice_delete"]

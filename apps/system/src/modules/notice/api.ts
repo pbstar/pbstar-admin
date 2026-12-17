@@ -4,9 +4,9 @@ import type {
   NoticeItem,
   NoticeListParams,
   NoticePayload,
-} from "./notice.types";
+} from "./types";
 
-export * from "./notice.types";
+export * from "./types";
 
 export const getNoticeList = (data: NoticeListParams) =>
   request.post<PageResult<NoticeItem>>({ url: "/system/notice/getList", data });

@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { ref, onBeforeMount } from "vue";
 import { ElMessage } from "element-plus";
-import { getNoticeDetail } from "@/api/notice";
-import type { NoticePayload } from "@/api/notice";
+import { getNoticeDetail } from "./api";
+import type { NoticePayload } from "./api";
 import { getAllUsers } from "@/api/user";
 import type { UserOption } from "@/api/user";
 import { pItem } from "@Pcomponents";
-import { noticeTypeOptions, getNoticeTypeLabel } from "../constants";
+import { noticeTypeOptions, getNoticeTypeLabel } from "./constants";
 
 const props = defineProps<{ type: string; id: number }>();
 const detailInfo = ref<NoticePayload>({

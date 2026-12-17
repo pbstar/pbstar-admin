@@ -1,4 +1,4 @@
-import type { NoticeType } from "@/api/notice";
+import type { NoticeType } from "./api";
 
 /** 通知类型下拉选项 + 列表标签展示（两处共用，避免各写一份映射） */
 export const noticeTypeOptions: {

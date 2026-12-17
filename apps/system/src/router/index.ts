@@ -21,7 +21,7 @@ const router = createRouter({
     {
       path: "/notice",
       name: "notice",
-      component: () => import("@/views/notice/index.vue"),
+      component: () => import("@/modules/notice/index.vue"),
     },
     {
       path: "/:pathMatch(.*)*",

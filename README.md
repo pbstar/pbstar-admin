@@ -32,7 +32,7 @@ cp .env.example .env.development
 
 ## 管理页面组件
 
-`@Pcomponents` 提供共享组件，`@Passets` 提供请求、状态、权限和样式。新列表可参考[通知管理](apps/system/src/views/notice/index.vue)及其[详情表单](apps/system/src/views/notice/components/detail.vue)。
+`@Pcomponents` 提供共享组件，`@Passets` 提供请求、状态、权限和样式。新列表可参考[通知管理](apps/system/src/modules/notice/index.vue)及其[详情表单](apps/system/src/modules/notice/detail.vue)。
 
 | 用途 | 用法 |
 | --- | --- |
