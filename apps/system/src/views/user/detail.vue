@@ -3,7 +3,7 @@ import { ref, onBeforeMount } from "vue";
 import { ElMessage } from "element-plus";
 import { getUserDetail } from "./api";
 import type { UserPayload } from "./api";
-import type { RoleOption } from "@/modules/role/api";
+import type { RoleOption } from "@/views/role/api";
 import { pItem } from "@Pcomponents";
 
 const props = defineProps<{ type: string; id: number; roles: RoleOption[] }>();

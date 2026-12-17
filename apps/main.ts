@@ -19,7 +19,7 @@ function mount() {
   let latest = 0;
   onReady(async path => {
     const id = ++latest;
-    const module = await import(`@/modules/${path.slice(1)}/index.vue`);
+    const module = await import(`@/views/${path.slice(1)}/index.vue`);
     if (id === latest) page.value = module.default;
   });
 }

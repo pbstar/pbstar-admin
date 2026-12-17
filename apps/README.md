@@ -4,20 +4,20 @@
 
 ## 找到要改的页面
 
-菜单路径直接对应 `<应用>/src/modules/<路径>/index.vue`。例如 `/admin/system?system=%2Frole` 中的应用是 `system`，路径是 `/role`，对应 [system/src/modules/role/index.vue](system/src/modules/role/index.vue)。
+菜单路径直接对应 `<应用>/src/views/<路径>/index.vue`。例如 `/admin/system?system=%2Frole` 中的应用是 `system`，路径是 `/role`，对应 [system/src/views/role/index.vue](system/src/views/role/index.vue)。
 
 | 应用 | 页面源码 |
 | --- | --- |
-| [system 菜单](system/src/menus.json) | [用户管理](system/src/modules/user/index.vue) · [角色管理](system/src/modules/role/index.vue) · [权限管理](system/src/modules/permission/index.vue) · [通知管理](system/src/modules/notice/index.vue) |
-| [example 菜单](example/src/menus.json) | [用户列表](example/src/modules/list/index.vue) · [图表](example/src/modules/echarts/index.vue) · [数据大屏](example/src/modules/bigScreen/index.vue) · [Markdown 编辑器](example/src/modules/editorMd/index.vue) · [富文本编辑器](example/src/modules/editorRt/index.vue) |
-| out-app | [列表](https://github.com/pbstar/pbstar-admin-out-app/blob/v0.6.x/src/modules/list/index.vue)（静态占位页） |
+| [system 菜单](system/src/menus.json) | [用户管理](system/src/views/user/index.vue) · [角色管理](system/src/views/role/index.vue) · [权限管理](system/src/views/permission/index.vue) · [通知管理](system/src/views/notice/index.vue) |
+| [example 菜单](example/src/menus.json) | [用户列表](example/src/views/list/index.vue) · [图表](example/src/views/echarts/index.vue) · [数据大屏](example/src/views/bigScreen/index.vue) · [Markdown 编辑器](example/src/views/editorMd/index.vue) · [富文本编辑器](example/src/views/editorRt/index.vue) |
+| out-app | [列表](https://github.com/pbstar/pbstar-admin-out-app/blob/v0.6.x/src/views/list/index.vue)（静态占位页） |
 
 ## 改一个列表
 
-以通知管理为例，筛选、分页和增删改查都写在[列表页](system/src/modules/notice/index.vue)。翻页触发 `initTable`，用 `sequence` 忽略过期响应。
+以通知管理为例，筛选、分页和增删改查都写在[列表页](system/src/views/notice/index.vue)。翻页触发 `initTable`，用 `sequence` 忽略过期响应。
 
-1. 改字段时，先看[数据类型](system/src/modules/notice/types.ts)和[表单](system/src/modules/notice/detail.vue)中的初值、详情回填。
-2. 表单就绪后，列表的 `handleSave` 调用 `getFormValue()` 取值，校验后调用[新增或更新接口](system/src/modules/notice/api.ts)，成功后关闭抽屉并刷新列表。
+1. 改字段时，先看[数据类型](system/src/views/notice/types.ts)和[表单](system/src/views/notice/detail.vue)中的初值、详情回填。
+2. 表单就绪后，列表的 `handleSave` 调用 `getFormValue()` 取值，校验后调用[新增或更新接口](system/src/views/notice/api.ts)，成功后关闭抽屉并刷新列表。
 3. 本地联调时同步检查 [Mock 数据](../develop/mock/data/notice.ts)。字段需要在顶栏显示时，再改[铃铛](../main/src/components/layout/NotificationBell.vue)和[我的通知接口](../main/src/api/notice.ts)。
 
 ## 新增一个页面
@@ -25,7 +25,7 @@
 以系统应用的部门管理为例。
 
 1. 在 [system/src/menus.json](system/src/menus.json) 的数组里加入下面的菜单。页面权限键全局唯一，路径在应用内唯一。分组用 `children`，不填路径。
-2. 创建 `system/src/modules/department/index.vue`。路径支持多级目录，例如 `/hr/department` 对应 `src/modules/hr/department/index.vue`。保存后在主仓库根目录运行 `pnpm run check`。
+2. 创建 `system/src/views/department/index.vue`。路径支持多级目录，例如 `/hr/department` 对应 `src/views/hr/department/index.vue`。保存后在主仓库根目录运行 `pnpm run check`。
 3. 在权限管理里登记菜单并给目标角色授权，重新登录验证。使用 Mock 时可先停服运行 `pnpm run mock:sync` 补齐本地菜单。
 
 ```json

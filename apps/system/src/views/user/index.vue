@@ -3,8 +3,8 @@ import { shallowRef, onBeforeMount, onBeforeUnmount, ref, onMounted } from "vue"
 import { ElMessage, ElMessageBox } from "element-plus";
 import { getUserList, deleteUsers, createUser, updateUser } from "./api";
 import type { UserItem } from "./api";
-import { getAllRoles } from "@/modules/role/api";
-import type { RoleOption } from "@/modules/role/api";
+import { getAllRoles } from "@/views/role/api";
+import type { RoleOption } from "@/views/role/api";
 import { pTable, pSearch, pTitle, pDialog, pItem } from "@Pcomponents";
 import { can } from "@/permissions";
 import Detail from "./detail.vue";

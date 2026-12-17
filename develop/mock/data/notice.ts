@@ -1,4 +1,4 @@
-import type { NoticeItem, NoticeListParams, NoticePayload } from "../../../apps/system/src/modules/notice/types";
+import type { NoticeItem, NoticeListParams, NoticePayload } from "../../../apps/system/src/views/notice/types";
 import dayjs from "dayjs";
 import {
   ok,

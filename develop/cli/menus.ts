@@ -16,7 +16,7 @@ export function menuPages(appKey: string, dir: string, keys = new Set<string>())
     const { key, name, url } = item;
     if (!key || key === "all" || /[,\s]/.test(key) || keys.has(key)) throw Error(`${file} ${name} 权限键缺失、无效或重复 ${key}`);
     if (!url || !/^\/[\w-]+(?:\/[\w-]+)*$/.test(url) || paths.has(url) || item.children?.length) throw Error(`${file} ${name} 路径无效或重复 ${url}`);
-    const page = join(dir, "src/modules", url.slice(1), "index.vue");
+    const page = join(dir, "src/views", url.slice(1), "index.vue");
     if (!statSync(page, { throwIfNoEntry: false })?.isFile()) throw Error(`${file} 缺少页面 ${page}`);
     keys.add(key);
     paths.add(url);

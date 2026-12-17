@@ -1,6 +1,6 @@
 # 共享组件 components
 
-页面从 [@Pcomponents](index.ts) 按需导入组件。可以对照[通知列表](../apps/system/src/modules/notice/index.vue)和[详情表单](../apps/system/src/modules/notice/detail.vue)看完整用法。
+页面从 [@Pcomponents](index.ts) 按需导入组件。可以对照[通知列表](../apps/system/src/views/notice/index.vue)和[详情表单](../apps/system/src/views/notice/detail.vue)看完整用法。
 
 | 组件 | 负责什么 | 页面自己处理什么 |
 | --- | --- | --- |

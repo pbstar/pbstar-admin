@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref, onBeforeMount } from "vue";
 import { ElMessage } from "element-plus";
-import { getPermissionList } from "@/modules/permission/api";
-import type { PermissionItem } from "@/modules/permission/api";
+import { getPermissionList } from "@/views/permission/api";
+import type { PermissionItem } from "@/views/permission/api";
 import { getRoleDetail } from "./api";
 import type { RolePayload } from "./api";
 import { pItem } from "@Pcomponents";

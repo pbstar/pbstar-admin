@@ -4,7 +4,7 @@
 
 ## 从业务接口到网络请求
 
-[通知接口](../apps/system/src/modules/notice/api.ts) 调用 [request](request/index.ts)。请求层自动加 `/api` 前缀并传入当前 token，所以业务代码直接写接口路径。
+[通知接口](../apps/system/src/views/notice/api.ts) 调用 [request](request/index.ts)。请求层自动加 `/api` 前缀并传入当前 token，所以业务代码直接写接口路径。
 
 ```ts
 import request from "@Passets/request";
