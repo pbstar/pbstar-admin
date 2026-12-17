@@ -8,7 +8,7 @@
 | `/admin/pHome` 首页 | [首页](src/views/admin/home.vue) 展示应用和统计。首页、[顶部切换菜单](src/components/more/AppSelect.vue) 都使用 [AppEntry](src/components/more/AppEntry.vue)。 |
 | `/admin/pUser` 个人资料 | [资料表单](src/views/admin/user.vue) 保存成功后退出当前会话，用户重新登录。 |
 | 导航和页签 | [顶栏](src/components/layout/AppHeader.vue)、[侧栏](src/components/layout/SideNav.vue)、[菜单树](src/components/layout/MenuTree.vue)、[页签](src/components/layout/HistoryTabs.vue) |
-| 通知铃铛 | [铃铛](src/components/layout/NotificationBell.vue) 调用[我的通知接口](src/api/notice.ts)。发布和编辑通知在[系统应用](../apps/system/README.md)。 |
+| 通知铃铛 | [铃铛](src/components/layout/NotificationBell.vue) 调用[我的通知接口](src/api/notice.ts)。发布和编辑通知见[通知管理](../apps/system/src/modules/notice/index.vue)。 |
 
 ## 点了菜单，页面怎样打开
 

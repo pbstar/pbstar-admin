@@ -6,15 +6,10 @@
 
 ## 要改什么，先看哪里
 
-第一次接手，建议先看[通知管理的保存流程](apps/system/README.md)，再看[主应用如何打开页面](main/README.md)。只改业务时，从对应页面的 `index.vue` 开始即可。
-
 | 想做的事 | 工程说明 |
 | --- | --- |
 | 改登录、首页、顶栏、侧栏、页签或排查路由 | [main · 主应用](main/README.md) |
-| 新增子应用、菜单或页面，了解 URL 如何映射到文件 | [apps · 子应用接入](apps/README.md) |
-| 改用户、角色、权限或通知 | [apps/system · 系统应用](apps/system/README.md) |
-| 找列表、图表、大屏或编辑器示例 | [apps/example · 示例应用](apps/example/README.md) |
-| 维护独立仓库中的页面 | [apps/out-app · 外部应用](https://github.com/pbstar/pbstar-admin-out-app/blob/ea2e60fe7cbe4e47c375402342ed3294ad1f1853/README.md) |
+| 查找业务页面和示例、新增菜单或接入应用 | [apps · 子应用](apps/README.md) |
 | 调整搜索栏、表格、表单或抽屉 | [components · 共享组件](components/README.md) |
 | 改接口请求、会话处理或全局样式 | [assets · 请求与样式](assets/README.md) |
 | 加 Mock 接口、改脚手架或排查构建 | [develop · 开发工具](develop/README.md) |

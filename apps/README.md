@@ -1,10 +1,24 @@
-# 子应用接入
+# 子应用开发
 
-[应用清单](apps.json) 决定有哪些应用，[各应用的菜单](system/src/menus.json) 决定能打开哪些页面。[共用入口](main.ts) 负责挂载 Vue、安装 Element Plus 和加载页面。
+内部和外部子应用共用[启动入口](main.ts)、菜单格式和页面目录。开发时，在主仓库根目录运行 `pnpm run dev --apps system,example`，按需替换应用名，从[主应用](http://localhost:8800)登录。
 
-## 从一个地址找到页面
+## 找到要改的页面
 
-打开 `/admin/system?system=%2Frole` 时，主应用先找到 `system`，再把参数解码成 `/role`。通过菜单权限检查后，子应用加载 [system/src/modules/role/index.vue](system/src/modules/role/index.vue)。页签和前进后退由[主应用](../main/README.md)管理。
+菜单路径直接对应 `<应用>/src/modules/<路径>/index.vue`。例如 `/admin/system?system=%2Frole` 中的应用是 `system`，路径是 `/role`，对应 [system/src/modules/role/index.vue](system/src/modules/role/index.vue)。
+
+| 应用 | 页面源码 |
+| --- | --- |
+| [system 菜单](system/src/menus.json) | [用户管理](system/src/modules/user/index.vue) · [角色管理](system/src/modules/role/index.vue) · [权限管理](system/src/modules/permission/index.vue) · [通知管理](system/src/modules/notice/index.vue) |
+| [example 菜单](example/src/menus.json) | [用户列表](example/src/modules/list/index.vue) · [图表](example/src/modules/echarts/index.vue) · [数据大屏](example/src/modules/bigScreen/index.vue) · [Markdown 编辑器](example/src/modules/editorMd/index.vue) · [富文本编辑器](example/src/modules/editorRt/index.vue) |
+| out-app | [列表](https://github.com/pbstar/pbstar-admin-out-app/blob/v0.6.x/src/modules/list/index.vue)（静态占位页） |
+
+## 改一个列表
+
+以通知管理为例，筛选、分页和增删改查都写在[列表页](system/src/modules/notice/index.vue)。翻页触发 `initTable`，用 `sequence` 忽略过期响应。
+
+1. 改字段时，先看[数据类型](system/src/modules/notice/types.ts)和[表单](system/src/modules/notice/detail.vue)中的初值、详情回填。
+2. 表单就绪后，列表的 `handleSave` 调用 `getFormValue()` 取值，校验后调用[新增或更新接口](system/src/modules/notice/api.ts)，成功后关闭抽屉并刷新列表。
+3. 本地联调时同步检查 [Mock 数据](../develop/mock/data/notice.ts)。字段需要在顶栏显示时，再改[铃铛](../main/src/components/layout/NotificationBell.vue)和[我的通知接口](../main/src/api/notice.ts)。
 
 ## 新增一个页面
 
@@ -21,5 +35,5 @@
 ## 新增或发布一个应用
 
 - 在根目录运行 `pnpm run create`。已有工程需要 `package.json`、继承 `../tsconfig.json` 的 `tsconfig.json`、`src/menus.json` 和对应页面。名称、图标、分组、开发端口和生产入口 `proUrl` 在 [apps.json](apps.json) 维护。
-- 单独构建主应用也需要所有登记应用的菜单、页面源码和生产地址。外部仓库先推送，再提交主仓库里的子模块指针。拉取后运行 `git submodule update --init` 和 `pnpm install`。
-- 主应用打包菜单，子应用打包页面。改菜单要同步发布主应用。旧版子应用迁移到共用入口时，主、子应用一起发布。
+- 内部应用的代码随主仓库提交。外部应用通过 Git 子模块管理，先推送独立仓库，再提交主仓库的子模块指针。拉取后运行 `git submodule update --init` 和 `pnpm install`。
+- 主应用打包菜单，子应用打包页面。菜单变动时同步发布主应用。单独构建主应用也需要所有登记应用的菜单、页面源码和生产地址。
