@@ -4,21 +4,12 @@ import apps from "../../../apps/apps.json" with { type: "json" };
 import { HOME_PATH } from "@/navigation/menus";
 import { setupRouterGuards } from "./permission";
 
-// 判断是否为开发环境
-const isDev = import.meta.env.DEV;
-
-// 动态生成子应用路由配置
-const appsRouter: RouteRecordRaw[] = apps.map((item) => {
-  return {
-    path: item.appKey,
-    name: "admin_" + item.appKey,
-    component: () => import(`@/views/admin/app.vue`),
-    meta: {
-      appKey: item.appKey,
-      appUrl: isDev ? `http://localhost:${item.devPort}/` : item.proUrl,
-    },
-  };
-});
+const appsRouter: RouteRecordRaw[] = apps.map(({ appKey, devPort, proUrl }) => ({
+  path: appKey,
+  name: "admin_" + appKey,
+  component: () => import("@/views/admin/app.vue"),
+  meta: { appKey, appUrl: import.meta.env.DEV ? `http://localhost:${devPort}/` : proUrl },
+}));
 
 const router = createRouter({
   history: createWebHistory(),

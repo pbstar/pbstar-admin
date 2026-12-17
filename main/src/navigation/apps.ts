@@ -5,25 +5,20 @@ import { can } from "@/session";
 import { appPath, readMenus } from "./menus";
 import { apps as appList, type AppInfo, type MenuItem } from "@Passets/constants/apps";
 
-/** 导航项（菜单/历史记录共用结构，树形，id 为权限 key） */
 export interface NavItem extends MenuItem {
-  id: string; // item.key ?? item.name（el-menu index 用）
-  url: string | null; // 覆盖为完整地址 /admin/{key}?{key}=...
-  children?: NavItem[]; // 覆盖为 NavItem[]
+  id: string;
+  url: string | null;
+  children?: NavItem[];
 }
 
-/** 应用信息 */
+type Page = NavItem & { url: string };
 export interface AppItem extends AppInfo {
-  navs: NavItem[]; // 扁平化的可见导航项（供按 url 查找的场景使用）
-  navsTree: NavItem[]; // 权限过滤后的菜单树（供侧边栏渲染）
+  navs: Page[];
+  navsTree: NavItem[];
 }
 
-/** 递归展开菜单树为扁平数组（保留 children 引用无关字段） */
-function flattenNavs(items: NavItem[]): NavItem[] {
-  return items.flatMap((item) => [
-    item,
-    ...(item.children ? flattenNavs(item.children) : []),
-  ]);
+function pages(items: NavItem[]): Page[] {
+  return items.flatMap<Page>(item => item.url ? [{ ...item, url: item.url }] : pages(item.children ?? []));
 }
 
 function buildNavs(items: MenuItem[], appKey: string): NavItem[] {
@@ -56,7 +51,7 @@ export const useAppsStore = defineStore("apps", () => {
   const visibleApps = computed<AppItem[]>(() => appList.flatMap(app => {
     const navsTree = visibleNavs(menus.get(app.appKey) ?? []);
     if (!navsTree.length) return [];
-    return [{ ...app, navsTree, navs: flattenNavs(navsTree) }];
+    return [{ ...app, navsTree, navs: pages(navsTree) }];
   }));
 
   function access(key: string, query: LocationQuery) {
@@ -67,7 +62,7 @@ export const useAppsStore = defineStore("apps", () => {
     const url = appPath(key, path);
     const app = visibleApps.value.find(item => item.appKey === key);
     if (app?.navs.some(nav => nav.url === url)) return "allowed";
-    return flattenNavs(items).some(nav => nav.url === url) ? "forbidden" : "unknown";
+    return pages(items).some(nav => nav.url === url) ? "forbidden" : "unknown";
   }
 
   const currentApp = computed(() => visibleApps.value.find(app => app.appKey === appKey.value) ?? null);

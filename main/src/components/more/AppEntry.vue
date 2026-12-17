@@ -1,26 +1,22 @@
 <script setup lang="ts">
-import { computed } from "vue";
 import { pIcon } from "@Pcomponents";
 import type { AppItem } from "@/navigation/apps";
 
-const props = defineProps<{ app: AppItem; current?: boolean; compact?: boolean }>();
-const pages = computed(() => props.app.navs.filter(nav => nav.url));
-const entry = computed(() => pages.value[0]?.url);
-const preview = computed(() => pages.value.slice(0, 2).map(nav => nav.name).join(" · "));
+defineProps<{ app: AppItem; current?: boolean; compact?: boolean }>();
 </script>
 
 <template>
-  <component :is="entry ? 'router-link' : 'button'" class="app-entry"
+  <RouterLink class="app-entry"
     :class="{ current, compact }" :data-app="app.appKey" :title="app.name"
-    :to="entry ? (current ? $route.fullPath : entry) : undefined" :disabled="entry ? undefined : true">
+    :to="current ? $route.fullPath : app.navs[0].url">
     <span class="app-icon" aria-hidden="true"><p-icon :name="app.icon" :size="compact ? 20 : 22" /></span>
     <span class="entry-text">
       <span class="entry-name">{{ app.name }}</span>
-      <small v-if="!compact && preview">{{ preview }}</small>
+      <small v-if="!compact">{{ app.navs.slice(0, 2).map(nav => nav.name).join(" · ") }}</small>
     </span>
     <p-icon v-if="current || !compact" class="indicator" aria-hidden="true"
       :name="current ? 'Select' : 'Right'" size="14" />
-  </component>
+  </RouterLink>
 </template>
 
 <style scoped>
@@ -43,7 +39,6 @@ const preview = computed(() => pages.value.slice(0, 2).map(nav => nav.name).join
 .app-entry[data-app="out-app"] { --icon-ink: #8756a0; }
 .app-entry:is(:any-link:hover, :focus-visible) { border-color: var(--c-bg-theme-light); background: var(--c-bg-box); }
 .app-entry:focus-visible { outline: 2px solid var(--c-bg-theme); outline-offset: -2px; }
-.app-entry:disabled { opacity: .55; }
 .app-icon {
   display: grid;
   flex: none;
