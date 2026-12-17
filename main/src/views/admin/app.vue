@@ -1,16 +1,101 @@
 <script setup lang="ts">
+import { nextTick, onBeforeUnmount, ref, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import { destroyApp, startApp } from "wujie";
 import LayoutLoading from "@/components/layout/LayoutLoading.vue";
 import AppLoadError from "@/components/layout/AppLoadError.vue";
-import { useSubApp } from "@/micro/useSubApp";
+import { can, expireSession } from "@/session";
 
-const { subappContainer, generation, loadFailed, syncRoute } = useSubApp();
+const route = useRoute();
+const router = useRouter();
+const container = ref<HTMLElement>();
+const loading = ref(false);
+const failed = ref(false);
+const generation = ref(0);
+// Wujie 会清理与实例同名的查询参数，实例名不能占用宿主的应用路由键。
+const instanceName = (key: string) => `micro-${key}`;
+const cached = new Set<string>();
+let key = "";
+let navigate: NavigatePage | undefined;
+let request = 0;
+
+function fail(error: unknown) {
+  console.error(`子应用 ${key} 加载失败`, error);
+  failed.value = true;
+  loading.value = false;
+}
+
+async function showPage() {
+  const path = route.query[key];
+  if (!navigate || typeof path !== "string") return;
+  const id = ++request;
+  failed.value = false;
+  loading.value = true;
+  try {
+    await navigate(path);
+    if (id === request) loading.value = false;
+  } catch (error) {
+    if (id === request) fail(error);
+  }
+}
+
+function dispose() {
+  generation.value++;
+  request++;
+  if (key && !navigate) destroyApp(instanceName(key));
+  navigate = undefined;
+}
+
+function mountProps(id: number): MicroAppProps {
+  return {
+    can,
+    onUnauthorized: version => expireSession(router, version),
+    onReady(open) {
+      if (generation.value !== id) return;
+      cached.add(instanceName(key));
+      navigate = open;
+      void showPage();
+    },
+  };
+}
+
+async function syncRoute() {
+  const { appKey, appUrl } = route.meta;
+  if (typeof appKey !== "string" || typeof appUrl !== "string") return;
+  if (key === appKey && navigate) return showPage();
+  if (key === appKey && loading.value) return;
+
+  dispose();
+  const id = generation.value;
+  key = appKey;
+  failed.value = false;
+  loading.value = true;
+  await nextTick();
+  if (!container.value || generation.value !== id) return;
+  const onError = (error: unknown) => {
+    if (id === generation.value && !failed.value) fail(error);
+  };
+  await startApp({
+    name: instanceName(key), url: appUrl, el: container.value,
+    // Mermaid 的全局构建依赖原生脚本作用域，交给 iframe 直接加载。
+    plugins: [{ jsIgnores: [/^https:\/\/unpkg\.com\/mermaid@[\d.]+\/dist\/mermaid\.min\.js$/] }],
+    props: mountProps(id),
+    loadError: (_url, error) => onError(error),
+  }).catch(onError);
+}
+
+watch(() => route.fullPath, syncRoute, { immediate: true });
+onBeforeUnmount(() => {
+  dispose();
+  cached.forEach(name => destroyApp(name));
+});
 </script>
 
 <template>
   <div class="subapp-container">
-    <div v-show="!loadFailed" :key="generation" ref="subappContainer" class="subapp"></div>
-    <AppLoadError v-if="loadFailed" @retry="syncRoute" />
-    <LayoutLoading />
+    <div v-show="!failed" :key="generation" ref="container" class="subapp"></div>
+    <AppLoadError v-if="failed" @retry="syncRoute" />
+    <LayoutLoading v-if="loading" />
   </div>
 </template>
 

@@ -1,5 +1,5 @@
 <template>
-  <div :class="['p-loading-mask', { fixed: isFixed }]" v-if="isVisible">
+  <div :class="['p-loading-mask', { fixed: isFixed }]">
     <div class="p-loading-wrapper">
       <p-icon name="el-icon-Loading" size="24" />
       <span class="text">加载中...</span>
@@ -8,28 +8,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
 import { pIcon } from "@Pcomponents";
-import useSharedStore from "@Passets/stores/shared";
-
-const sharedStore = useSharedStore();
-const props = defineProps({
-  // 显式控制显隐；缺省时跟随子应用路由 loading 状态
-  visible: {
-    type: Boolean,
-    default: undefined,
-  },
-  isFixed: {
-    type: Boolean,
-    default: false,
-  },
-});
-const isVisible = computed(() => {
-  if (props.visible !== undefined) {
-    return props.visible;
-  }
-  return sharedStore.isAppRouteLoading;
-});
+defineProps<{ isFixed?: boolean }>();
 </script>
 
 <style scoped lang="scss">

@@ -1,16 +1,14 @@
 <script setup lang="ts">
 import { pIcon } from "@Pcomponents";
-import useSharedStore from "@Passets/stores/shared";
 import { logout as requestLogout } from "@/api";
 import { useRouter } from "vue-router";
-import { logout } from "@/session";
+import { logout, userInfo } from "@/session";
 import { HOME_PATH } from "@/navigation/menus";
 import defaultAvatar from "@/assets/imgs/user.png";
 import AppSelect from "../more/AppSelect.vue";
 import NotificationBell from "./NotificationBell.vue";
 
 const router = useRouter();
-const shared = useSharedStore();
 const title = import.meta.env.PUBLIC_TITLE;
 async function signOut() {
   if ((await requestLogout()).code === 200) void logout(router);
@@ -28,8 +26,8 @@ async function signOut() {
       <NotificationBell />
       <el-dropdown trigger="click">
         <button class="header-action userBox" type="button" aria-label="账户菜单">
-          <img :src="shared.userInfo?.avatar || defaultAvatar" alt="" width="28" height="28" />
-          <span>{{ shared.userInfo?.name || '管理员' }}</span>
+          <img :src="userInfo?.avatar || defaultAvatar" alt="" width="28" height="28" />
+          <span>{{ userInfo?.name || '管理员' }}</span>
           <p-icon name="el-icon-ArrowDown" size="12" />
         </button>
         <template #dropdown>

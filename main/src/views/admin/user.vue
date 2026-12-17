@@ -38,51 +38,29 @@
   </div>
 </template>
 <script setup lang="ts">
-import { ref, watch } from "vue";
+import { ref } from "vue";
 import { ElMessage } from "element-plus";
 import { updateMyInfo } from "@/api";
 import type { UpdateMyInfoPayload } from "@/api";
-import useSharedStore from "@Passets/stores/shared";
 import { pTitle, pItem } from "@Pcomponents";
 import { useRouter } from "vue-router";
-import { logout } from "@/session";
+import { logout, userInfo } from "@/session";
 
 const router = useRouter();
-const sharedStore = useSharedStore();
-const detailInfo = ref<UpdateMyInfoPayload>({ name: "", avatar: "", username: "", password: "" });
+const { name = "", avatar = "", username = "" } = userInfo.value ?? {};
+const detailInfo = ref<UpdateMyInfoPayload>({ name, avatar, username, password: "" });
 const saving = ref(false);
 
-const toSave = () => {
-  // 防重复点击：保存中直接忽略后续点击
+async function toSave() {
   if (saving.value) return;
   saving.value = true;
-  updateMyInfo(detailInfo.value)
-    .then((res) => {
-      if (res && res.code === 200) {
-        ElMessage.success("修改成功，请重新登录");
-        void logout(router);
-      } else {
-        ElMessage.error(res?.msg || "操作异常");
-      }
-    })
-    .finally(() => {
-      saving.value = false;
-    });
-};
-watch(
-  () => sharedStore.userInfo,
-  (newVal) => {
-    if (newVal) {
-      detailInfo.value = {
-        name: newVal.name ?? "",
-        avatar: newVal.avatar ?? "",
-        username: newVal.username ?? "",
-        password: "",
-      };
-    }
-  },
-  { deep: true, immediate: true },
-);
+  const res = await updateMyInfo(detailInfo.value).catch(() => null);
+  saving.value = false;
+  if (!res) return;
+  if (res.code !== 200) return ElMessage.error(res.msg || "修改失败");
+  ElMessage.success("修改成功，请重新登录");
+  await logout(router);
+}
 </script>
 <style lang="scss" scoped>
 .page {

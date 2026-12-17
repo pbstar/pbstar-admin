@@ -5,8 +5,7 @@ import { getPermissionList, deletePermissions, createPermission, updatePermissio
 import type { PermissionItem } from "./api";
 import { pTable, pSearch, pTitle, pDialog, pItem } from "@Pcomponents";
 import Detail from "./detail.vue";
-import { structure } from "@Passets/utils/array";
-import type { TreeNode } from "@Passets/utils/array";
+import { permissionRows, type PermissionRow } from "@/permissions";
 import { apps, groupApps } from "@Passets/constants/apps";
 
 const typeOptions = [
@@ -32,7 +31,7 @@ const saving = ref(false);
 const detailRef = ref<InstanceType<typeof Detail>>();
 
 const searchValue = ref<{ name?: string; type?: string }>({});
-const tableData = ref<TreeNode<PermissionItem>[]>([]);
+const tableData = ref<PermissionRow[]>([]);
 const currentNode = ref(apps[0]?.appKey ?? "");
 const data: AppTreeNode[] = Array.from(groupApps(apps), ([group, entries]) => ({
   label: group,
@@ -57,7 +56,7 @@ async function initTable() {
   const res = await getPermissionList({ ...searchValue.value, appKey: currentNode.value }).catch(() => null);
   if (!res || id !== sequence) return;
   if (res.code !== 200) return ElMessage.error(res.msg || "查询失败");
-  tableData.value = structure(res.data, "groupId");
+  tableData.value = permissionRows(res.data);
 }
 
 function handleView(row: PermissionItem) {

@@ -6,7 +6,7 @@ const retry = () => window.location.reload();
 </script>
 
 <template>
-  <LayoutLoading v-if="!$route.matched.length" :visible="true" is-fixed />
+  <LayoutLoading v-if="!$route.matched.length" is-fixed />
   <AppLoadError v-else-if="$route.meta.loadError" :message="String($route.meta.loadError)" @retry="retry" />
   <RouterView v-else />
 </template>

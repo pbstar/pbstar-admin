@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { shallowRef, onBeforeMount, onBeforeUnmount, computed, ref } from "vue";
+import { shallowRef, onBeforeMount, onBeforeUnmount, ref } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import {
   getNoticeList,
@@ -10,13 +10,10 @@ import {
 import type { NoticeItem } from "./api";
 import { pTable, pSearch, pTitle, pDialog, pItem } from "@Pcomponents";
 import { getNoticeTypeLabel, getNoticeTypeTag } from "./constants";
-import useSharedStore from "@Passets/stores/shared";
-import { hasPermission } from "@Passets/utils/permission";
+import { can } from "@/permissions";
 import Detail from "./detail.vue";
 
-const shared = useSharedStore();
-const actionCount = computed(() => ["notice_view", "notice_edit", "notice_delete"]
-  .filter(key => hasPermission(key, shared.userInfo?.permissions)).length);
+const actionCount = ["notice_view", "notice_edit", "notice_delete"].filter(can).length;
 const detailType = ref("");
 const detailId = ref(0);
 const isDetail = ref(false);
@@ -113,7 +110,7 @@ async function handleSave() {
 <template>
   <div class="p-list-page">
     <p-title title="通知管理">
-      <el-button v-permission="'notice_add'" type="primary" @click="handleAdd">新增通知</el-button>
+      <el-button v-if="can('notice_add')" type="primary" @click="handleAdd">新增通知</el-button>
     </p-title>
 
     <p-search @search="toSearch" @reset="toReset">
@@ -143,7 +140,7 @@ async function handleSave() {
         <el-table-column v-if="actionCount" prop="operation" label="操作" fixed="right" :width="24 + 38 * actionCount">
           <template #default="{ row }">
             <el-button
-              v-permission="'notice_view'"
+              v-if="can('notice_view')"
               type="primary"
               size="small"
               link
@@ -151,7 +148,7 @@ async function handleSave() {
               >查看</el-button
             >
             <el-button
-              v-permission="'notice_edit'"
+              v-if="can('notice_edit')"
               type="primary"
               size="small"
               link
@@ -159,7 +156,7 @@ async function handleSave() {
               >编辑</el-button
             >
             <el-button
-              v-permission="'notice_delete'"
+              v-if="can('notice_delete')"
               type="danger"
               size="small"
               link

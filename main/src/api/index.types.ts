@@ -1,4 +1,11 @@
-import type { UserInfo } from "@Passets/stores/shared";
+export interface UserInfo {
+  id: number;
+  name: string;
+  avatar: string;
+  username: string;
+  role: string;
+  permissions: string;
+}
 
 /** 登录 / 凭 token 恢复后返回的用户信息（含 token） */
 export type LoginResult = UserInfo & { token: string };

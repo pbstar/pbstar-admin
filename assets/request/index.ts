@@ -2,7 +2,6 @@ import { sessionToken, sessionVersion, isCurrentSession } from "./session";
 import axios from "axios";
 import type { AxiosRequestConfig } from "axios";
 import { ElMessage } from "element-plus";
-import { BUS_EVENTS } from "../stores/shared";
 
 declare module "axios" {
   export interface AxiosRequestConfig {
@@ -42,8 +41,7 @@ function handleUnauthorized(config: AxiosRequestConfig) {
   const version = config.sessionVersion;
   const token = config.headers?.token;
   if (version === undefined || !token || !isCurrentSession(token, version)) return;
-  if (unauthorizedHandler) unauthorizedHandler(version);
-  else window.$wujie?.bus.$emit(BUS_EVENTS.UNAUTHORIZED, version);
+  unauthorizedHandler?.(version);
 }
 
 // 独立axios实例，避免请求策略（超时/拦截器）相互干扰

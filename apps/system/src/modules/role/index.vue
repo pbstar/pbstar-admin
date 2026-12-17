@@ -1,17 +1,14 @@
 <script setup lang="ts">
-import { shallowRef, onBeforeMount, onBeforeUnmount, computed, ref } from "vue";
+import { shallowRef, onBeforeMount, onBeforeUnmount, ref } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { getRoleList, deleteRoles, createRole, updateRole } from "./api";
 import type { RoleItem } from "./api";
 import { pTable, pSearch, pTitle, pDialog, pItem } from "@Pcomponents";
-import useSharedStore from "@Passets/stores/shared";
-import { hasPermission } from "@Passets/utils/permission";
+import { can } from "@/permissions";
 import Detail from "./detail.vue";
 
-const shared = useSharedStore();
 // 角色查看沿用菜单权限，只有编辑、删除需要额外授权。
-const actionCount = computed(() => 1 + ["role_edit", "role_delete"]
-  .filter(key => hasPermission(key, shared.userInfo?.permissions)).length);
+const actionCount = 1 + ["role_edit", "role_delete"].filter(can).length;
 const detailType = ref("");
 const detailId = ref(0);
 const isDetail = ref(false);
@@ -106,7 +103,7 @@ async function handleSave() {
 <template>
   <div class="p-list-page">
     <p-title title="角色管理">
-      <el-button v-permission="'role_add'" type="primary" @click="handleAdd">新增角色</el-button>
+      <el-button v-if="can('role_add')" type="primary" @click="handleAdd">新增角色</el-button>
     </p-title>
 
     <p-search @search="toSearch" @reset="toReset">
@@ -137,12 +134,11 @@ async function handleSave() {
             <el-button type="primary" size="small" link @click="handleView(row)">
               查看
             </el-button>
-            <el-button v-permission="'role_edit'" type="primary" size="small" link @click="handleEdit(row)">
+            <el-button v-if="can('role_edit')" type="primary" size="small" link @click="handleEdit(row)">
               编辑
             </el-button>
             <el-button
-              v-if="row.id !== 1"
-              v-permission="'role_delete'"
+              v-if="row.id !== 1 && can('role_delete')"
               type="danger"
               size="small"
               link

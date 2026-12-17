@@ -1,5 +1,13 @@
 import registry from "../../apps/apps.json" with { type: "json" };
 
+export interface MenuItem {
+  key?: string;
+  name: string;
+  url?: string | null;
+  icon?: string;
+  children?: MenuItem[];
+}
+
 export const apps = registry.map(({ appKey, name, icon, group }) => ({
   appKey, name, icon, group,
 }));

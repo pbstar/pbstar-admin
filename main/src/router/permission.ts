@@ -1,9 +1,8 @@
 import type { Router, RouteLocationNormalized } from "vue-router";
 import { ElMessage } from "element-plus";
-import { restoreSession, isFreeLogin } from "@/session";
+import { restoreSession, isFreeLogin, userInfo } from "@/session";
 import { sessionToken } from "@Passets/request/session";
 import { useAppsStore } from "@/navigation/apps";
-import useSharedStore from "@Passets/stores/shared";
 
 export function setupRouterGuards(router: Router) {
   router.beforeEach(async to => {
@@ -31,11 +30,10 @@ export function setupRouterGuards(router: Router) {
 }
 
 async function checkSession(token: string | null, to: RouteLocationNormalized) {
-  const shared = useSharedStore();
-  if (isFreeLogin && !shared.userInfo) {
-    shared.setUserInfo({ id: 1, name: "开发用户", username: "dev", avatar: "", role: "admin", permissions: "all" });
+  if (isFreeLogin && !userInfo.value) {
+    userInfo.value = { id: 1, name: "开发用户", username: "dev", avatar: "", role: "admin", permissions: "all" };
   }
-  if (token && !shared.userInfo) {
+  if (token && !userInfo.value) {
     const status = await restoreSession(token);
     if (status === "stale") return sessionToken() ? false : "/login";
     if (status === "unavailable") {

@@ -6,15 +6,8 @@ import type { PermissionItem } from "@/modules/permission/api";
 import { getRoleDetail } from "./api";
 import type { RolePayload } from "./api";
 import { pItem } from "@Pcomponents";
+import { permissionRows } from "@/permissions";
 import { apps } from "@Passets/constants/apps";
-
-/** 权限树节点（tree-select 数据，value 为权限 key） */
-interface PermissionTreeNode {
-  label: string;
-  value: string;
-  disabled?: boolean;
-  children?: PermissionTreeNode[];
-}
 
 /** 角色表单：permissions 在表单内为勾选的 key 数组，保存时 join 成逗号字符串 */
 interface RoleForm {
@@ -26,26 +19,21 @@ interface RoleForm {
 
 const props = defineProps<{ type: string; id: number }>();
 const detailInfo = ref<RoleForm>({ id: 0, name: "", key: "", permissions: [] });
-const permissionTree = ref<PermissionTreeNode[]>([]);
+const permissionTree = ref<ReturnType<typeof buildTree>>([]);
 
 function buildTree(permissions: PermissionItem[]) {
-  return apps.map<PermissionTreeNode>((app) => {
-    const appPermissions = permissions.filter((item: PermissionItem) => item.appKey === app.appKey);
-    const groups = appPermissions.filter((item: PermissionItem) => item.type === "group");
-    return {
-      label: app.name,
-      value: `__app_${app.appKey}`,
+  const groups = permissionRows(permissions).filter(item => item.type === "group");
+  return apps.map(app => ({
+    label: app.name,
+    value: `__app_${app.appKey}`,
+    disabled: true,
+    children: groups.filter(group => group.appKey === app.appKey).map(group => ({
+      label: group.name,
+      value: `__group_${group.id}`,
       disabled: true,
-      children: groups.map<PermissionTreeNode>((group) => ({
-        label: group.name,
-        value: `__group_${group.id}`,
-        disabled: true,
-        children: appPermissions
-          .filter((item: PermissionItem) => item.groupId === group.id)
-          .map((item: PermissionItem) => ({ label: item.name, value: item.key })),
-      })),
-    };
-  });
+      children: group.children?.map(item => ({ label: item.name, value: item.key })),
+    })),
+  }));
 }
 
 const ready = ref(false);

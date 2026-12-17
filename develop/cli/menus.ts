@@ -1,6 +1,6 @@
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import type { MenuItem } from "../../assets/utils/permission";
+import type { MenuItem } from "../../assets/constants/apps";
 import { isAbsentExternal, root, type AppRecord } from "./registry";
 
 export type Page = { appKey: string; key: string; url: string; name: string };

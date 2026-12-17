@@ -12,11 +12,16 @@ interface ImportMetaEnv {
   readonly PUBLIC_API_BASE_URL?: string;
 }
 
-/** 主应用/微前端运行时挂在 window 上的全局 */
+type NavigatePage = (path: string) => Promise<void>;
+
+interface MicroAppProps {
+  can: (key: string) => boolean;
+  onReady: (open: NavigatePage) => void;
+  onUnauthorized: (version: string) => void;
+}
+
 interface Window {
-  $wujie?: import("./assets/micro/bridge").WujieBridge;
-  __POWERED_BY_WUJIE__?: boolean;
+  $wujie?: { props: MicroAppProps };
   __WUJIE_MOUNT?: () => void;
   __WUJIE_UNMOUNT?: () => void;
 }
-

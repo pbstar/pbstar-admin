@@ -1,11 +1,9 @@
 import { computed, ref } from "vue";
 import { defineStore } from "pinia";
 import type { LocationQuery } from "vue-router";
-import { filterMenuTree } from "@Passets/utils/permission";
-import type { MenuItem } from "@Passets/utils/permission";
-import useSharedStore from "@Passets/stores/shared";
+import { can } from "@/session";
 import { appPath, readMenus } from "./menus";
-import { apps as appList, type AppInfo } from "@Passets/constants/apps";
+import { apps as appList, type AppInfo, type MenuItem } from "@Passets/constants/apps";
 
 /** 导航项（菜单/历史记录共用结构，树形，id 为权限 key） */
 export interface NavItem extends MenuItem {
@@ -30,24 +28,34 @@ function flattenNavs(items: NavItem[]): NavItem[] {
 
 function buildNavs(items: MenuItem[], appKey: string): NavItem[] {
   return items.map(item => ({
+    ...item,
     id: item.key ?? item.name,
-    name: item.name,
-    icon: item.icon || "",
     url: item.url ? appPath(appKey, item.url) : null,
     children: item.children && buildNavs(item.children, appKey),
   }));
 }
 
-const menus = new Map(appList.map(app => [app.appKey, readMenus(app.appKey)]));
+function visibleNavs(items: NavItem[]): NavItem[] {
+  const result: NavItem[] = [];
+  for (const item of items) {
+    if (item.children?.length) {
+      const children = visibleNavs(item.children);
+      if (children.length) result.push({ ...item, children });
+    } else if (item.url && item.key && can(item.key)) result.push(item);
+  }
+  return result;
+}
+
+const menus = new Map(appList.map(({ appKey }) => {
+  const items = readMenus(appKey);
+  return [appKey, items && buildNavs(items, appKey)];
+}));
 
 export const useAppsStore = defineStore("apps", () => {
   const appKey = ref("");
-  const shared = useSharedStore();
   const visibleApps = computed<AppItem[]>(() => appList.flatMap(app => {
-    const permissions = shared.userInfo?.permissions;
-    const visible = filterMenuTree(menus.get(app.appKey) ?? [], permissions);
-    if (!visible.length) return [];
-    const navsTree = buildNavs(visible, app.appKey);
+    const navsTree = visibleNavs(menus.get(app.appKey) ?? []);
+    if (!navsTree.length) return [];
     return [{ ...app, navsTree, navs: flattenNavs(navsTree) }];
   }));
 
@@ -59,7 +67,7 @@ export const useAppsStore = defineStore("apps", () => {
     const url = appPath(key, path);
     const app = visibleApps.value.find(item => item.appKey === key);
     if (app?.navs.some(nav => nav.url === url)) return "allowed";
-    return flattenNavs(buildNavs(items, key)).some(nav => nav.url === url) ? "forbidden" : "unknown";
+    return flattenNavs(items).some(nav => nav.url === url) ? "forbidden" : "unknown";
   }
 
   const currentApp = computed(() => visibleApps.value.find(app => app.appKey === appKey.value) ?? null);

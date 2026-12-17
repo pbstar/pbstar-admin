@@ -1,18 +1,15 @@
 <script setup lang="ts">
-import { shallowRef, onBeforeMount, onBeforeUnmount, computed, ref, onMounted } from "vue";
+import { shallowRef, onBeforeMount, onBeforeUnmount, ref, onMounted } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { getUserList, deleteUsers, createUser, updateUser } from "./api";
 import type { UserItem } from "./api";
 import { getAllRoles } from "@/modules/role/api";
 import type { RoleOption } from "@/modules/role/api";
 import { pTable, pSearch, pTitle, pDialog, pItem } from "@Pcomponents";
-import useSharedStore from "@Passets/stores/shared";
-import { hasPermission } from "@Passets/utils/permission";
+import { can } from "@/permissions";
 import Detail from "./detail.vue";
 
-const shared = useSharedStore();
-const actionCount = computed(() => ["user_view", "user_edit", "user_delete"]
-  .filter(key => hasPermission(key, shared.userInfo?.permissions)).length);
+const actionCount = ["user_view", "user_edit", "user_delete"].filter(can).length;
 const detailType = ref("");
 const detailId = ref(0);
 const isDetail = ref(false);
@@ -115,7 +112,7 @@ async function handleSave() {
 <template>
   <div class="p-list-page">
     <p-title title="用户管理">
-      <el-button v-permission="'user_add'" type="primary" @click="handleAdd">新增用户</el-button>
+      <el-button v-if="can('user_add')" type="primary" @click="handleAdd">新增用户</el-button>
     </p-title>
 
     <p-search @search="toSearch" @reset="toReset">
@@ -170,15 +167,14 @@ async function handleSave() {
           :width="24 + 38 * actionCount"
         >
           <template #default="{ row }">
-            <el-button v-permission="'user_view'" type="primary" size="small" link @click="handleView(row)">
+            <el-button v-if="can('user_view')" type="primary" size="small" link @click="handleView(row)">
               查看
             </el-button>
-            <el-button v-permission="'user_edit'" type="primary" size="small" link @click="handleEdit(row)">
+            <el-button v-if="can('user_edit')" type="primary" size="small" link @click="handleEdit(row)">
               编辑
             </el-button>
             <el-button
-              v-if="row.id !== 1"
-              v-permission="'user_delete'"
+              v-if="row.id !== 1 && can('user_delete')"
               type="danger"
               size="small"
               link

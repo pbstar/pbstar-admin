@@ -1,26 +1,35 @@
-import { h } from "vue";
-import { createRouter, createWebHistory, RouterView, type RouteRecordRaw } from "vue-router";
-import type { MenuItem } from "@Passets/utils/permission";
-import { createMicroApp } from "@Passets/micro/appInit";
-import { useMicroApp } from "@Passets/micro/useMicroApp";
+import { createApp, h, shallowRef, type App, type Component } from "vue";
+import ElementPlus from "element-plus";
+import zhCn from "element-plus/es/locale/lang/zh-cn";
+import "element-plus/dist/index.css";
+import "@Passets/css/base.css";
+import { setUnauthorizedHandler } from "@Passets/request";
 
-import menus from "@/menus.json";
+let app: App | undefined;
 
-function routesFor(items: MenuItem[]): RouteRecordRaw[] {
-  return items.flatMap<RouteRecordRaw>(item => {
-    if (item.children?.length) return routesFor(item.children);
-    if (!item.url || !item.key) throw Error(`菜单配置不完整：${item.name}`);
-    const page = item.url.slice(1);
-    return [{ path: item.url, name: item.key, component: () => import(`@/modules/${page}/index.vue`) }];
+function mount() {
+  const { onReady, onUnauthorized } = window.$wujie!.props;
+  const page = shallowRef<Component>();
+  setUnauthorizedHandler(onUnauthorized);
+  app = createApp({ render: () => page.value && h(page.value) });
+  app.use(ElementPlus, { locale: zhCn });
+  app.mount("#root");
+
+  // 只有宿主记录浏览器历史。切换过快时，旧页面即使下载完成也不再渲染。
+  let latest = 0;
+  onReady(async path => {
+    const id = ++latest;
+    const module = await import(`@/modules/${path.slice(1)}/index.vue`);
+    if (id === latest) page.value = module.default;
   });
 }
 
-const routes = routesFor(menus);
-routes.push({ path: "/:pathMatch(.*)*", component: () => import("@Pcomponents/page/error.vue") });
-const router = createRouter({ history: createWebHistory(), routes });
-createMicroApp({
-  setup() {
-    useMicroApp();
-    return () => h(RouterView);
-  },
-}, [router]);
+if (window.$wujie) {
+  window.__WUJIE_MOUNT = mount;
+  window.__WUJIE_UNMOUNT = () => {
+    app?.unmount();
+    app = undefined;
+  };
+} else {
+  document.body.textContent = "请从 PbstarAdmin 主应用访问";
+}
