@@ -2,8 +2,7 @@
   "extends": "../tsconfig.json",
   "include": [
     "${configDir}/src/**/*",
-    "appInit.ts",
-    "useMicroApp.ts",
+    "main.ts",
     "../env.d.ts",
     "../components/**/*",
     "../assets/**/*"

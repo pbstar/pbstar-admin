@@ -18,7 +18,7 @@ const createAppConfig = (app: { appKey: string }): EnvironmentConfig => {
   const basePath = `./apps/${app.appKey}`;
   return {
     source: {
-      entry: { index: `${basePath}/src/main.ts` },
+      entry: { index: "./apps/main.ts" },
     },
     output: {
       distPath: { root: `./develop/dist/${app.appKey}` },

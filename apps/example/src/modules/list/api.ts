@@ -4,9 +4,9 @@ import type {
   PersonItem,
   PersonListParams,
   PersonPayload,
-} from "./person.types";
+} from "./types";
 
-export * from "./person.types";
+export * from "./types";
 
 export const getPersonList = (data: PersonListParams) =>
   request.post<PageResult<PersonItem>>({ url: "/example/person/getList", data });

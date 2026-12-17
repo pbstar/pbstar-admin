@@ -26,12 +26,8 @@ export function validateRegistry(apps: AppRecord[]) {
   }
 }
 
-export function validateReleaseApp(app: AppRecord, includesMain: boolean) {
+export function validateReleaseApp(app: AppRecord) {
   if (isAbsentExternal(app)) throw Error(`构建目标未初始化：${app.appKey}`);
-  const menu = join(root, "apps", app.appKey, "src/constants/menus.ts");
-  if (includesMain && !statSync(menu, { throwIfNoEntry: false })?.isFile()) {
-    throw Error(`主应用缺少 ${app.appKey} 的菜单：${menu}`);
-  }
   if (!app.proUrl.trim()) throw Error(`${app.appKey} 缺少生产地址 proUrl`);
   try {
     const url = new URL(app.proUrl, "https://localhost");
@@ -43,7 +39,7 @@ export function validateReleaseApp(app: AppRecord, includesMain: boolean) {
 }
 
 export function validateEntries(dir: string) {
-  for (const entry of ["package.json", "tsconfig.json", "src/main.ts", "src/constants/menus.ts"]) {
+  for (const entry of ["package.json", "tsconfig.json", "src/menus.json"]) {
     const path = join(dir, entry);
     if (!existsSync(path) || !statSync(path).isFile()) throw Error(`缺少应用文件：${path}`);
   }

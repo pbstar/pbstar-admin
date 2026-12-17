@@ -76,7 +76,7 @@ async function run(mode: Mode, value?: string) {
   }
 
   const includesMain = keys.includes("main");
-  for (const app of includesMain ? apps : selected) validateReleaseApp(app, includesMain);
+  for (const app of includesMain ? apps : selected) validateReleaseApp(app);
   const { catalog } = await import("./menus");
   catalog(includesMain ? apps : selected);
   banner(`构建 ${keys.join("、")}`);

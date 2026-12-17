@@ -1,4 +1,4 @@
-import { menuPages, readMenus } from "./menus";
+import { menuPages } from "./menus";
 import { input, select } from "@inquirer/prompts";
 import { execFileSync } from "node:child_process";
 import { closeSync, mkdirSync, openSync, readFileSync,
@@ -35,7 +35,7 @@ function prepareFiles(options: Awaited<ReturnType<typeof readOptions>>, target: 
   }
   if (options.mode !== "existing") copyTemplate(target, options.appKey, Boolean(options.url));
   validateEntries(target);
-  return menuPages(options.appKey, readMenus(target));
+  return menuPages(options.appKey, target);
 }
 
 function createApp(options: Awaited<ReturnType<typeof readOptions>>, lock: string) {

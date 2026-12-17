@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, ref, onBeforeMount } from "vue";
 import { ElMessage } from "element-plus";
-import { getPersonDetail } from "@/api/person";
-import type { PersonPayload } from "@/api/person";
+import { getPersonDetail } from "./api";
+import type { PersonPayload } from "./api";
 import { pItem } from "@Pcomponents";
-import { booleanOptions, ethnicOptions, sexOptions, getOptionLabel } from "@/constants/options";
+import { booleanOptions, ethnicOptions, sexOptions, getOptionLabel } from "./options";
 
 const props = defineProps<{ type: string; id: number }>();
 const view = computed(() => props.type === "view");

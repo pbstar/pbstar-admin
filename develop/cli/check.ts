@@ -1,4 +1,4 @@
-import { catalog, menuPages, readMenus } from "./menus";
+import { catalog, menuPages } from "./menus";
 import { missingPages } from "./permissions";
 import { spawn } from "child_process";
 import path from "node:path";
@@ -50,7 +50,7 @@ const sample = mkdtempSync(path.join(ROOT, "apps/.check-"));
 async function checkAll() {
   try {
     copyTemplate(sample, "sample", false);
-    menuPages("sample", readMenus(sample));
+    menuPages("sample", sample);
     targets.push(path.join(sample, "tsconfig.json"));
     return await Promise.all(targets.map(runCheck));
   } finally {

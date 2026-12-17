@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { shallowRef, onBeforeMount, onBeforeUnmount, ref } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
-import { getPersonList, deletePersons, createPerson, updatePerson } from "@/api/person";
-import type { PersonItem, PersonListParams } from "@/api/person";
+import { getPersonList, deletePersons, createPerson, updatePerson } from "./api";
+import type { PersonItem, PersonListParams } from "./api";
 import { pTable, pSearch, pTitle, pDialog, pItem } from "@Pcomponents";
-import { booleanOptions, sexOptions, getOptionLabel } from "@/constants/options";
-import Detail from "./components/detail.vue";
+import { booleanOptions, sexOptions, getOptionLabel } from "./options";
+import Detail from "./detail.vue";
 
 const isDetail = ref(false);
 const saving = ref(false);
