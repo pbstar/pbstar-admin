@@ -1,5 +1,7 @@
 import { spawn } from "child_process";
-import path from "path";
+import path from "node:path";
+import { mkdtempSync, rmSync } from "node:fs";
+import { copyTemplate } from "./copyTemplate";
 import chalk from "chalk";
 import apps from "../../apps/apps.json" with { type: "json" };
 import { root as ROOT, templateDir, validateRegistry, validateEntries, isAbsentExternal } from "./registry";
@@ -40,7 +42,18 @@ const runCheck = (
     });
   });
 
-const results = await Promise.all(targets.map(runCheck));
+// 模板的相对引用以 apps 下的生成目录为准，直接检查模板源码会解析到错误路径。
+const sample = mkdtempSync(path.join(ROOT, "apps/.check-"));
+async function checkAll() {
+  try {
+    copyTemplate(sample, "sample", false);
+    targets.push(path.join(sample, "tsconfig.json"));
+    return await Promise.all(targets.map(runCheck));
+  } finally {
+    rmSync(sample, { recursive: true, force: true });
+  }
+}
+const results = await checkAll();
 
 const failed = results.filter((r) => r.code !== 0);
 if (failed.length) {

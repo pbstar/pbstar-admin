@@ -9,7 +9,9 @@
     "add": "pnpm run -filter develop add",
     "remove": "pnpm run -filter develop remove",
     "build": "pnpm run -filter develop build",
-    "check": "pnpm run -filter develop check"
+    "check": "pnpm run -filter develop check",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "test:browser": "node --test tests/browser.mjs"
   },
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.2",
@@ -26,6 +28,7 @@
     "@types/node": "^22.20.1",
     "dayjs": "^1.11.21",
     "jszip": "^3.10.1",
+    "playwright-core": "1.66.0",
     "tsx": "^4.23.12",
     "typescript": "^5.9.3",
     "vue-tsc": "^3.3.9"
