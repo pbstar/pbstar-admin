@@ -9,26 +9,18 @@ import { pItem } from "@Pcomponents";
 const props = defineProps<{ type: string; id: number; roles: RoleOption[] }>();
 const detailInfo = ref<UserPayload>({ name: "", avatar: "", username: "", role: "" });
 
-onBeforeMount(() => {
-  if (props.type !== "add") getDetailInfo();
+const ready = ref(false);
+onBeforeMount(async () => {
+  const res = props.type === "add" ? null : await getUserDetail({ id: props.id }).catch(() => null);
+  if (!res && props.type !== "add") return;
+  if (res) {
+    if (res.code !== 200 || res.data?.id !== props.id) return ElMessage.error(res.msg || "加载详情失败");
+    detailInfo.value = res.data;
+  }
+  ready.value = true;
 });
-const getDetailInfo = () => {
-  getUserDetail({ id: props.id })
-    .then((res) => {
-      if (res && res.code == 200) {
-        detailInfo.value = res.data;
-      } else {
-        ElMessage.error(res.msg || "操作异常");
-      }
-    });
-};
-const getFormValue = () => {
-  return detailInfo.value;
-};
 
-defineExpose({
-  getFormValue,
-});
+defineExpose({ ready, getFormValue: () => detailInfo.value });
 </script>
 
 <template>

@@ -29,7 +29,8 @@
       <slot name="footer">
         <template v-if="mode">
           <el-button @click="close">{{ mode === 'view' ? '关闭' : '取消' }}</el-button>
-          <el-button v-if="mode !== 'view'" type="primary" @click="emit('save')">保存</el-button>
+          <el-button v-if="mode !== 'view'" type="primary" :loading="saving"
+            :disabled="saveDisabled" @click="emit('save')">保存</el-button>
         </template>
       </slot>
     </template>
@@ -46,6 +47,8 @@ const props = defineProps<{
   modelValue: boolean;
   title: string;
   mode?: string;
+  saving?: boolean;
+  saveDisabled?: boolean;
   width?: string;
 }>();
 const drawer = computed(() => props.type === "drawer");

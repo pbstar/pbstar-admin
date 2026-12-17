@@ -24,67 +24,47 @@ interface RoleForm {
   permissions: string[];
 }
 
-const props = defineProps({
-  type: {
-    type: String,
-    default: "",
-  },
-  id: {
-    type: Number,
-    default: 0,
-  },
-});
+const props = defineProps<{ type: string; id: number }>();
 const detailInfo = ref<RoleForm>({ id: 0, name: "", key: "", permissions: [] });
 const permissionTree = ref<PermissionTreeNode[]>([]);
 
-onBeforeMount(() => {
-  getPermissionTree();
-  if (props.type == "view" || props.type == "edit") {
-    getDetailInfo();
+function buildTree(permissions: PermissionItem[]) {
+  return  apps.map<PermissionTreeNode>((app) => {
+    const appPermissions = permissions.filter((item: PermissionItem) => item.appKey === app.appKey);
+    const groups = appPermissions.filter((item: PermissionItem) => item.type === "group");
+    return {
+      label: app.name,
+      value: `__app_${app.appKey}`,
+      disabled: true,
+      children: groups.map<PermissionTreeNode>((group) => ({
+        label: group.name,
+        value: `__group_${group.id}`,
+        disabled: true,
+        children: appPermissions
+          .filter((item: PermissionItem) => item.groupId === group.id)
+          .map((item: PermissionItem) => ({ label: item.name, value: item.key })),
+      })),
+    };
+  });
+}
+
+const ready = ref(false);
+onBeforeMount(async () => {
+  const result = await Promise.all([
+    getPermissionList(),
+    props.type === "add" ? null : getRoleDetail({ id: props.id }),
+  ]).catch(() => null);
+  if (!result) return;
+  const [options, res] = result;
+  if (options.code !== 200) return ElMessage.error(options.msg || "获取选项失败");
+  permissionTree.value = buildTree(options.data);
+  if (res) {
+    if (res.code !== 200 || res.data?.id !== props.id) return ElMessage.error(res.msg || "加载详情失败");
+    detailInfo.value = { ...res.data, permissions: res.data.permissions?.split(",") || [] };
   }
+  ready.value = true;
 });
 
-/** 组装 tree-select 数据：应用（虚拟根）-> 分组 -> 菜单/按钮叶子（可勾选，value 为其 key） */
-const getPermissionTree = () => {
-  getPermissionList().then((permissionRes) => {
-    if (permissionRes.code !== 200) {
-      ElMessage.error(permissionRes.msg || "获取权限数据失败");
-      return;
-    }
-    const permissions = permissionRes.data;
-    permissionTree.value = apps.map<PermissionTreeNode>((app) => {
-      const appPermissions = permissions.filter((item: PermissionItem) => item.appKey === app.appKey);
-      const groups = appPermissions.filter((item: PermissionItem) => item.type === "group");
-      return {
-        label: app.name,
-        value: `__app_${app.appKey}`,
-        disabled: true,
-        children: groups.map<PermissionTreeNode>((group) => ({
-          label: group.name,
-          value: `__group_${group.id}`,
-          disabled: true,
-          children: appPermissions
-            .filter((item: PermissionItem) => item.groupId === group.id)
-            .map((item: PermissionItem) => ({ label: item.name, value: item.key })),
-        })),
-      };
-    });
-  });
-};
-
-const getDetailInfo = () => {
-  getRoleDetail({ id: props.id })
-    .then((res) => {
-      if (res && res.code == 200) {
-        detailInfo.value = {
-          ...res.data,
-          permissions: res.data.permissions ? res.data.permissions.split(",") : [],
-        };
-      } else {
-        ElMessage.error(res.msg || "操作异常");
-      }
-    });
-};
 const getFormValue = (): RolePayload => {
   const permissions = detailInfo.value.permissions
     // 防御性过滤虚拟应用/分组节点（disabled 节点正常不会进入勾选值）
@@ -93,9 +73,7 @@ const getFormValue = (): RolePayload => {
   return { ...detailInfo.value, permissions };
 };
 
-defineExpose({
-  getFormValue,
-});
+defineExpose({ ready, getFormValue });
 </script>
 
 <template>

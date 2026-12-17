@@ -53,10 +53,12 @@ function toSearch() {
 const detailType = ref("");
 const detailId = ref<number>(0);
 const isDetail = ref(false);
+const saving = ref(false);
 const detailRef = ref<InstanceType<typeof Detail> | null>(null);
 
 onMounted(async () => {
-  const res = await getAllRoles();
+  const res = await getAllRoles().catch(() => null);
+  if (!res) return;
   if (res.code === 200) roleOptions.value = res.data;
   else ElMessage.error(res.msg || "获取角色列表失败");
 });
@@ -76,42 +78,37 @@ const handleEdit = (row: UserItem) => {
   detailId.value = row.id;
   isDetail.value = true;
 };
-const handleDelete = (row: UserItem) => {
-  ElMessageBox.confirm("确认删除吗?", "提示", {
-    type: "warning",
-  })
-    .then(() => {
-      deleteUsers([row.id])
-        .then((res) => {
-          if (res && res.code === 200) {
-            initTable();
-            ElMessage.success("操作成功");
-          } else {
-            ElMessage.error(res?.msg || "操作异常");
-          }
-        });
-    })
-    .catch(() => {});
-};
+async function handleDelete(row: UserItem) {
+  const confirmed = await ElMessageBox.confirm("确认删除吗?", "提示", { type: "warning" }).catch(() => false);
+  if (!confirmed) return;
+  const res = await deleteUsers([row.id]).catch(() => null);
+  if (!res) return;
+  if (res.code !== 200) return ElMessage.error(res.msg || "删除失败");
+  ElMessage.success("删除成功");
+  initTable();
+}
 const handleAdd = () => {
   detailType.value = "add";
   detailId.value = 0;
   isDetail.value = true;
 };
-const handleSave = () => {
-  const detailInfo = detailRef.value?.getFormValue();
-  if (!detailInfo) return;
-  const save = detailType.value == "add" ? createUser : updateUser;
-  save(detailInfo).then((res) => {
-      if (res && res.code === 200) {
-        initTable();
-        ElMessage.success("操作成功");
-        isDetail.value = false;
-      } else {
-        ElMessage.error(res?.msg || "操作异常");
-      }
-    });
-};
+async function handleSave() {
+  const form = detailRef.value;
+  if (saving.value || !form?.ready || !roleOptions.value.length) return;
+  const info = form.getFormValue();
+  const save = detailType.value === "add" ? createUser : updateUser;
+  saving.value = true;
+  try {
+    const res = await save(info).catch(() => null);
+    if (!res) return;
+    if (res.code !== 200) return ElMessage.error(res.msg || "保存失败");
+    ElMessage.success("保存成功");
+    if (detailRef.value === form) isDetail.value = false;
+    initTable();
+  } finally {
+    saving.value = false;
+  }
+}
 </script>
 
 <template>
@@ -201,7 +198,8 @@ const handleSave = () => {
       :total="total"
     />
 
-    <p-dialog v-model="isDetail" type="drawer" title="用户" :mode="detailType" @save="handleSave">
+    <p-dialog v-model="isDetail" type="drawer" title="用户" :mode="detailType"
+      :saving="saving" :save-disabled="!detailRef?.ready || !roleOptions.length" @save="handleSave">
       <Detail :key="`${detailType}-${detailId}`" ref="detailRef" :type="detailType" :id="detailId" :roles="roleOptions" />
     </p-dialog>
   </div>

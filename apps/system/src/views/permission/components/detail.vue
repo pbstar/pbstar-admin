@@ -2,23 +2,10 @@
 import { ref, onBeforeMount } from "vue";
 import { ElMessage } from "element-plus";
 import { getPermissionList, getPermissionDetail } from "@/api/permission";
-import type { PermissionItem, PermissionPayload } from "@/api/permission";
+import type { PermissionPayload } from "@/api/permission";
 import { pItem } from "@Pcomponents";
 
-const props = defineProps({
-  type: {
-    type: String,
-    default: "",
-  },
-  id: {
-    type: Number,
-    default: 0,
-  },
-  appKey: {
-    type: String,
-    default: "",
-  },
-});
+const props = defineProps<{ type: string; id: number; appKey: string }>();
 const detailInfo = ref<PermissionPayload>({
   type: "menu",
   appKey: props.appKey,
@@ -29,44 +16,33 @@ const detailInfo = ref<PermissionPayload>({
 });
 const groupList = ref<{ label: string; value: number }[]>([]); // 同应用下的分组列表（供 menu/button 选择归属）
 
-onBeforeMount(() => {
-  getGroupList();
-  if (props.type == "view" || props.type == "edit") {
-    getDetailInfo();
+const ready = ref(false);
+onBeforeMount(async () => {
+  const result = await Promise.all([
+    getPermissionList({ appKey: props.appKey, type: "group" }),
+    props.type === "add" ? null : getPermissionDetail({ id: props.id }),
+  ]).catch(() => null);
+  if (!result) return;
+  const [options, res] = result;
+  if (options.code !== 200) return ElMessage.error(options.msg || "获取选项失败");
+  groupList.value = options.data.map(item => ({ label: item.name, value: item.id }));
+  if (res) {
+    if (res.code !== 200 || res.data?.id !== props.id) return ElMessage.error(res.msg || "加载详情失败");
+    detailInfo.value = res.data;
   }
+  ready.value = true;
 });
 
-const getGroupList = () => {
-  getPermissionList({ appKey: detailInfo.value.appKey, type: "group" })
-    .then((res) => {
-      if (res.code === 200) {
-        groupList.value = res.data.map((item: PermissionItem) => ({
-          label: item.name,
-          value: item.id,
-        }));
-      } else {
-        ElMessage.error(res.msg || "获取分组失败");
-      }
-    });
-};
-
-const getDetailInfo = () => {
-  getPermissionDetail({ id: props.id })
-    .then((res) => {
-      if (res && res.code == 200) {
-        detailInfo.value = res.data;
-      } else {
-        ElMessage.error(res.msg || "操作异常");
-      }
-    });
-};
-const getFormValue = () => {
-  return detailInfo.value;
-};
-
-defineExpose({
-  getFormValue,
-});
+function getFormValue() {
+  const info = detailInfo.value;
+  if (info.type === "group") return { ...info, key: "", groupId: 0 };
+  if (!info.key?.trim() || !groupList.value.some(group => group.value === info.groupId)) {
+    ElMessage.warning("请选择所属分组并填写权限 Key");
+    return;
+  }
+  return { ...info, key: info.key.trim() };
+}
+defineExpose({ ready, getFormValue });
 </script>
 
 <template>

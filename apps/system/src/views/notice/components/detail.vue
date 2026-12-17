@@ -8,16 +8,7 @@ import type { UserOption } from "@/api/user";
 import { pItem } from "@Pcomponents";
 import { noticeTypeOptions, getNoticeTypeLabel } from "../constants";
 
-const props = defineProps({
-  type: {
-    type: String,
-    default: "",
-  },
-  id: {
-    type: Number,
-    default: 0,
-  },
-});
+const props = defineProps<{ type: string; id: number }>();
 const detailInfo = ref<NoticePayload>({
   title: "",
   content: "",
@@ -26,42 +17,29 @@ const detailInfo = ref<NoticePayload>({
 });
 const userList = ref<UserOption[]>([]);
 
-onBeforeMount(() => {
-  getUserList();
-  if (props.type == "view" || props.type == "edit") {
-    getDetailInfo();
+const ready = ref(false);
+onBeforeMount(async () => {
+  const result = await Promise.all([
+    getAllUsers(),
+    props.type === "add" ? null : getNoticeDetail({ id: props.id }),
+  ]).catch(() => null);
+  if (!result) return;
+  const [options, res] = result;
+  if (options.code !== 200) return ElMessage.error(options.msg || "获取选项失败");
+  userList.value = options.data;
+  if (res) {
+    if (res.code !== 200 || res.data?.id !== props.id) return ElMessage.error(res.msg || "加载详情失败");
+    detailInfo.value = res.data;
   }
+  ready.value = true;
 });
-const getUserList = () => {
-  getAllUsers().then((res) => {
-    if (res.code === 200 && res.data) {
-      userList.value = res.data;
-    } else {
-      ElMessage.error(res.msg || "获取用户列表失败");
-    }
-  });
-};
-const getDetailInfo = () => {
-  getNoticeDetail({ id: props.id }).then((res) => {
-    if (res && res.code == 200) {
-      detailInfo.value = res.data;
-    } else {
-      ElMessage.error(res.msg || "操作异常");
-    }
-  });
-};
+
 /** 查看态把接收人 id 列表转成姓名串展示 */
 const getReceiverText = () =>
   detailInfo.value.receiverIds
     .map((id) => userList.value.find((u) => u.id === id)?.name || id)
     .join("、");
-const getFormValue = () => {
-  return detailInfo.value;
-};
-
-defineExpose({
-  getFormValue,
-});
+defineExpose({ ready, getFormValue: () => detailInfo.value });
 </script>
 
 <template>

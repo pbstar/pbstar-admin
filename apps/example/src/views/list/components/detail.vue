@@ -10,14 +10,18 @@ const props = defineProps<{ type: string; id: number }>();
 const view = computed(() => props.type === "view");
 const detailInfo = ref<PersonPayload>({ name: "", age: 0, sex: "", ethnic: "", isHealthy: "" });
 
+const ready = ref(false);
 onBeforeMount(async () => {
-  if (props.type === "add") return;
-  const res = await getPersonDetail({ id: props.id });
-  if (res.code === 200) detailInfo.value = res.data;
-  else ElMessage.error(res.msg || "操作异常");
+  const res = props.type === "add" ? null : await getPersonDetail({ id: props.id }).catch(() => null);
+  if (!res && props.type !== "add") return;
+  if (res) {
+    if (res.code !== 200 || res.data?.id !== props.id) return ElMessage.error(res.msg || "加载详情失败");
+    detailInfo.value = res.data;
+  }
+  ready.value = true;
 });
 
-defineExpose({ getFormValue: () => detailInfo.value });
+defineExpose({ ready, getFormValue: () => detailInfo.value });
 </script>
 
 <template>

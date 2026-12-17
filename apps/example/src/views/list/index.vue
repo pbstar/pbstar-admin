@@ -44,6 +44,7 @@ function toSearch() {
 }
 
 const isDetail = ref(false);
+const saving = ref(false);
 const detailType = ref("");
 const detailId = ref(0);
 const detailRef = ref<InstanceType<typeof Detail>>();
@@ -67,24 +68,32 @@ const handleEdit = (row: PersonItem) => {
   detailId.value = row.id;
   isDetail.value = true;
 };
-const handleDelete = async (row: PersonItem) => {
+async function handleDelete(row: PersonItem) {
   const confirmed = await ElMessageBox.confirm("确认删除吗?", "提示", { type: "warning" }).catch(() => false);
   if (!confirmed) return;
-  const res = await deletePersons([row.id]);
-  if (res.code !== 200) return ElMessage.error(res.msg || "操作异常");
+  const res = await deletePersons([row.id]).catch(() => null);
+  if (!res) return;
+  if (res.code !== 200) return ElMessage.error(res.msg || "删除失败");
   ElMessage.success("删除成功");
   initTable();
-};
-const handleSave = async () => {
-  const info = detailRef.value?.getFormValue();
-  if (!info) return;
+}
+async function handleSave() {
+  const form = detailRef.value;
+  if (saving.value || !form?.ready) return;
+  const info = form.getFormValue();
   const save = detailType.value === "add" ? createPerson : updatePerson;
-  const res = await save(info);
-  if (res.code !== 200) return ElMessage.error(res.msg || "操作异常");
-  ElMessage.success("保存成功");
-  isDetail.value = false;
-  initTable();
-};
+  saving.value = true;
+  try {
+    const res = await save(info).catch(() => null);
+    if (!res) return;
+    if (res.code !== 200) return ElMessage.error(res.msg || "保存失败");
+    ElMessage.success("保存成功");
+    if (detailRef.value === form) isDetail.value = false;
+    initTable();
+  } finally {
+    saving.value = false;
+  }
+}
 </script>
 
 <template>
@@ -150,7 +159,8 @@ const handleSave = async () => {
       layout="total, sizes, prev, pager, next, jumper"
       :total="total"
     />
-    <p-dialog v-model="isDetail" type="drawer" title="用户" :mode="detailType" @save="handleSave">
+    <p-dialog v-model="isDetail" type="drawer" title="用户" :mode="detailType"
+      :saving="saving" :save-disabled="!detailRef?.ready" @save="handleSave">
       <Detail :key="`${detailType}-${detailId}`" ref="detailRef" :type="detailType" :id="detailId" />
     </p-dialog>
   </div>

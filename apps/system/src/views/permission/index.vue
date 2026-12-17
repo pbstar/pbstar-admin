@@ -36,6 +36,7 @@ const tableData = ref<TreeNode<PermissionItem>[]>([]);
 const detailType = ref("");
 const detailId = ref<number>(0);
 const isDetail = ref(false);
+const saving = ref(false);
 const detailRef = ref<InstanceType<typeof Detail> | null>(null);
 const currentNode = ref(apps[0]?.appKey ?? "");
 const data: AppTreeNode[] = Array.from(groupApps(apps), ([group, entries]) => ({
@@ -71,23 +72,15 @@ const handleEdit = (row: PermissionItem) => {
   detailId.value = row.id;
   isDetail.value = true;
 };
-const handleDelete = (row: PermissionItem) => {
-  ElMessageBox.confirm("确认删除吗?", "提示", {
-    type: "warning",
-  })
-    .then(() => {
-      deletePermissions([row.id])
-        .then((res) => {
-          if (res && res.code === 200) {
-            initTable();
-            ElMessage.success("操作成功");
-          } else {
-            ElMessage.error(res?.msg || "操作异常");
-          }
-        });
-    })
-    .catch(() => {});
-};
+async function handleDelete(row: PermissionItem) {
+  const confirmed = await ElMessageBox.confirm("确认删除吗?", "提示", { type: "warning" }).catch(() => false);
+  if (!confirmed) return;
+  const res = await deletePermissions([row.id]).catch(() => null);
+  if (!res) return;
+  if (res.code !== 200) return ElMessage.error(res.msg || "删除失败");
+  ElMessage.success("删除成功");
+  initTable();
+}
 const handleAdd = () => {
   if (!currentNode.value) {
     ElMessage.error("请先选择应用");
@@ -97,20 +90,24 @@ const handleAdd = () => {
   detailId.value = 0;
   isDetail.value = true;
 };
-const handleSave = () => {
-  const detailInfo = detailRef.value?.getFormValue();
-  if (!detailInfo) return;
-  const save = detailType.value == "add" ? createPermission : updatePermission;
-  save(detailInfo).then((res) => {
-      if (res && res.code === 200) {
-        initTable();
-        ElMessage.success("操作成功");
-        isDetail.value = false;
-      } else {
-        ElMessage.error(res?.msg || "操作异常");
-      }
-    });
-};
+async function handleSave() {
+  const form = detailRef.value;
+  if (saving.value || !form?.ready) return;
+  const info = form.getFormValue();
+  if (!info) return;
+  const save = detailType.value === "add" ? createPermission : updatePermission;
+  saving.value = true;
+  try {
+    const res = await save(info).catch(() => null);
+    if (!res) return;
+    if (res.code !== 200) return ElMessage.error(res.msg || "保存失败");
+    ElMessage.success("保存成功");
+    if (detailRef.value === form) isDetail.value = false;
+    initTable();
+  } finally {
+    saving.value = false;
+  }
+}
 const handleNodeClick = (data: AppTreeNode) => {
   currentNode.value = data.type === "app" ? data.value : "";
   initTable();
@@ -200,7 +197,8 @@ const handleNodeClick = (data: AppTreeNode) => {
       </div>
     </div>
 
-    <p-dialog v-model="isDetail" type="drawer" title="权限" :mode="detailType" @save="handleSave">
+    <p-dialog v-model="isDetail" type="drawer" title="权限" :mode="detailType"
+      :saving="saving" :save-disabled="!detailRef?.ready" @save="handleSave">
       <Detail :key="`${detailType}-${detailId}`"
         ref="detailRef"
         :type="detailType"

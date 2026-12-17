@@ -56,8 +56,8 @@ function toSearch() {
 const detailType = ref("");
 const detailId = ref<number>(0);
 const isDetail = ref(false);
+const saving = ref(false);
 const detailRef = ref<InstanceType<typeof Detail> | null>(null);
-
 
 const toReset = () => {
   searchValue.value = {};
@@ -73,47 +73,39 @@ const handleEdit = (row: NoticeItem) => {
   detailId.value = row.id;
   isDetail.value = true;
 };
-const handleDelete = (row: NoticeItem) => {
-  ElMessageBox.confirm("确认删除吗?", "提示", { type: "warning" })
-    .then(() => {
-      deleteNotices([row.id]).then((res) => {
-        if (res && res.code === 200) {
-          initTable();
-          ElMessage.success("操作成功");
-        } else {
-          ElMessage.error(res?.msg || "操作异常");
-        }
-      });
-    })
-    .catch(() => {});
-};
+async function handleDelete(row: NoticeItem) {
+  const confirmed = await ElMessageBox.confirm("确认删除吗?", "提示", { type: "warning" }).catch(() => false);
+  if (!confirmed) return;
+  const res = await deleteNotices([row.id]).catch(() => null);
+  if (!res) return;
+  if (res.code !== 200) return ElMessage.error(res.msg || "删除失败");
+  ElMessage.success("删除成功");
+  initTable();
+}
 const handleAdd = () => {
   detailType.value = "add";
   detailId.value = 0;
   isDetail.value = true;
 };
-const handleSave = () => {
-  const detailInfo = detailRef.value?.getFormValue();
-  if (!detailInfo) return;
-  if (!detailInfo.title) {
-    ElMessage.warning("请输入通知标题");
-    return;
+async function handleSave() {
+  const form = detailRef.value;
+  if (saving.value || !form?.ready) return;
+  const info = form.getFormValue();
+  if (!info.title.trim()) return ElMessage.warning("请输入通知标题");
+  if (!info.receiverIds.length) return ElMessage.warning("请选择接收人");
+  const save = detailType.value === "add" ? createNotice : updateNotice;
+  saving.value = true;
+  try {
+    const res = await save(info).catch(() => null);
+    if (!res) return;
+    if (res.code !== 200) return ElMessage.error(res.msg || "保存失败");
+    ElMessage.success("保存成功");
+    if (detailRef.value === form) isDetail.value = false;
+    initTable();
+  } finally {
+    saving.value = false;
   }
-  if (!detailInfo.receiverIds.length) {
-    ElMessage.warning("请选择接收人");
-    return;
-  }
-  const save = detailType.value == "add" ? createNotice : updateNotice;
-  save(detailInfo).then((res) => {
-    if (res && res.code === 200) {
-      initTable();
-      ElMessage.success("操作成功");
-      isDetail.value = false;
-    } else {
-      ElMessage.error(res?.msg || "操作异常");
-    }
-  });
-};
+}
 </script>
 
 <template>
@@ -185,7 +177,8 @@ const handleSave = () => {
       :total="total"
     />
 
-    <p-dialog v-model="isDetail" type="drawer" title="通知" :mode="detailType" @save="handleSave">
+    <p-dialog v-model="isDetail" type="drawer" title="通知" :mode="detailType"
+      :saving="saving" :save-disabled="!detailRef?.ready" @save="handleSave">
       <Detail :key="`${detailType}-${detailId}`" ref="detailRef" :type="detailType" :id="detailId" />
     </p-dialog>
   </div>
