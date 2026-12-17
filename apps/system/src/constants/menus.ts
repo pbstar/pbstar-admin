@@ -1,7 +1,7 @@
 import type { MenuItem } from "@Passets/utils/permission";
 
 /** system 应用的全量菜单结构（硬编码维护，与后台权限管理的 key 字段一一对应） */
-const menus: MenuItem[] = [
+const menus = [
   { key: "system_user", name: "用户管理", url: "/user", icon: "el-icon-user" },
   {
     key: "system_role",
@@ -21,6 +21,6 @@ const menus: MenuItem[] = [
     url: "/notice",
     icon: "el-icon-bell",
   },
-];
+] as const satisfies MenuItem[];
 
 export default menus;

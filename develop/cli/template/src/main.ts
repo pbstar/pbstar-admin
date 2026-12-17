@@ -1,5 +1,6 @@
-import { createMicroApp } from "../../appInit";
-import App from "./App.vue";
-import router from "./router";
+import { startMicroApp } from "@Passets/micro";
+import menus from "./constants/menus";
 
-createMicroApp(App, [router]);
+startMicroApp(menus, {
+  "app-template-package-name_list": () => import("@/views/list/index.vue"),
+});
