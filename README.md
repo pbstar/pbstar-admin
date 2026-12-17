@@ -27,29 +27,25 @@ cp .env.example .env.development
 
 ## 子应用接入与发布
 
-- 名称、图标、分组、端口及生产入口 `proUrl` 统一维护在 [apps/apps.json](apps/apps.json)。接入已有工程需提供 `package.json`、`tsconfig.json`、`src/main.ts` 和默认导出菜单树的 `src/constants/menus.ts`。
-- 创建后运行 `pnpm install`，再给目标角色配置菜单权限。使用外部模板时，先在子仓库提交模板，再在主仓库提交子模块指针。
-- 单独构建主应用也需要所有已登记子应用的菜单源码及生产入口。已有检出可用 `git submodule update --init` 同步外部应用。菜单有改动时同步发布主应用。
+- 在 [apps/apps.json](apps/apps.json) 登记名称、图标、分组、端口及生产入口 `proUrl`。子应用提供 `package.json`、继承 `../tsconfig.json` 的 `tsconfig.json`、`src/menus.json` 和对应页面。
+- 所有子应用共用 [apps/main.ts](apps/main.ts)，由主应用管理浏览器历史和会话。旧子应用需迁移后与主应用一起发布。外部工程先推送子仓库提交，再推送主仓库的子模块指针。
+- 单独构建主应用也需要所有已登记子应用的菜单、页面源码及生产入口。已有检出用 `git submodule update --init` 同步外部应用，再运行 `pnpm install`。菜单变动时同步发布主应用。
 
 ## 新增业务页面
 
-以系统应用的部门管理为例，先在 `src/modules/department/` 编写 `index.vue`，按需添加 `detail.vue`、`api.ts` 和 `types.ts`。筛选、分页、请求和增删改查直接写在页面里。
-
-1. 在 [菜单数组](apps/system/src/constants/menus.ts) 添加 `{ key: "system_department", name: "部门管理", url: "/department" }`。菜单使用静态字面量，路径在应用内唯一，权限键全局唯一。纯分组用 `children`，不填路径。
-2. 在 [子应用入口](apps/system/src/main.ts) 的页面映射中添加 `system_department: () => import("@/modules/department/index.vue")`。运行 `pnpm run check` 核对映射。
-3. 在权限管理中登记菜单并给目标角色授权。Mock 可先用 `pnpm run mock:sync` 补齐菜单。真实接口的权限校验由后端执行。
-
-默认入口负责挂载、路由和 404。需要自定义根组件或路由时，仍可使用 `createMicroApp` 和 `useMicroApp`，现有外部应用无需改入口。
+1. 在[系统菜单](apps/system/src/menus.json)中加入 `{"key":"system_department","name":"部门管理","url":"/department","icon":"OfficeBuilding"}`。权限键全局唯一，路径在应用内唯一。分组用 `children`，不填路径。
+2. 在 `apps/system/src/modules/department/index.vue` 写页面。路径直接对应模块目录，支持多级目录，无需注册路由。运行 `pnpm run check` 校验菜单和页面。
+3. 在权限管理中登记菜单，给目标角色授权。Mock 可先用 `pnpm run mock:sync` 补齐菜单。系统应用从 `@/permissions` 引入 `can` 控制按钮显隐，接口鉴权由后端执行。
 
 ## 管理页面组件
 
-`@Pcomponents` 提供共享组件，`@Passets` 提供请求、状态、权限和样式。新列表可参考[通知管理](apps/system/src/modules/notice/index.vue)及其[详情表单](apps/system/src/modules/notice/detail.vue)。
+参考[通知列表](apps/system/src/modules/notice/index.vue)和[详情表单](apps/system/src/modules/notice/detail.vue)。查询、分页和增删改查直接写在业务页面。
 
 | 用途 | 用法 |
 | --- | --- |
-| 标题和筛选 | 在有可用高度的容器中用 `class="p-list-page"` 布局，`p-title` 默认插槽放新增按钮，`p-search` 内放查询字段。 |
-| 表格和分页 | `p-table` 用 `#column` 定义列，内部滚动。页面直接使用 `el-pagination`，监听页码和每页条数，按需传入表格序号偏移 `index-offset`。 |
-| 详情抽屉 | `p-dialog` 设置 `type="drawer"`、`title` 和 `mode`（`add`、`edit`、`view`）。用 `save-disabled` 等待详情就绪，`saving` 显示保存中。页面监听 `save`，成功后关闭，也可用 `#footer` 自定义操作。 |
-| 字段 | `class="p-form-fields"` 内的 `p-item` 使用顶部标签，筛选栏使用横向标签。 |
+| 标题和筛选 | 在有明确高度的容器中使用 `class="p-list-page"`。`p-title` 内放新增按钮，`p-search` 内放查询字段。 |
+| 表格和分页 | 在 `p-table` 内直接写 `el-table-column`。页面用 `el-pagination` 绑定页码和每页条数，通过 `index-offset` 设置序号偏移。 |
+| 详情抽屉 | `p-dialog` 用 `v-model` 控制开关，传入 `title` 和 `mode`（`add`、`edit`、`view`）。用 `save-disabled` 等待详情就绪，监听 `save` 并用 `saving` 显示保存状态。 |
+| 字段和图标 | `p-item` 在 `.p-form-fields` 中使用顶部标签，筛选栏使用横向标签。`p-icon` 使用 Element Plus 图标名，如 `PieChart`。 |
 
 灵感来源：[vue-vben-admin](https://github.com/vbenjs/vue-vben-admin)、[Geeker-Admin](https://github.com/HalseySpicy/Geeker-Admin)、[gi-demo](https://github.com/lin-97/gi-demo)、[teek-design-vue3](https://github.com/Kele-Bingtang/teek-design-vue3)。
