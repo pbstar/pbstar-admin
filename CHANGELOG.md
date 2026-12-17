@@ -9,14 +9,16 @@
 - 类型检查覆盖开发工具和已检出应用，区分缺失的内部工程与可选外部工程。主应用单独构建时也校验全部子应用菜单及生产入口。
 - 用户与角色管理按已有按钮权限显示操作，角色查看沿用菜单权限。前端显隐只控制界面，接口授权由后端执行。
 - 精简 CLI 输出和模板替换、ZIP 写入逻辑。示例图表按需引入并在卸载时释放实例。
+- 系统应用按业务模块归放页面、接口和类型。内部应用及模板从静态菜单读取路径，按权限键关联懒加载页面。外部应用保留原启动入口。
+- 登录恢复遇到网络故障可重试。旧会话的 401 不清除新登录。菜单状态区分未知地址和未授权访问，页面脚本加载失败可在原地址重试。
+- 补齐外部应用 Mock 权限，增加菜单校验和快照补齐命令。修复权限树请求乱序，详情加载时禁用保存，防止重复提交。
 
 ### 组件迁移
 
 - 图标统一使用 `p-icon` 和 `el-icon-*` 名称，移除 Iconfont、`pIconSelect` 和 `request.download`。
-
 - `p-title` 统一传 `title`，移除列表页内的多标题切换。图表分区改用原生标题，移除 `p-collapse`。
 - `p-search` 默认紧凑排列并显示搜索、重置，移除旧版折叠栏及其配置。`p-table` 默认填满剩余高度，使用有明确高度的 `p-list-page` 容器。删除 `compact`、`fill-height`、`maxHeight` 和表格的 `topLeft`、`topRight`、`botLeft` 插槽，页面操作放入 `p-title`。
-- 列表页直接维护增删改查和 Element Plus 分页，保留快速翻页时的响应顺序保护。
+- 移除 `usePagedList` 和 `p-table` 的 `pagination`、`pageSizes`、`paginationChange`。页面直接使用 `el-pagination` 的两个双向绑定和 `change` 事件，表格序号由 `index-offset` 调整。
 - `@Passets/constants/apps` 导出 `apps`、`groupApps` 和 `AppInfo`，替代旧版默认分组导出。子应用初始化函数不再返回实例快照和空对象。
 
 ### 后续补丁
