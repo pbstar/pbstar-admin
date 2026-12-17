@@ -14,8 +14,7 @@ interface ImportMetaEnv {
 
 /** 主应用/微前端运行时挂在 window 上的全局 */
 interface Window {
-  __warnPatched?: boolean;
-  $wujie?: any;
+  $wujie?: import("./assets/micro/bridge").WujieBridge;
   __POWERED_BY_WUJIE__?: boolean;
   __WUJIE_MOUNT?: () => void;
   __WUJIE_UNMOUNT?: () => void;

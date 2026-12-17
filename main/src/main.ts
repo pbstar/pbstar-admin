@@ -11,11 +11,7 @@ import router from "./router";
 import { permission } from "@Passets/directives/permission";
 import { BUS_EVENTS } from "@Passets/stores/shared";
 import { setUnauthorizedHandler } from "@Passets/request";
-import { applyWujiePatches } from "@/utils/wujiePatches";
 import { expireSession } from "@/session";
-
-// 应用 wujie 运行时补丁（history.state 警告 + 子应用切换竞态未捕获异常降噪，幂等）
-applyWujiePatches();
 
 const expire = (version?: string) => expireSession(router, version);
 setUnauthorizedHandler(expire);
