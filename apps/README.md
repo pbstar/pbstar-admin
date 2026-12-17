@@ -2,6 +2,23 @@
 
 所有子应用共用[启动入口](main.ts)、菜单格式和页面目录。在主仓库根目录运行 `pnpm run dev --apps system,example`，按需替换应用名，从[主应用](http://localhost:8800)登录。
 
+## 代码放在哪里
+
+主应用和各子应用的 `@` 都指向当前应用的 `src`。目录按需创建，静态页只需 `views` 和菜单。
+
+| 修改内容 | 文件举例 |
+| --- | --- |
+| 接口、请求参数和返回类型 | [api/user.ts](system/src/api/user.ts) · [api/role.ts](system/src/api/role.ts) · [api/permission.ts](system/src/api/permission.ts) · [api/notice.ts](system/src/api/notice.ts) · [api/person.ts](example/src/api/person.ts) |
+| 页面、增删改查和分页 | [views/notice/index.vue](system/src/views/notice/index.vue) · [views/notice/detail.vue](system/src/views/notice/detail.vue) |
+| 列表和表单共用的选项 | [constants/notice.ts](system/src/constants/notice.ts) · [constants/permission.ts](system/src/constants/permission.ts) · [constants/person.ts](example/src/constants/person.ts) |
+| 应用内复用的组件 | [components/Chart.vue](example/src/components/Chart.vue) |
+
+跨页面使用接口时，直接从对应业务文件导入。例如通知表单从用户接口获取接收人。
+
+```ts
+import { getAllUsers, type UserOption } from "@/api/user";
+```
+
 ## 找到要改的页面
 
 菜单路径直接对应 `<应用>/src/views/<路径>/index.vue`。例如 `/admin/system?system=%2Frole` 中的应用是 `system`，路径是 `/role`，对应 [system/src/views/role/index.vue](system/src/views/role/index.vue)。
@@ -16,8 +33,8 @@
 
 以通知管理为例，筛选、分页和增删改查都写在[列表页](system/src/views/notice/index.vue)。翻页触发 `initTable`，用 `sequence` 忽略过期响应。
 
-1. 改字段时，先看[数据类型](system/src/views/notice/types.ts)和[表单](system/src/views/notice/detail.vue)中的初值、详情回填。
-2. 表单就绪后，列表的 `handleSave` 调用 `getFormValue()` 取值，校验后调用[新增或更新接口](system/src/views/notice/api.ts)，成功后关闭抽屉并刷新列表。
+1. 改字段时，先看[通知接口和类型](system/src/api/notice.ts)，再看[表单](system/src/views/notice/detail.vue)中的初值和详情回填。
+2. 表单就绪后，列表的 `handleSave` 调用 `getFormValue()` 取值，校验后调用 `createNotice` 或 `updateNotice`，成功后关闭抽屉并刷新列表。
 3. 本地联调时同步检查 [Mock 数据](../develop/mock/data/notice.ts)。字段需要在顶栏显示时，再改[铃铛](../main/src/components/layout/NotificationBell.vue)和[我的通知接口](../main/src/api/notice.ts)。
 
 ## 新增一个页面

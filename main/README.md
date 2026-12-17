@@ -2,6 +2,8 @@
 
 [入口](src/main.ts) 安装 Vue、Pinia、路由和会话失效处理。[工作区](src/views/admin/index.vue) 将顶栏、侧栏、页签和当前页面组合在一起。
 
+接口和类型按业务写在同一个文件。登录、个人资料和首页统计从 [@/api](src/api/index.ts) 导入，铃铛从 [@/api/notice](src/api/notice.ts) 导入。
+
 | 页面或功能 | 从哪里改 |
 | --- | --- |
 | `/login` 登录 | [登录表单](src/views/login/index.vue) 调用 [登录接口](src/api/index.ts)，[会话模块](src/session/index.ts) 保存用户和权限。品牌图片在 [imgs](src/assets/imgs)。 |

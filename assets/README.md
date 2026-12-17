@@ -1,20 +1,19 @@
 # 共享请求和样式 assets
 
-主应用和子应用都可用 `@Passets` 引用这里的文件。应用自己的接口留在业务目录，公共的请求配置和样式放这里。
+主应用和子应用都用 `@Passets` 引用公共请求配置和样式。业务接口和类型放在各应用的 `src/api`。
 
 ## 从业务接口到网络请求
 
-[通知接口](../apps/system/src/views/notice/api.ts) 调用 [request](request/index.ts)。请求层自动加 `/api` 前缀并传入当前 token，所以业务代码直接写接口路径。
+[通知接口](../apps/system/src/api/notice.ts) 调用 [request](request/index.ts)。请求层自动加 `/api` 前缀并传入当前 token。下面的 `NoticeItem` 在同一文件中声明。
 
 ```ts
 import request from "@Passets/request";
-import type { NoticeItem } from "./types";
 
 export const getNoticeDetail = (data: { id: number }) =>
   request.get<NoticeItem>("/system/notice/getDetail", { params: data });
 ```
 
-- GET 的查询参数放在 `params`，POST 的第二个参数直接传请求体。返回值是 `{ code, msg, data }`。页面按业务码处理结果，分页数据使用 `PageResult<T>`。
+- GET 的查询参数放在 `params`，POST 的第二个参数直接传请求体。返回值是 `{ code, msg, data }`。分页参数使用 `PageParams`，分页数据使用 `PageResult<T>`，翻页和查询由页面处理。
 - 请求层处理网络错误和登录失效。后台轮询可用 `{ silent: true }` 关闭请求错误提示，参见[未读数接口](../main/src/api/notice.ts)。
 - [session.ts](request/session.ts) 记录登录版本。收到 HTTP 或业务 401 时，只有当前登录发出的请求能触发[主应用退出](../main/src/session/index.ts)。
 

@@ -9,9 +9,9 @@
 | 想做的事 | 工程说明 |
 | --- | --- |
 | 改登录、首页、顶栏、侧栏、页签或排查路由 | [main · 主应用](main/README.md) |
-| 查找业务页面和示例、新增菜单或接入应用 | [apps · 子应用](apps/README.md) |
+| 查找业务页面、接口和示例，新增菜单或接入应用 | [apps · 子应用](apps/README.md) |
 | 调整搜索栏、表格、表单或抽屉 | [components · 共享组件](components/README.md) |
-| 改接口请求、会话处理或全局样式 | [assets · 请求与样式](assets/README.md) |
+| 改公共请求配置、会话处理或全局样式 | [assets · 请求与样式](assets/README.md) |
 | 加 Mock 接口、改脚手架或排查构建 | [develop · 开发工具](develop/README.md) |
 
 ## 快速开始
