@@ -11,13 +11,13 @@
           </div>
         </div>
         <div class="body">
-          <div class="left" ref="echarts1Ref"></div>
+          <Chart class="left" :option="overview" />
           <div class="right">
             <div class="r-top">
-              <div class="r-t-left" ref="echarts2Ref"></div>
-              <div class="r-t-right" ref="echarts3Ref"></div>
+              <Chart class="r-t-left" :option="trend" />
+              <Chart class="r-t-right" :option="share" />
             </div>
-            <div class="r-bot" ref="echarts4Ref"></div>
+            <Chart class="r-bot" :option="details" />
           </div>
         </div>
       </div>
@@ -27,210 +27,64 @@
 
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount } from "vue";
-import { createFitView } from "fitview";
-import type { FitViewController } from "fitview";
-import * as echarts from "echarts";
+import { createFitView, type FitViewController } from "fitview";
+import { graphic } from "echarts/core";
+import Chart from "@/components/Chart.vue";
+import { days, counts, sources } from "@/constants/charts";
 
-const fitviewRef = ref<HTMLElement | null>(null);
-const echarts1Ref = ref<HTMLDivElement | null>(null);
-const echarts2Ref = ref<HTMLDivElement | null>(null);
-const echarts3Ref = ref<HTMLDivElement | null>(null);
-const echarts4Ref = ref<HTMLDivElement | null>(null);
+const fitviewRef = ref<HTMLElement>();
+let view: FitViewController | undefined;
+onMounted(() => { view = createFitView({ el: fitviewRef.value! }); });
+onBeforeUnmount(() => view?.destroy());
 
-const fv = ref<FitViewController | null>(null);
+const white = { color: "#ffffff" };
+const title = (text: string) => ({ text, left: "center", top: "30px", textStyle: white });
+const grid = { top: 80, left: 40, right: 60, bottom: 40, containLabel: true };
+const axis = { axisLine: { lineStyle: white }, axisLabel: white };
+const xAxis = { ...axis, type: "category", data: days };
+const yAxis = { ...axis, type: "value", splitLine: { lineStyle: { color: "rgba(255,255,255,.2)" } } };
 
-onMounted(() => {
-  fv.value = createFitView({ el: fitviewRef.value! });
-  initEcharts();
-});
-onBeforeUnmount(() => {
-  fv.value && fv.value.destroy();
-});
-
-function initEcharts() {
-  // 初始化左侧柱状图
-  const chart1 = echarts.init(echarts1Ref.value);
-  chart1.setOption({
-    title: {
-      text: "数据统计",
-      left: "center",
-      top: "30px",
-      textStyle: { color: "#ffffff" },
+const overview = {
+  title: title("数据统计"), grid, xAxis, yAxis, tooltip: {},
+  series: [{
+    type: "bar", data: counts, itemStyle: { color: "#00e5ff" },
+    label: { ...white, show: true, position: "top" },
+  }],
+};
+const trend = {
+  title: title("趋势分析"), grid, xAxis, yAxis,
+  series: [{
+    type: "line", smooth: true, data: [820, 932, 901, 934, 1290, 1330, 1320],
+    lineStyle: { width: 3, color: "#00e5ff" }, itemStyle: white,
+    areaStyle: { color: "rgba(0,229,255,.3)" },
+  }],
+};
+const share = {
+  title: title("占比分析"),
+  color: ["#00e5ff", "#00b4ff", "#0082ff", "#0055ff", "#002bff"],
+  tooltip: { trigger: "item", textStyle: { color: "#333333" } },
+  legend: { orient: "vertical", left: "center", bottom: 30, textStyle: white },
+  series: [{
+    type: "pie", radius: "50%", data: sources, label: white,
+    labelLine: { lineStyle: { color: "rgba(255,255,255,.3)" } },
+    emphasis: { itemStyle: { shadowBlur: 10, shadowOffsetX: 0, shadowColor: "rgba(0,0,0,.5)" } },
+  }],
+};
+const details = {
+  title: title("详细数据"), grid,
+  tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, textStyle: { color: "#333333" } },
+  xAxis: { ...yAxis, boundaryGap: [0, 0.01] },
+  yAxis: { ...yAxis, type: "category", data: ["Brazil", "Indonesia", "USA", "India", "China"] },
+  series: [{
+    type: "bar", data: [18203, 23489, 29034, 104970, 131744],
+    itemStyle: {
+      color: new graphic.LinearGradient(0, 0, 1, 0, [
+        { offset: 0, color: "#00e5ff" }, { offset: 1, color: "#0082ff" },
+      ]),
     },
-    grid: {
-      top: "80px",
-      left: "40px",
-      right: "60px",
-      bottom: "40px",
-      containLabel: true,
-    },
-    tooltip: {},
-    xAxis: {
-      type: "category",
-      data: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-      axisLine: { lineStyle: { color: "#ffffff" } },
-      axisLabel: { color: "#ffffff" },
-    },
-    yAxis: {
-      type: "value",
-      axisLine: { lineStyle: { color: "#ffffff" } },
-      axisLabel: { color: "#ffffff" },
-      splitLine: { lineStyle: { color: "rgba(255, 255, 255, 0.2)" } },
-    },
-    series: [
-      {
-        data: [120, 200, 150, 80, 70, 110, 130],
-        type: "bar",
-        itemStyle: { color: "#00e5ff" },
-        label: { show: true, position: "top", color: "#ffffff" },
-      },
-    ],
-  });
-
-  // 初始化右上折线图
-  const chart2 = echarts.init(echarts2Ref.value);
-  chart2.setOption({
-    grid: {
-      top: "80px",
-      left: "40px",
-      right: "60px",
-      bottom: "40px",
-      containLabel: true,
-    },
-    title: {
-      text: "趋势分析",
-      left: "center",
-      top: "30px",
-      textStyle: { color: "#ffffff" },
-    },
-    xAxis: {
-      type: "category",
-      data: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-      axisLine: { lineStyle: { color: "#ffffff" } },
-      axisLabel: { color: "#ffffff" },
-    },
-    yAxis: {
-      type: "value",
-      axisLine: { lineStyle: { color: "#ffffff" } },
-      axisLabel: { color: "#ffffff" },
-      splitLine: { lineStyle: { color: "rgba(255, 255, 255, 0.2)" } },
-    },
-    series: [
-      {
-        data: [820, 932, 901, 934, 1290, 1330, 1320],
-        type: "line",
-        smooth: true,
-        lineStyle: { width: 3, color: "#00e5ff" },
-        itemStyle: { color: "#ffffff" },
-        areaStyle: { color: "rgba(0, 229, 255, 0.3)" },
-      },
-    ],
-  });
-
-  // 初始化右下饼图
-  const chart3 = echarts.init(echarts3Ref.value);
-  chart3.setOption({
-    grid: {
-      top: "20px",
-      left: "40px",
-      right: "60px",
-      bottom: "300px",
-      containLabel: true,
-    },
-    title: {
-      text: "占比分析",
-      left: "center",
-      top: "30px",
-      textStyle: { color: "#ffffff" },
-    },
-    tooltip: {
-      trigger: "item",
-      textStyle: { color: "#333333" },
-    },
-    legend: {
-      orient: "vertical",
-      right: "center",
-      bottom: "30px",
-      textStyle: { color: "#ffffff" },
-    },
-    series: [
-      {
-        type: "pie",
-        radius: "50%",
-        data: [
-          {
-            value: 1048,
-            name: "Search Engine",
-            itemStyle: { color: "#00e5ff" },
-          },
-          { value: 735, name: "Direct", itemStyle: { color: "#00b4ff" } },
-          { value: 580, name: "Email", itemStyle: { color: "#0082ff" } },
-          { value: 484, name: "Union Ads", itemStyle: { color: "#0055ff" } },
-          { value: 300, name: "Video Ads", itemStyle: { color: "#002bff" } },
-        ],
-        label: { color: "#ffffff" },
-        labelLine: { lineStyle: { color: "rgba(255, 255, 255, 0.3)" } },
-        emphasis: {
-          itemStyle: {
-            shadowBlur: 10,
-            shadowOffsetX: 0,
-            shadowColor: "rgba(0, 0, 0, 0.5)",
-          },
-        },
-      },
-    ],
-  });
-
-  // 初始化底部表格区域
-  const chart4 = echarts.init(echarts4Ref.value);
-  chart4.setOption({
-    title: {
-      text: "详细数据",
-      left: "center",
-      top: "30px",
-      textStyle: { color: "#ffffff" },
-    },
-    tooltip: {
-      trigger: "axis",
-      axisPointer: { type: "shadow" },
-      textStyle: { color: "#333333" },
-    },
-    grid: {
-      top: "80px",
-      left: "40px",
-      right: "60px",
-      bottom: "40px",
-      containLabel: true,
-    },
-    xAxis: {
-      type: "value",
-      boundaryGap: [0, 0.01],
-      axisLine: { lineStyle: { color: "#ffffff" } },
-      axisLabel: { color: "#ffffff" },
-      splitLine: { lineStyle: { color: "rgba(255, 255, 255, 0.2)" } },
-    },
-    yAxis: {
-      type: "category",
-      data: ["Brazil", "Indonesia", "USA", "India", "China"],
-      axisLine: { lineStyle: { color: "#ffffff" } },
-      axisLabel: { color: "#ffffff" },
-      splitLine: { lineStyle: { color: "rgba(255, 255, 255, 0.2)" } },
-    },
-    series: [
-      {
-        type: "bar",
-        data: [18203, 23489, 29034, 104970, 131744],
-        itemStyle: {
-          color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
-            { offset: 0, color: "#00e5ff" },
-            { offset: 1, color: "#0082ff" },
-          ]),
-        },
-        label: { show: true, position: "right", color: "#ffffff" },
-      },
-    ],
-  });
-}
+    label: { ...white, show: true, position: "right" },
+  }],
+};
 </script>
 
 <style lang="scss" scoped>

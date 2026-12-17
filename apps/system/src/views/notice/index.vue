@@ -10,7 +10,7 @@ import {
 import type { NoticeItem } from "@/api/notice";
 import { pTable, pSearch, pTitle, pDialog, pItem } from "@Pcomponents";
 import { getNoticeTypeLabel, getNoticeTypeTag } from "./constants";
-import { usePagedList } from "@/composables/usePagedList";
+import { usePagedList } from "@Passets/composables/usePagedList";
 import useSharedStore from "@Passets/stores/shared";
 import { hasPermission } from "@Passets/utils/permission";
 import Detail from "./components/detail.vue";

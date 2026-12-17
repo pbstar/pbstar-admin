@@ -4,7 +4,7 @@ import { ElMessage, ElMessageBox } from "element-plus";
 import { getRoleList, deleteRoles, createRole, updateRole } from "@/api/role";
 import type { RoleItem } from "@/api/role";
 import { pTable, pSearch, pTitle, pDialog, pItem } from "@Pcomponents";
-import { usePagedList } from "@/composables/usePagedList";
+import { usePagedList } from "@Passets/composables/usePagedList";
 import Detail from "./components/detail.vue";
 
 const searchValue = ref<{ name?: string; key?: string }>({});

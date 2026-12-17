@@ -6,7 +6,7 @@ import type { UserItem } from "@/api/user";
 import { getAllRoles } from "@/api/role";
 import type { RoleOption } from "@/api/role";
 import { pTable, pSearch, pTitle, pDialog, pItem } from "@Pcomponents";
-import { usePagedList } from "@/composables/usePagedList";
+import { usePagedList } from "@Passets/composables/usePagedList";
 import Detail from "./components/detail.vue";
 
 const searchValue = ref<{ name?: string; username?: string; role?: string }>({});
