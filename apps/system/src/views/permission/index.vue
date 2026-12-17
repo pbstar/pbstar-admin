@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { ref, onBeforeMount } from "vue";
+import { ref, onBeforeMount, onBeforeUnmount } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { getPermissionList, deletePermissions, createPermission, updatePermission } from "@/api/permission";
-import type { PermissionItem, PermissionListParams } from "@/api/permission";
+import type { PermissionItem } from "@/api/permission";
 import {
   pTable,
   pSearch,
@@ -45,30 +45,22 @@ const data: AppTreeNode[] = Array.from(groupApps(apps), ([group, entries]) => ({
   children: entries.map(app => ({ label: app.name, value: app.appKey, type: "app" })),
 }));
 
-onBeforeMount(() => {
-  if (currentNode.value) initTable();
-});
+let sequence = 0;
+onBeforeMount(initTable);
+onBeforeUnmount(() => { sequence++; });
 const toReset = () => {
   searchValue.value = {};
   initTable();
 };
-const initTable = () => {
-  const params: PermissionListParams = {
-    ...searchValue.value,
-  };
-  if (currentNode.value && !currentNode.value.startsWith("group_")) {
-    params.appKey = currentNode.value;
-  }
+async function initTable() {
+  const id = ++sequence;
   tableData.value = [];
-  getPermissionList(params)
-    .then((res) => {
-      if (res && res.code === 200) {
-        tableData.value = structure(res.data, "groupId");
-      } else {
-        ElMessage.error(res?.msg || "操作异常");
-      }
-    });
-};
+  if (!currentNode.value) return;
+  const res = await getPermissionList({ ...searchValue.value, appKey: currentNode.value }).catch(() => null);
+  if (!res || id !== sequence) return;
+  if (res.code !== 200) return ElMessage.error(res.msg || "查询失败");
+  tableData.value = structure(res.data, "groupId");
+}
 const handleView = (row: PermissionItem) => {
   detailType.value = "view";
   detailId.value = row.id;
@@ -97,7 +89,7 @@ const handleDelete = (row: PermissionItem) => {
     .catch(() => {});
 };
 const handleAdd = () => {
-  if (!currentNode.value || currentNode.value?.startsWith("group_")) {
+  if (!currentNode.value) {
     ElMessage.error("请先选择应用");
     return;
   }
@@ -120,12 +112,8 @@ const handleSave = () => {
     });
 };
 const handleNodeClick = (data: AppTreeNode) => {
-  currentNode.value = data.value;
-  if (data.type == "app") {
-    initTable();
-  } else {
-    tableData.value = [];
-  }
+  currentNode.value = data.type === "app" ? data.value : "";
+  initTable();
 };
 </script>
 
