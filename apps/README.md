@@ -51,6 +51,8 @@ import { getAllUsers, type UserOption } from "@/api/user";
 
 ## 新增或发布一个应用
 
-- 在根目录运行 `pnpm run create`。接入已有工程时，提供 `package.json`、继承 `../tsconfig.json` 的 `tsconfig.json`、`src/menus.json` 和对应页面。
+- 在根目录运行 `pnpm run create`，选择内部应用或外部应用。两者使用同一份模板。
+- 外部应用先填写 Git 地址。仓库可以没有提交，或默认分支为空、仅含一个 README 文件。CLI 保留原 README，遇到其他内容会终止创建。
 - [apps.json](apps.json) 维护应用标识、名称、图标、分组、端口和生产入口 `proUrl`。CLI 按 [.gitmodules](../.gitmodules) 的 `path = apps/<appKey>` 识别外部应用。
-- 外部应用先推送独立仓库，再提交主仓库的子模块指针。主应用打包菜单，子应用打包页面，菜单变动时同步发布主应用。
+- CLI 只生成文件并更新工作区的 `apps.json` 和 `.gitmodules`，不自动暂存、提交或推送。先在外部仓库手动提交并推送模板，再回主仓库按提示运行 `git submodule add -- <仓库地址> apps/<应用标识>`，确认子模块指针后与应用清单一起提交。
+- 主应用打包菜单，子应用打包页面，菜单变动时同步发布主应用。
