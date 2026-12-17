@@ -1,4 +1,5 @@
-import type { NoticeItem, NoticeListParams, NoticePayload } from "../../../apps/system/src/views/notice/types";
+import type { NoticeItem, NoticeListParams, NoticePayload } from "../../../apps/system/src/api/notice";
+import type { MyNoticeItem } from "../../../main/src/api/notice";
 import dayjs from "dayjs";
 import {
   ok,
@@ -78,7 +79,7 @@ const isReadBy = (noticeId: number, userId: number) =>
   noticeReads.some((r) => r.noticeId === noticeId && r.userId === userId);
 
 /** 给通知附加当前用户的已读状态 */
-const withReadFlag = (notice: NoticeItem, userId: number) => ({
+const withReadFlag = (notice: NoticeItem, userId: number): MyNoticeItem => ({
   ...notice,
   isRead: isReadBy(notice.id, userId),
 });

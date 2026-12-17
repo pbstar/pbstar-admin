@@ -1,10 +1,16 @@
 <script setup lang="ts">
 import { shallowRef, onBeforeMount, onBeforeUnmount, ref } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
-import { getPersonList, deletePersons, createPerson, updatePerson } from "./api";
-import type { PersonItem, PersonListParams } from "./api";
+import {
+  getPersonList,
+  deletePersons,
+  createPerson,
+  updatePerson,
+  type PersonItem,
+  type PersonFilters,
+} from "@/api/person";
 import { pTable, pSearch, pTitle, pDialog, pItem } from "@Pcomponents";
-import { booleanOptions, sexOptions, getOptionLabel } from "./options";
+import { booleanOptions, sexOptions, getOptionLabel } from "@/constants/person";
 import Detail from "./detail.vue";
 
 const isDetail = ref(false);
@@ -13,7 +19,7 @@ const detailType = ref<"add" | "edit" | "view">("add");
 const detailId = ref(0);
 const detailRef = ref<InstanceType<typeof Detail>>();
 
-const searchValue = ref<Omit<PersonListParams, "pageNumber" | "pageSize">>({});
+const searchValue = ref<PersonFilters>({});
 const pageNumber = ref(1);
 const pageSize = ref(10);
 const total = ref(0);

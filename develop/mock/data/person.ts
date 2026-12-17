@@ -1,4 +1,4 @@
-import type { PersonItem, PersonListParams, PersonPayload } from "../../../apps/example/src/views/list/types";
+import type { PersonItem, PersonListParams, PersonPayload } from "../../../apps/example/src/api/person";
 import { ok, fail, paginate, fuzzyFilter, removeByIdList, findById, nextId } from "../utils";
 
 export const persons: PersonItem[] = [

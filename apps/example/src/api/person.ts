@@ -1,7 +1,17 @@
-import request, { type PageResult } from "@Passets/request";
-import type { PersonItem, PersonListParams, PersonPayload } from "./types";
+import request, { type PageParams, type PageResult } from "@Passets/request";
 
-export * from "./types";
+export interface PersonItem {
+  id: number;
+  name: string;
+  age: number;
+  sex: string;
+  ethnic: string;
+  isHealthy: string;
+}
+
+export type PersonFilters = Partial<Omit<PersonItem, "id">>;
+export type PersonListParams = PersonFilters & PageParams;
+export type PersonPayload = Omit<PersonItem, "id"> & { id?: number };
 
 export const getPersonList = (data: PersonListParams) =>
   request.post<PageResult<PersonItem>>("/example/person/getList", data);

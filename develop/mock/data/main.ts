@@ -1,9 +1,10 @@
+import type { LoginResult, UpdateMyInfoPayload } from "../../../main/src/api";
 import apps from "../../../apps/apps.json" with { type: "json" };
 import { ok, fail } from "../utils";
 import { users } from "./user";
 import { roles } from "./role";
 
-function buildUserInfo(userId: number) {
+function buildUserInfo(userId: number): LoginResult | null {
   const user = users.find((u) => u.id === userId);
   if (!user) return null;
   const role = roles.find((r) => r.key === user.role);
@@ -36,7 +37,7 @@ export function logout() {
   return ok(null);
 }
 
-export function updateMyInfo(data: { name?: string; avatar?: string; username?: string; password?: string }, currentUserId: number) {
+export function updateMyInfo(data: UpdateMyInfoPayload, currentUserId: number) {
   const user = users.find((u) => u.id === currentUserId);
   if (!user) return fail("登录已失效，请重新登录");
   user.name = data?.name ?? user.name;

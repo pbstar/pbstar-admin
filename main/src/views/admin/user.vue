@@ -40,8 +40,7 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { ElMessage } from "element-plus";
-import { updateMyInfo } from "@/api";
-import type { UpdateMyInfoPayload } from "@/api";
+import { updateMyInfo, type UpdateMyInfoPayload } from "@/api";
 import { pTitle, pItem } from "@Pcomponents";
 import { useRouter } from "vue-router";
 import { logout, userInfo } from "@/session";

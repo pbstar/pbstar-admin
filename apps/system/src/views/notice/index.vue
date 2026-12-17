@@ -6,10 +6,11 @@ import {
   createNotice,
   updateNotice,
   deleteNotices,
-} from "./api";
-import type { NoticeItem } from "./api";
+  type NoticeItem,
+  type NoticeFilters,
+} from "@/api/notice";
 import { pTable, pSearch, pTitle, pDialog, pItem } from "@Pcomponents";
-import { getNoticeTypeLabel, getNoticeTypeTag } from "./constants";
+import { noticeTypes } from "@/constants/notice";
 import { can } from "@/permissions";
 import Detail from "./detail.vue";
 
@@ -20,7 +21,7 @@ const isDetail = ref(false);
 const saving = ref(false);
 const detailRef = ref<InstanceType<typeof Detail>>();
 
-const searchValue = ref<{ title?: string }>({});
+const searchValue = ref<NoticeFilters>({});
 const pageNumber = ref(1);
 const pageSize = ref(10);
 const total = ref(0);
@@ -126,9 +127,9 @@ async function handleSave() {
     >
       <el-table-column prop="title" label="标题" min-width="138" />
       <el-table-column prop="type" label="类型" width="100">
-        <template #default="{ row }">
-          <el-tag :type="getNoticeTypeTag(row.type)" size="small">
-            {{ getNoticeTypeLabel(row.type) }}
+        <template #default="{ row }: { row: NoticeItem }">
+          <el-tag :type="noticeTypes[row.type]?.tag ?? 'primary'" size="small">
+            {{ noticeTypes[row.type]?.label ?? row.type }}
           </el-tag>
         </template>
       </el-table-column>

@@ -6,8 +6,8 @@ import {
   getNoticeUnreadCount,
   markNoticeRead,
   markAllNoticeRead,
+  type MyNoticeItem,
 } from "@/api/notice";
-import type { MyNoticeItem } from "@/api/notice";
 
 /** 轮询间隔：通知非实时场景，10 分钟足够，避免无谓请求 */
 const POLL_INTERVAL = 10 * 60 * 1000;

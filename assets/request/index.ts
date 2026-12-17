@@ -9,7 +9,11 @@ export interface Res<T = unknown> {
   data: T;
 }
 
-/** 分页响应结构 */
+export interface PageParams {
+  pageNumber: number;
+  pageSize: number;
+}
+
 export interface PageResult<T> {
   list: T[];
   total: number;

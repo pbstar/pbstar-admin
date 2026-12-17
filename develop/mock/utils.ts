@@ -1,4 +1,4 @@
-export interface Res<T> { code: number; msg: string; data: T }
+import type { PageResult, Res } from "@Passets/request";
 
 /** 生成自增 mock id：取数组当前最大 id + 1，避免与种子数据冲突，也无需维护额外状态 */
 export function nextId(list: { id: number }[]): number {
@@ -13,11 +13,7 @@ export function fail(msg: string): Res<null> {
   return { code: 500, msg, data: null };
 }
 
-export function paginate<T>(
-  list: T[],
-  pageNumber = 1,
-  pageSize = 10,
-): { list: T[]; total: number } {
+export function paginate<T>(list: T[], pageNumber = 1, pageSize = 10): PageResult<T> {
   const start = (pageNumber - 1) * pageSize;
   return {
     list: list.slice(start, start + pageSize),

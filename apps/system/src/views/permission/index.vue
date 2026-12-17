@@ -1,20 +1,19 @@
 <script setup lang="ts">
 import { ref, onBeforeMount, onBeforeUnmount } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
-import { getPermissionList, deletePermissions, createPermission, updatePermission } from "./api";
-import type { PermissionItem } from "./api";
+import {
+  getPermissionList,
+  deletePermissions,
+  createPermission,
+  updatePermission,
+  type PermissionItem,
+  type PermissionListParams,
+} from "@/api/permission";
 import { pTable, pSearch, pTitle, pDialog, pItem } from "@Pcomponents";
+import { permissionTypes } from "@/constants/permission";
 import Detail from "./detail.vue";
 import { permissionRows, type PermissionRow } from "@/permissions";
 import { apps, groupApps } from "@Passets/constants/apps";
-
-const typeOptions = [
-  { label: "分组", value: "group" },
-  { label: "菜单", value: "menu" },
-  { label: "按钮", value: "button" },
-];
-const typeLabelMap: Record<string, string> = { group: "分组", menu: "菜单", button: "按钮" };
-const typeTagMap: Record<string, string> = { group: "info", menu: "primary", button: "warning" };
 
 /** 权限管理左侧应用树节点（分组只用于展示） */
 interface AppTreeNode {
@@ -30,7 +29,7 @@ const isDetail = ref(false);
 const saving = ref(false);
 const detailRef = ref<InstanceType<typeof Detail>>();
 
-const searchValue = ref<{ name?: string; type?: string }>({});
+const searchValue = ref<PermissionListParams>({});
 const tableData = ref<PermissionRow[]>([]);
 const currentNode = ref(apps[0]?.appKey ?? "");
 const data: AppTreeNode[] = Array.from(groupApps(apps), ([group, entries]) => ({
@@ -138,12 +137,7 @@ function handleNodeClick(data: AppTreeNode) {
           </p-item>
           <p-item label="类型">
             <el-select v-model="searchValue.type" placeholder="请选择类型" clearable>
-              <el-option
-                v-for="item in typeOptions"
-                :key="item.value"
-                :label="item.label"
-                :value="item.value"
-              />
+              <el-option v-for="(item, value) in permissionTypes" :key="value" :label="item.label" :value="value" />
             </el-select>
           </p-item>
         </p-search>
@@ -151,8 +145,8 @@ function handleNodeClick(data: AppTreeNode) {
         <p-table :data="tableData" row-key="id">
           <el-table-column prop="name" label="名称" />
           <el-table-column prop="type" label="类型" width="90">
-            <template #default="{ row }">
-              <el-tag :type="typeTagMap[row.type]">{{ typeLabelMap[row.type] }}</el-tag>
+            <template #default="{ row }: { row: PermissionItem }">
+              <el-tag :type="permissionTypes[row.type]?.tag">{{ permissionTypes[row.type]?.label }}</el-tag>
             </template>
           </el-table-column>
           <el-table-column prop="key" label="权限Key" />

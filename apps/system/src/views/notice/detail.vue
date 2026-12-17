@@ -1,12 +1,10 @@
 <script setup lang="ts">
 import { ref, onBeforeMount } from "vue";
 import { ElMessage } from "element-plus";
-import { getNoticeDetail } from "./api";
-import type { NoticePayload } from "./api";
-import { getAllUsers } from "@/views/user/api";
-import type { UserOption } from "@/views/user/api";
+import { getNoticeDetail, type NoticePayload } from "@/api/notice";
+import { getAllUsers, type UserOption } from "@/api/user";
 import { pItem } from "@Pcomponents";
-import { noticeTypeOptions, getNoticeTypeLabel } from "./constants";
+import { noticeTypes } from "@/constants/notice";
 
 const props = defineProps<{ type: string; id: number }>();
 const detailInfo = ref<NoticePayload>({
@@ -55,15 +53,10 @@ defineExpose({ ready, getFormValue: () => detailInfo.value });
     <p-item
       label="类型"
       :showText="props.type === 'view'"
-      :text="getNoticeTypeLabel(detailInfo.type)"
+      :text="noticeTypes[detailInfo.type]?.label ?? detailInfo.type"
     >
       <el-select v-model="detailInfo.type" placeholder="请选择通知类型">
-        <el-option
-          v-for="item in noticeTypeOptions"
-          :key="item.value"
-          :label="item.label"
-          :value="item.value"
-        />
+        <el-option v-for="(item, value) in noticeTypes" :key="value" :label="item.label" :value="value" />
       </el-select>
     </p-item>
     <p-item

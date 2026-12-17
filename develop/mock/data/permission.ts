@@ -1,5 +1,5 @@
 import { roles } from "./role";
-import type { PermissionItem, PermissionListParams, PermissionPayload } from "../../../apps/system/src/views/permission/types";
+import type { PermissionItem, PermissionListParams, PermissionPayload } from "../../../apps/system/src/api/permission";
 import {
   ok,
   fail,

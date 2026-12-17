@@ -1,12 +1,23 @@
-import request, { type PageResult } from "@Passets/request";
-import type { UserItem, UserListParams, UserOption, UserPayload } from "./types";
+import request, { type PageParams, type PageResult } from "@Passets/request";
 
-export * from "./types";
+export interface UserItem {
+  id: number;
+  name: string;
+  avatar: string;
+  username: string;
+  role: string;
+}
+
+export type UserOption = Pick<UserItem, "id" | "name">;
+export type UserFilters = { name?: string; username?: string; role?: string };
+export type UserListParams = UserFilters & PageParams;
+
+// 密码只在新增或重置时提交，用户详情不会返回密码。
+export type UserPayload = Omit<UserItem, "id"> & { id?: number; password?: string };
 
 export const getUserList = (data: UserListParams) =>
   request.post<PageResult<UserItem>>("/system/user/getList", data);
 
-/** 全部用户下拉数据（只含 id/name，供选择接收人等场景） */
 export const getAllUsers = () =>
   request.get<UserOption[]>("/system/user/getAllList");
 

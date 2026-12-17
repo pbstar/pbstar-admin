@@ -1,7 +1,24 @@
 import request from "@Passets/request";
-import type { PermissionItem, PermissionListParams, PermissionPayload } from "./types";
 
-export * from "./types";
+export interface PermissionItem {
+  id: number;
+  appKey: string;
+  type: "group" | "menu" | "button";
+  groupId: number;
+  key: string;
+  name: string;
+  remark: string;
+}
+
+export interface PermissionListParams {
+  appKey?: string;
+  type?: PermissionItem["type"] | "";
+  groupId?: number;
+  name?: string;
+  remark?: string;
+}
+
+export type PermissionPayload = Partial<PermissionItem>;
 
 export const getPermissionList = (data?: PermissionListParams) =>
   request.post<PermissionItem[]>("/system/permission/getList", data);

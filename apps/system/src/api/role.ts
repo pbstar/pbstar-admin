@@ -1,7 +1,16 @@
-import request, { type PageResult } from "@Passets/request";
-import type { RoleItem, RoleOption, RoleListParams, RolePayload } from "./types";
+import request, { type PageParams, type PageResult } from "@Passets/request";
 
-export * from "./types";
+export interface RoleItem {
+  id: number;
+  name: string;
+  key: string;
+  permissions: string; // 逗号分隔的权限键，all 表示全部权限
+}
+
+export type RoleOption = { id: number; name: string; role_key: string };
+export type RoleFilters = { name?: string; key?: string };
+export type RoleListParams = RoleFilters & PageParams;
+export type RolePayload = Omit<RoleItem, "id"> & { id?: number };
 
 export const getRoleList = (data: RoleListParams) =>
   request.post<PageResult<RoleItem>>("/system/role/getList", data);

@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
 import { pIcon, pTitle } from "@Pcomponents";
-import { getDashboardStats } from "@/api";
-import type { DashboardStats } from "@/api/index.types";
+import { getDashboardStats, type DashboardStats } from "@/api";
 import { useAppsStore } from "@/navigation/apps";
 import AppEntry from "@/components/more/AppEntry.vue";
 

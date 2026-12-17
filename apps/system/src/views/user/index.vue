@@ -1,10 +1,15 @@
 <script setup lang="ts">
 import { shallowRef, onBeforeMount, onBeforeUnmount, ref, onMounted } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
-import { getUserList, deleteUsers, createUser, updateUser } from "./api";
-import type { UserItem } from "./api";
-import { getAllRoles } from "@/views/role/api";
-import type { RoleOption } from "@/views/role/api";
+import {
+  getUserList,
+  deleteUsers,
+  createUser,
+  updateUser,
+  type UserItem,
+  type UserFilters,
+} from "@/api/user";
+import { getAllRoles, type RoleOption } from "@/api/role";
 import { pTable, pSearch, pTitle, pDialog, pItem } from "@Pcomponents";
 import { can } from "@/permissions";
 import Detail from "./detail.vue";
@@ -16,7 +21,7 @@ const isDetail = ref(false);
 const saving = ref(false);
 const detailRef = ref<InstanceType<typeof Detail>>();
 
-const searchValue = ref<{ name?: string; username?: string; role?: string }>({});
+const searchValue = ref<UserFilters>({});
 const roleOptions = ref<RoleOption[]>([]);
 const pageNumber = ref(1);
 const pageSize = ref(10);

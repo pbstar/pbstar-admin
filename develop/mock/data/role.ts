@@ -1,5 +1,5 @@
 import { users } from "./user";
-import type { RoleItem, RoleListParams, RolePayload } from "../../../apps/system/src/views/role/types";
+import type { RoleItem, RoleListParams, RolePayload } from "../../../apps/system/src/api/role";
 import { ok, fail, paginate, fuzzyFilter, removeByIdList, findById, nextId } from "../utils";
 
 /** 角色种子数据（key 与用户模块的 role 字段一一对应） */

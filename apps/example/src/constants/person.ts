@@ -1,8 +1,4 @@
-/**
- * 静态选项常量（替代原枚举能力，供下拉与label映射使用）
- */
-
-export interface OptionItem {
+interface OptionItem {
   label: string;
   value: string;
 }
@@ -78,13 +74,5 @@ export const ethnicOptions: OptionItem[] = [
   "基诺族",
 ].map((name) => ({ label: name, value: name }));
 
-/**
- * 根据 value 获取 label
- * @param options 选项列表
- * @param value 值
- * @returns 对应 label，未匹配则返回原值
- */
-export const getOptionLabel = (options: OptionItem[], value: string) => {
-  const item = options.find((o) => o.value === value);
-  return item ? item.label : value;
-};
+export const getOptionLabel = (options: OptionItem[], value: string) =>
+  options.find(option => option.value === value)?.label ?? value;

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref, onBeforeMount } from "vue";
 import { ElMessage } from "element-plus";
-import { getPermissionList, getPermissionDetail } from "./api";
-import type { PermissionPayload } from "./api";
+import { getPermissionList, getPermissionDetail, type PermissionPayload } from "@/api/permission";
+import { permissionTypes } from "@/constants/permission";
 import { pItem } from "@Pcomponents";
 
 const props = defineProps<{ type: string; id: number; appKey: string }>();
@@ -50,12 +50,12 @@ defineExpose({ ready, getFormValue });
     <p-item
       label="类型"
       :showText="props.type === 'view'"
-      :text="({ group: '分组', menu: '菜单', button: '按钮' } as Record<string, string>)[detailInfo.type!]"
+      :text="detailInfo.type && permissionTypes[detailInfo.type]?.label"
     >
       <el-radio-group v-model="detailInfo.type" :disabled="props.type === 'edit'">
-        <el-radio value="group">分组</el-radio>
-        <el-radio value="menu">菜单</el-radio>
-        <el-radio value="button">按钮</el-radio>
+        <el-radio v-for="(item, value) in permissionTypes" :key="value" :value="value">
+          {{ item.label }}
+        </el-radio>
       </el-radio-group>
     </p-item>
     <p-item

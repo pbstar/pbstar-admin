@@ -1,7 +1,28 @@
 import request from "@Passets/request";
-import type { LoginResult, DashboardStats, UpdateMyInfoPayload } from "./index.types";
 
-export * from "./index.types";
+export interface UserInfo {
+  id: number;
+  name: string;
+  avatar: string;
+  username: string;
+  role: string;
+  permissions: string;
+}
+
+export type LoginResult = UserInfo & { token: string };
+
+export interface DashboardStats {
+  userCount: number;
+  appCount: number;
+  roleCount: number;
+}
+
+export interface UpdateMyInfoPayload {
+  name?: string;
+  avatar?: string;
+  username?: string;
+  password?: string;
+}
 
 export const login = (data: { username: string; password: string }) =>
   request.post<LoginResult>("/main/login", data);

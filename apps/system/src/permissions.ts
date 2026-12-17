@@ -1,4 +1,4 @@
-import type { PermissionItem } from "./views/permission/types";
+import type { PermissionItem } from "@/api/permission";
 
 export function can(key: string) {
   return window.$wujie?.props.can(key) ?? false;

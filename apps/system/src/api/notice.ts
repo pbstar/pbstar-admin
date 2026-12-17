@@ -1,7 +1,17 @@
-import request, { type PageResult } from "@Passets/request";
-import type { NoticeItem, NoticeListParams, NoticePayload } from "./types";
+import request, { type PageParams, type PageResult } from "@Passets/request";
 
-export * from "./types";
+export interface NoticeItem {
+  id: number;
+  title: string;
+  content: string;
+  type: "notice" | "todo" | "warning";
+  receiverIds: number[];
+  createTime: string;
+}
+
+export type NoticeFilters = { title?: string };
+export type NoticeListParams = NoticeFilters & PageParams;
+export type NoticePayload = Omit<NoticeItem, "id" | "createTime"> & { id?: number };
 
 export const getNoticeList = (data: NoticeListParams) =>
   request.post<PageResult<NoticeItem>>("/system/notice/getList", data);

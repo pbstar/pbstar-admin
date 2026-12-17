@@ -1,21 +1,14 @@
 <script setup lang="ts">
 import { ref, onBeforeMount } from "vue";
 import { ElMessage } from "element-plus";
-import { getPermissionList } from "@/views/permission/api";
-import type { PermissionItem } from "@/views/permission/api";
-import { getRoleDetail } from "./api";
-import type { RolePayload } from "./api";
+import { getPermissionList, type PermissionItem } from "@/api/permission";
+import { getRoleDetail, type RoleItem, type RolePayload } from "@/api/role";
 import { pItem } from "@Pcomponents";
 import { permissionRows } from "@/permissions";
 import { apps } from "@Passets/constants/apps";
 
-/** 角色表单：permissions 在表单内为勾选的 key 数组，保存时 join 成逗号字符串 */
-interface RoleForm {
-  id: number;
-  name: string;
-  key: string;
-  permissions: string[];
-}
+// 表单多选使用数组，提交时再拼成接口要求的字符串。
+type RoleForm = Omit<RoleItem, "permissions"> & { permissions: string[] };
 
 const props = defineProps<{ type: string; id: number }>();
 const detailInfo = ref<RoleForm>({ id: 0, name: "", key: "", permissions: [] });

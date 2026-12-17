@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { ref, onBeforeMount } from "vue";
 import { ElMessage } from "element-plus";
-import { getUserDetail } from "./api";
-import type { UserPayload } from "./api";
-import type { RoleOption } from "@/views/role/api";
+import { getUserDetail, type UserPayload } from "@/api/user";
+import type { RoleOption } from "@/api/role";
 import { pItem } from "@Pcomponents";
 
 const props = defineProps<{ type: string; id: number; roles: RoleOption[] }>();

@@ -1,4 +1,4 @@
-import type { Res } from "./utils";
+import type { Res } from "@Passets/request";
 import { transact } from "./persist";
 import * as mainMock from "./data/main";
 import * as userMock from "./data/user";
