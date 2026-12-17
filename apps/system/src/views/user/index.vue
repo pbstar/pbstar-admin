@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
+import { computed, ref, onMounted } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { getUserList, deleteUsers, createUser, updateUser } from "@/api/user";
 import type { UserItem } from "@/api/user";
@@ -7,8 +7,13 @@ import { getAllRoles } from "@/api/role";
 import type { RoleOption } from "@/api/role";
 import { pTable, pSearch, pTitle, pDialog, pItem } from "@Pcomponents";
 import { usePagedList } from "@Passets/composables/usePagedList";
+import useSharedStore from "@Passets/stores/shared";
+import { hasPermission } from "@Passets/utils/permission";
 import Detail from "./components/detail.vue";
 
+const shared = useSharedStore();
+const actionCount = computed(() => ["user_view", "user_edit", "user_delete"]
+  .filter(key => hasPermission(key, shared.userInfo?.permissions)).length);
 const searchValue = ref<{ name?: string; username?: string; role?: string }>({});
 const roleOptions = ref<RoleOption[]>([]);
 const { tableData, pagination, loading, initTable, tablePaginationChange, toSearch } =
@@ -129,20 +134,22 @@ const handleSave = () => {
           </template>
         </el-table-column>
         <el-table-column
+          v-if="actionCount"
           prop="operation"
           label="操作"
           fixed="right"
-          width="138"
+          :width="24 + 38 * actionCount"
         >
           <template #default="{ row }">
-            <el-button type="primary" size="small" link @click="handleView(row)">
+            <el-button v-permission="'user_view'" type="primary" size="small" link @click="handleView(row)">
               查看
             </el-button>
-            <el-button type="primary" size="small" link @click="handleEdit(row)">
+            <el-button v-permission="'user_edit'" type="primary" size="small" link @click="handleEdit(row)">
               编辑
             </el-button>
             <el-button
-              v-if="row.id != 1"
+              v-if="row.id !== 1"
+              v-permission="'user_delete'"
               type="danger"
               size="small"
               link

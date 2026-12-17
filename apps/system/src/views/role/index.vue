@@ -1,12 +1,18 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { getRoleList, deleteRoles, createRole, updateRole } from "@/api/role";
 import type { RoleItem } from "@/api/role";
 import { pTable, pSearch, pTitle, pDialog, pItem } from "@Pcomponents";
 import { usePagedList } from "@Passets/composables/usePagedList";
+import useSharedStore from "@Passets/stores/shared";
+import { hasPermission } from "@Passets/utils/permission";
 import Detail from "./components/detail.vue";
 
+const shared = useSharedStore();
+// 角色查看沿用菜单权限，只有编辑、删除需要额外授权。
+const actionCount = computed(() => 1 + ["role_edit", "role_delete"]
+  .filter(key => hasPermission(key, shared.userInfo?.permissions)).length);
 const searchValue = ref<{ name?: string; key?: string }>({});
 const { tableData, pagination, loading, initTable, tablePaginationChange, toSearch } =
   usePagedList(page => getRoleList({ ...searchValue.value, ...page }));
@@ -14,7 +20,6 @@ const detailType = ref("");
 const detailId = ref<number>(0);
 const isDetail = ref(false);
 const detailRef = ref<InstanceType<typeof Detail> | null>(null);
-
 
 const toReset = () => {
   searchValue.value = {};
@@ -71,7 +76,7 @@ const handleSave = () => {
 <template>
   <div class="p-list-page">
     <p-title title="角色管理">
-      <el-button type="primary" @click="handleAdd()">新增角色</el-button>
+      <el-button v-permission="'role_add'" type="primary" @click="handleAdd()">新增角色</el-button>
     </p-title>
 
     <p-search @search="toSearch" @reset="toReset">
@@ -97,17 +102,18 @@ const handleSave = () => {
           prop="operation"
           label="操作"
           fixed="right"
-          width="138"
+          :width="24 + 38 * actionCount"
         >
           <template #default="{ row }">
             <el-button type="primary" size="small" link @click="handleView(row)">
               查看
             </el-button>
-            <el-button type="primary" size="small" link @click="handleEdit(row)">
+            <el-button v-permission="'role_edit'" type="primary" size="small" link @click="handleEdit(row)">
               编辑
             </el-button>
             <el-button
-              v-if="row.id != 1"
+              v-if="row.id !== 1"
+              v-permission="'role_delete'"
               type="danger"
               size="small"
               link
