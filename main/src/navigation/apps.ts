@@ -1,10 +1,10 @@
-import { computed, ref, shallowRef } from "vue";
+import { computed, ref } from "vue";
 import { defineStore } from "pinia";
 import type { LocationQuery } from "vue-router";
 import { filterMenuTree } from "@Passets/utils/permission";
 import type { MenuItem } from "@Passets/utils/permission";
 import useSharedStore from "@Passets/stores/shared";
-import { appPath, loadAppMenus } from "@/utils/appMenus";
+import { appPath, readMenus } from "./menus";
 import { apps as appList, type AppInfo } from "@Passets/constants/apps";
 
 /** 导航项（菜单/历史记录共用结构，树形，id 为权限 key） */
@@ -38,48 +38,30 @@ function buildNavs(items: MenuItem[], appKey: string): NavItem[] {
   }));
 }
 
-function useAppMenus() {
-  const menus = shallowRef(new Map<string, MenuItem[]>());
-  let loading: Promise<void> | undefined;
-
-  function loadMenus() {
-    if (loading) return loading;
-    const missing = appList.filter(app => !menus.value.has(app.appKey));
-    if (!missing.length) return;
-    loading = Promise.all(missing.map(async ({ appKey }) =>
-      [appKey, await loadAppMenus(appKey)] as const,
-    )).then(entries => {
-      const next = new Map(menus.value);
-      for (const [key, items] of entries) {
-        if (items.length) next.set(key, items);
-      }
-      menus.value = next;
-    }).finally(() => { loading = undefined; });
-    return loading;
-  }
-
-  return { menus, loadMenus };
-}
+const menus = new Map(appList.map(app => [app.appKey, readMenus(app.appKey)]));
 
 export const useAppsStore = defineStore("apps", () => {
   const appKey = ref("");
-  const { menus, loadMenus } = useAppMenus();
   const shared = useSharedStore();
   const visibleApps = computed<AppItem[]>(() => appList.flatMap(app => {
     const permissions = shared.userInfo?.permissions;
-    const visible = filterMenuTree(menus.value.get(app.appKey) ?? [], permissions);
+    const visible = filterMenuTree(menus.get(app.appKey) ?? [], permissions);
     if (!visible.length) return [];
     const navsTree = buildNavs(visible, app.appKey);
     return [{ ...app, navsTree, navs: flattenNavs(navsTree) }];
   }));
 
-  function hasAppNav(key: string, query: LocationQuery) {
+  function access(key: string, query: LocationQuery) {
+    const items = menus.get(key);
+    if (!items) return "unavailable";
     const path = query[key];
-    if (typeof path !== "string") return false;
+    if (typeof path !== "string") return "unknown";
     const url = appPath(key, path);
-    return visibleApps.value.find(app => app.appKey === key)?.navs.some(nav => nav.url === url);
+    const app = visibleApps.value.find(item => item.appKey === key);
+    if (app?.navs.some(nav => nav.url === url)) return "allowed";
+    return flattenNavs(buildNavs(items, key)).some(nav => nav.url === url) ? "forbidden" : "unknown";
   }
 
   const currentApp = computed(() => visibleApps.value.find(app => app.appKey === appKey.value) ?? null);
-  return { appKey, visibleApps, currentApp, loadMenus, hasAppNav };
+  return { appKey, visibleApps, currentApp, access };
 });

@@ -3,7 +3,7 @@ import type { Router } from "vue-router";
 import { ElMessage } from "element-plus";
 import useSharedStore, { BUS_EVENTS } from "@Passets/stores/shared";
 import { isCurrentSession, newVersion, sessionToken, sessionVersion } from "@Passets/request/session";
-import { useAppsStore } from "@/stores/apps";
+import { useAppsStore } from "@/navigation/apps";
 import { loginByToken, type LoginResult } from "@/api";
 
 export const isFreeLogin = import.meta.env.DEV && import.meta.env.PUBLIC_FREE_LOGIN === "T";

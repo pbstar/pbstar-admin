@@ -3,7 +3,7 @@ import { ref, onMounted } from "vue";
 import { pIcon, pTitle } from "@Pcomponents";
 import { getDashboardStats } from "@/api";
 import type { DashboardStats } from "@/api/index.types";
-import { useAppsStore } from "@/stores/apps";
+import { useAppsStore } from "@/navigation/apps";
 import AppEntry from "@/components/more/AppEntry.vue";
 
 const apps = useAppsStore();

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { pIcon } from "@Pcomponents";
-import type { NavItem } from "@/stores/apps";
+import type { NavItem } from "@/navigation/apps";
 
 defineProps<{ node: NavItem }>();
 </script>

@@ -1,7 +1,7 @@
 import { createRouter, createWebHistory } from "vue-router";
 import type { RouteRecordRaw } from "vue-router";
 import apps from "../../../apps/apps.json" with { type: "json" };
-import { HOME_PATH } from "@/utils/appMenus";
+import { HOME_PATH } from "@/navigation/menus";
 import { setupRouterGuards } from "./permission";
 
 // 判断是否为开发环境

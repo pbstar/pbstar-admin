@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { pIcon } from "@Pcomponents";
-import { useAppsStore } from "@/stores/apps";
+import { useAppsStore } from "@/navigation/apps";
 import { groupApps } from "@Passets/constants/apps";
 import AppEntry from "./AppEntry.vue";
 

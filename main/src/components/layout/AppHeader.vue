@@ -4,7 +4,7 @@ import useSharedStore from "@Passets/stores/shared";
 import { logout as requestLogout } from "@/api";
 import { useRouter } from "vue-router";
 import { logout } from "@/session";
-import { HOME_PATH } from "@/utils/appMenus";
+import { HOME_PATH } from "@/navigation/menus";
 import defaultAvatar from "@/assets/imgs/user.png";
 import AppSelect from "../more/AppSelect.vue";
 import NotificationBell from "./NotificationBell.vue";

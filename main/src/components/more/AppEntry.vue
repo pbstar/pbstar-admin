@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { pIcon } from "@Pcomponents";
-import type { AppItem } from "@/stores/apps";
+import type { AppItem } from "@/navigation/apps";
 
 const props = defineProps<{ app: AppItem; current?: boolean; compact?: boolean }>();
 const pages = computed(() => props.app.navs.filter(nav => nav.url));

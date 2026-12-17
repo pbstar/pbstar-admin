@@ -2,7 +2,7 @@ import type { Router } from "vue-router";
 import { ElMessage } from "element-plus";
 import { restoreSession, isFreeLogin } from "@/session";
 import { sessionToken } from "@Passets/request/session";
-import { useAppsStore } from "@/stores/apps";
+import { useAppsStore } from "@/navigation/apps";
 import useSharedStore from "@Passets/stores/shared";
 
 export function setupRouterGuards(router: Router) {
@@ -24,10 +24,12 @@ export function setupRouterGuards(router: Router) {
         return true;
       }
     }
-    const apps = useAppsStore();
-    await apps.loadMenus();
     const key = to.meta.appKey;
-    if (typeof key === "string" && !apps.hasAppNav(key, to.query)) {
+    if (typeof key !== "string") return true;
+    const access = useAppsStore().access(key, to.query);
+    if (access === "unavailable") to.meta.loadError = "应用菜单暂不可用";
+    if (access === "unknown") return "/404";
+    if (access === "forbidden") {
       ElMessage.error("无权限访问");
       return "/403";
     }

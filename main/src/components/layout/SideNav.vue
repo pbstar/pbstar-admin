@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { pIcon } from "@Pcomponents";
-import { useAppsStore } from "@/stores/apps";
-import { HOME_PATH } from "@/utils/appMenus";
+import { useAppsStore } from "@/navigation/apps";
+import { HOME_PATH } from "@/navigation/menus";
 import MenuTree from "./MenuTree.vue";
 
 const apps = useAppsStore();

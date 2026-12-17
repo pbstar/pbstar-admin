@@ -2,8 +2,8 @@
 import { nextTick, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { pIcon } from "@Pcomponents";
-import { useAppsStore } from "@/stores/apps";
-import { HOME_PATH } from "@/utils/appMenus";
+import { useAppsStore } from "@/navigation/apps";
+import { HOME_PATH } from "@/navigation/menus";
 
 const route = useRoute();
 const router = useRouter();
