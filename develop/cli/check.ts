@@ -4,12 +4,11 @@ import { spawn } from "child_process";
 import path from "node:path";
 import { mkdtempSync, rmSync } from "node:fs";
 import { copyTemplate } from "./copyTemplate";
-import chalk from "chalk";
 import apps from "../../apps/apps.json" with { type: "json" };
 import { root as ROOT, templateDir, validateRegistry, validateEntries, availableApps } from "./registry";
 import { banner, ok, fail, warn } from "./ui";
 
-banner("🔍 TypeScript 类型检查");
+banner("类型检查");
 const targets = ["main/tsconfig.json", "develop/tsconfig.json"];
 validateRegistry(apps);
 validateEntries(templateDir);
@@ -23,7 +22,7 @@ for (const page of missingPages(catalog(available))) warn(`Mock 种子未登记 
 /** 跑单个工程的类型检查，输出按完成顺序打印，避免并行交错难读 */
 const runCheck = (
   tsconfig: string,
-): Promise<{ tsconfig: string; code: number | null }> =>
+): Promise<number | null> =>
   new Promise((resolve) => {
     const child = spawn("vue-tsc", ["-p", tsconfig, "--noEmit"], {
       cwd: ROOT,
@@ -34,11 +33,11 @@ const runCheck = (
     child.stderr.on("data", (d) => (output += d));
     child.on("error", (error) => fail(`无法运行 vue-tsc：${error.message}`));
     child.on("close", (code) => {
-      console.log(
-        `  ${chalk.cyan("▶")} ${tsconfig} ${code === 0 ? chalk.green("✓") : chalk.red("✗")}`,
-      );
+      const name = path.dirname(tsconfig) === sample ? "CLI 模板" : path.dirname(tsconfig);
+      if (code === 0) ok(name);
+      else fail(`${name} 检查失败`);
       if (output.trim()) console.log(output.trimEnd());
-      resolve({ tsconfig, code });
+      resolve(code);
     });
   });
 
@@ -56,9 +55,9 @@ async function checkAll() {
 }
 const results = await checkAll();
 
-const failed = results.filter((r) => r.code !== 0);
-if (failed.length) {
-  fail(`以下工程类型检查未通过：${failed.map((r) => r.tsconfig).join("、")}`);
+const failed = results.filter(code => code !== 0).length;
+if (failed) {
+  fail(`${failed} 个工程未通过`);
   process.exit(1);
 }
-ok(`全部 ${targets.length} 个工程类型检查通过`);
+ok(`${targets.length} 个工程全部通过`);

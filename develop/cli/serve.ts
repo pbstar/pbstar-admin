@@ -4,34 +4,45 @@ import { program } from "commander";
 import apps from "../../apps/apps.json" with { type: "json" };
 import { root, validateRegistry, availableApps, validateReleaseApp } from "./registry";
 import { catalog } from "./menus";
-import { banner, ok, warn, fail } from "./ui";
+import { accent, banner, dim, fail, ok, row, theme, warn } from "./ui";
 
 validateRegistry(apps);
-const ports = new Map<string, number>([["main", 8800]]);
-for (const app of apps) ports.set(app.appKey, app.devPort);
+const entries = [{ appKey: "main", name: "主应用", devPort: 8800 }, ...apps];
+const ports = new Map(entries.map(app => [app.appKey, app.devPort]));
 const isWin = process.platform === "win32";
 type Mode = "dev" | "build";
 
+function reportStartup(pending: Set<string>, key: string, time: number | null) {
+  if (!pending.size) return;
+  if (time === null) pending.add(key);
+  else if (pending.delete(key)) row(key, `${(time / 1000).toFixed(2)}s`.padStart(6));
+  if (!pending.size) {
+    const url = accent(`http://localhost:${ports.get("main")}/`);
+    console.log(`\n${accent("›")} 主应用  ${url}  ${dim("Ctrl+C 停止")}\n`);
+  }
+}
+
 function startDevServers(keys: string[]) {
   let stopping = false;
+  const pending = new Set(keys);
   const children = keys.map(key => {
-    const args = ["dev", "--environment", key, "--port", String(ports.get(key))];
+    const args = ["dev", "--environment", key, "--port", String(ports.get(key)), "--log-level", "warn"];
     if (keys.length === 1 && key === "main") args.push("--open");
     const child = spawn("rsbuild", args, {
-      stdio: "inherit", cwd: root, shell: isWin,
+      stdio: ["inherit", "inherit", "inherit", "ipc"], cwd: root, shell: isWin,
       env: { ...process.env, PBSTAR_DEV_APP: key },
     });
+    child.on("message", (time: number | null) => reportStartup(pending, key, time));
     child.on("error", err => {
       process.exitCode = 1;
       fail(`${key} 启动失败，${err.message}`);
     });
     child.on("exit", (code, signal) => {
+      reportStartup(pending, key, null);
       if (!stopping && !signal && code !== 0) warn(`${key} 异常退出（退出码 ${code}）`);
     });
-    console.log(`  ${key.padEnd(16)} http://localhost:${ports.get(key)}`);
     return child;
   });
-  console.log("请通过主应用访问，按 Ctrl+C 停止全部服务。");
 
   function stop(signal: NodeJS.Signals) {
     stopping = true;
@@ -49,12 +60,18 @@ async function selectApps(mode: Mode, value?: string) {
   const all = [...ports.keys()];
   if (value === undefined) {
     const keys = await checkbox({
-      message: `请选择要${mode === "dev" ? "启动" : "构建"}的应用模块`,
-      choices: [
-        { value: "main", name: "main（主应用）", checked: true, disabled: "必选" },
-        ...apps.map(app => ({ value: app.appKey, name: app.appKey, description: `端口 ${app.devPort}` })),
-      ],
-    });
+      message: mode === "dev" ? "选择启动应用" : "选择构建应用",
+      theme: {
+        prefix: theme.prefix,
+        style: { keysHelpTip: () => dim("↑↓ 移动   空格 选择   a 全选   i 反选   Enter 确认") },
+        i18n: { disabledError: "主应用必选" },
+      },
+      choices: entries.map(({ appKey, name, devPort }) => ({
+        value: appKey, short: appKey,
+        name: `${appKey.padEnd(12)}  ${mode === "dev" ? dim(`${devPort}  `) : ""}${name}`,
+        checked: appKey === "main", disabled: appKey === "main" && "必选",
+      })),
+    }, { clearPromptOnDone: true });
     return [...new Set(["main", ...keys])];
   }
   const names = value.split(",").map(name => name.trim()).filter(Boolean);
@@ -66,10 +83,10 @@ async function selectApps(mode: Mode, value?: string) {
 }
 
 async function run(mode: Mode, value?: string) {
+  banner(mode === "dev" ? "开发服务" : "生产构建");
   const keys = await selectApps(mode, value);
   const selected = apps.filter(app => keys.includes(app.appKey));
   if (mode === "dev") {
-    banner("PbstarAdmin 开发服务");
     startDevServers(["main", ...availableApps(selected).map(app => app.appKey)]);
     return;
   }
@@ -77,11 +94,12 @@ async function run(mode: Mode, value?: string) {
   const targets = keys.includes("main") ? apps : selected;
   targets.forEach(validateReleaseApp);
   catalog(targets);
-  banner(`构建 ${keys.join("、")}`);
   for (const key of keys) {
-    execFileSync("rsbuild", ["build", "--environment", key], { stdio: "inherit", cwd: root, shell: isWin });
+    execFileSync("rsbuild", ["build", "--environment", key, "--log-level", "warn"], {
+      stdio: "inherit", cwd: root, shell: isWin,
+    });
   }
-  ok("构建完成");
+  ok(`已构建 ${keys.length} 个应用`);
 }
 
 for (const mode of ["dev", "build"] as const) {
@@ -92,6 +110,6 @@ for (const mode of ["dev", "build"] as const) {
 }
 
 program.parseAsync().catch(error => {
-  fail(String(error));
+  fail(error.message);
   process.exitCode = 1;
 });

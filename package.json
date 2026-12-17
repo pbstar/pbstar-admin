@@ -4,12 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "create": "pnpm run -filter develop create",
-    "dev": "pnpm run -filter develop dev",
-    "add": "pnpm run -filter develop add",
-    "remove": "pnpm run -filter develop remove",
-    "build": "pnpm run -filter develop build",
-    "check": "pnpm run -filter develop check",
+    "create": "pnpm --silent --filter develop run create",
+    "dev": "pnpm --silent --filter develop run dev",
+    "add": "pnpm --silent --filter develop run add",
+    "remove": "pnpm --silent --filter develop run remove",
+    "build": "pnpm --silent --filter develop run build",
+    "check": "pnpm --silent --filter develop run check",
     "mock:sync": "node --import tsx develop/cli/syncPermissions.ts"
   },
   "dependencies": {

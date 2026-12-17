@@ -2,9 +2,8 @@ import { execFileSync } from "child_process";
 import { root as ROOT } from "./registry";
 import { input, select } from "@inquirer/prompts";
 import { program } from "commander";
-import chalk from "chalk";
 import apps from "../../apps/apps.json" with { type: "json" };
-import { banner, ok, fail } from "./ui";
+import { accent, banner, fail, info, ok, theme } from "./ui";
 
 const projects = [
   "全局工程",
@@ -17,45 +16,29 @@ const projects = [
 
 const handleDep = async (mode: "add" | "remove") => {
   const isAdd = mode === "add";
-  banner(isAdd ? "📦 添加依赖包" : "🗑 移除依赖包");
+  banner(isAdd ? "添加依赖" : "移除依赖");
   try {
-    const currentValue = await select({
-      message: isAdd
-        ? "请选择要添加依赖包的工程"
-        : "请选择要移除依赖包的工程",
-      choices: projects.map((value) => ({ value, name: value })),
+    const currentValue = await select({ theme, message: "目标工程", choices: projects });
+    const packageName = await input({ theme, message: "依赖名称" });
+    const packageType = isAdd && await select({
+      theme, message: "依赖类型", choices: ["dependencies", "devDependencies"],
     });
-    const packageName = await input({
-      message: isAdd
-        ? "请输入要添加的依赖包名称"
-        : "请输入要移除的依赖包名称",
-    });
-    let packageType = "";
-    if (isAdd) {
-      packageType = await select({
-        message: "请选择要添加的依赖包类型",
-        choices: [
-          { value: "dependencies", name: "dependencies" },
-          { value: "devDependencies", name: "devDependencies" },
-        ],
-      });
-    }
     const packages = packageName.trim().split(/\s+/);
     if (packages.some(name => !name || name.startsWith("-"))) throw Error("请输入有效的依赖名称");
     const app = apps.find(item => item.appKey === currentValue);
     const scope = currentValue === "全局工程" ? ["-w"] : ["--filter", app ? `./apps/${app.appKey}` : currentValue];
     const args = [...scope, mode];
-    if (isAdd && packageType === "devDependencies") args.push("-D");
+    if (packageType === "devDependencies") args.push("-D");
     args.push(...packages);
-    ok(`执行：${chalk.cyan(["pnpm", ...args].join(" "))}`);
+    info(accent(["pnpm", ...args].join(" ")));
     // 复用 pnpm run 提供的 JS 入口，Windows 也无需经 cmd.exe 转义包名。
     const pnpm = process.env.npm_execpath;
     if (!pnpm) throw Error("请通过 pnpm run 启动依赖管理命令");
     const jsEntry = /\.(?:cjs|mjs|js)$/i.test(pnpm);
     execFileSync(jsEntry ? process.execPath : pnpm, jsEntry ? [pnpm, ...args] : args, { stdio: "inherit", cwd: ROOT });
+    ok(isAdd ? "已添加依赖" : "已移除依赖");
   } catch (err) {
-    fail("操作失败：");
-    console.error(err);
+    fail(err instanceof Error ? err.message : String(err));
     process.exit(1);
   }
 };

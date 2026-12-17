@@ -1,4 +1,4 @@
-import { defineConfig, type EnvironmentConfig } from "@rsbuild/core";
+import { defineConfig, type EnvironmentConfig, type RsbuildPluginAPI } from "@rsbuild/core";
 import { pluginVue } from "@rsbuild/plugin-vue";
 import { pluginSass } from "@rsbuild/plugin-sass";
 import { mockMiddleware } from "./develop/mock/middleware";
@@ -43,7 +43,18 @@ const createAppConfig = ({
 });
 
 export default defineConfig({
-  plugins: [pluginVue(), pluginSass(), distZipPlugin()],
+  plugins: [
+    pluginVue(), pluginSass(), distZipPlugin(),
+    !!PBSTAR_DEV_APP && {
+      name: "dev-ready",
+      setup(api: RsbuildPluginAPI) {
+        api.onAfterEnvironmentCompile(({ stats, time }) => {
+          process.send?.(stats && !stats.hasErrors() ? time : null);
+        });
+      },
+    },
+  ],
+  dev: { cliShortcuts: false },
   output: { legalComments: "none" },
   resolve: {
     alias: {

@@ -3,6 +3,7 @@ import path from "node:path";
 import dayjs from "dayjs";
 import JSZip from "jszip";
 import type { RsbuildPlugin } from "@rsbuild/core";
+import { row } from "../cli/ui";
 
 export const distZipPlugin = (): RsbuildPlugin => ({
   name: "dist-zip",
@@ -10,8 +11,8 @@ export const distZipPlugin = (): RsbuildPlugin => ({
     api.onAfterBuild(async () => {
       const { distPath, rootPath } = api.context;
       const zipDir = path.join(rootPath, "develop", "distZip");
-      const name = path.basename(distPath) + dayjs().format("YYYYMMDDHHmm");
-      const zipPath = path.join(zipDir, name + ".zip");
+      const appKey = path.basename(distPath);
+      const zipPath = path.join(zipDir, appKey + dayjs().format("YYYYMMDDHHmm") + ".zip");
       const zip = new JSZip();
 
       for (const entry of await readdir(distPath, { recursive: true, withFileTypes: true })) {
@@ -22,8 +23,9 @@ export const distZipPlugin = (): RsbuildPlugin => ({
       }
 
       await mkdir(zipDir, { recursive: true });
-      await writeFile(zipPath, await zip.generateAsync({ type: "nodebuffer" }));
-      console.log(`ZIP 生成成功 ${zipPath}`);
+      const data = await zip.generateAsync({ type: "nodebuffer" });
+      await writeFile(zipPath, data);
+      row(appKey, `${(data.length / 1_000_000).toFixed(2)} MB  ${path.relative(rootPath, zipPath)}`);
     });
   },
 });
