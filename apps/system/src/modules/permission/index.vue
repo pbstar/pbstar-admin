@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref, onBeforeMount, onBeforeUnmount } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
-import { getPermissionList, deletePermissions, createPermission, updatePermission } from "@/api/permission";
-import type { PermissionItem } from "@/api/permission";
+import { getPermissionList, deletePermissions, createPermission, updatePermission } from "./api";
+import type { PermissionItem } from "./api";
 import {
   pTable,
   pSearch,
@@ -10,7 +10,7 @@ import {
   pDialog,
   pItem,
 } from "@Pcomponents";
-import Detail from "./components/detail.vue";
+import Detail from "./detail.vue";
 import { structure } from "@Passets/utils/array";
 import type { TreeNode } from "@Passets/utils/array";
 import { apps, groupApps } from "@Passets/constants/apps";

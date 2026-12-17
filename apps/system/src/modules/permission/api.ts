@@ -3,9 +3,9 @@ import type {
   PermissionItem,
   PermissionListParams,
   PermissionPayload,
-} from "./permission.types";
+} from "./types";
 
-export * from "./permission.types";
+export * from "./types";
 
 export const getPermissionList = (data?: PermissionListParams) =>
   request.post<PermissionItem[]>({ url: "/system/permission/getList", data });

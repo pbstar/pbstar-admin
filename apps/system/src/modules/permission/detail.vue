@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref, onBeforeMount } from "vue";
 import { ElMessage } from "element-plus";
-import { getPermissionList, getPermissionDetail } from "@/api/permission";
-import type { PermissionPayload } from "@/api/permission";
+import { getPermissionList, getPermissionDetail } from "./api";
+import type { PermissionPayload } from "./api";
 import { pItem } from "@Pcomponents";
 
 const props = defineProps<{ type: string; id: number; appKey: string }>();

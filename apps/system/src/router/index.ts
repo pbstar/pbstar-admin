@@ -6,7 +6,7 @@ const router = createRouter({
     {
       path: "/permission",
       name: "permission",
-      component: () => import("@/views/permission/index.vue"),
+      component: () => import("@/modules/permission/index.vue"),
     },
     {
       path: "/user",
