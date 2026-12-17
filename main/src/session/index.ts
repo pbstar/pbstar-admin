@@ -25,8 +25,9 @@ export function logout(router: Router) {
 
 export function expireSession(router: Router, version?: string) {
   // 旧应用没有版本参数，只接收其已清理凭据的通知。
-  if (version === undefined ? sessionToken() || !useSharedStore().userInfo
-    : !sessionToken() || version !== sessionVersion()) return;
+  if (version === undefined) {
+    if (sessionToken() || !useSharedStore().userInfo) return;
+  } else if (!sessionToken() || version !== sessionVersion()) return;
   ElMessage.error("登录已失效，请重新登录");
   void logout(router);
 }
