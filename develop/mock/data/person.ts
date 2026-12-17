@@ -1,49 +1,18 @@
+import type { PersonItem, PersonListParams, PersonPayload } from "../../../apps/example/src/api/person.types";
 import { ok, fail, paginate, fuzzyFilter, removeByIdList, findById, nextId } from "../utils";
 
-/** 示例人员记录（example 应用） */
-export interface PersonRecord {
-  id: number;
-  name: string;
-  age: number;
-  sex: string;
-  ethnic: string;
-  isHealthy: string;
-}
-
-export const persons: PersonRecord[] = [
+export const persons: PersonItem[] = [
   { id: 1, name: "张三", age: 28, sex: "1", ethnic: "汉族", isHealthy: "是" },
   { id: 2, name: "李四", age: 35, sex: "1", ethnic: "满族", isHealthy: "是" },
   { id: 3, name: "王芳", age: 24, sex: "2", ethnic: "回族", isHealthy: "否" },
   { id: 4, name: "赵敏", age: 42, sex: "2", ethnic: "蒙古族", isHealthy: "是" },
 ];
 
-/** 人员列表查询参数（分页 + 可选搜索条件） */
-export interface PersonListQuery {
-  pageNumber?: number;
-  pageSize?: number;
-  name?: string;
-  age?: number;
-  sex?: string;
-  ethnic?: string;
-  isHealthy?: string;
-}
-
-/** 人员新增/更新入参 */
-export interface PersonPayload {
-  id?: number;
-  name?: string;
-  age?: number;
-  sex?: string;
-  ethnic?: string;
-  isHealthy?: string;
-}
-
-export function getList(data: PersonListQuery = {}) {
+export function getList(data: Partial<PersonListParams> = {}) {
   const { pageNumber, pageSize, name, age, sex, ethnic, isHealthy } = data;
   const filters: Record<string, unknown> = { name, age, sex, ethnic, isHealthy };
   const filtered = fuzzyFilter(persons, filters);
-  const { list, total: count } = paginate(filtered, pageNumber, pageSize);
-  return ok({ list, total: count });
+  return ok(paginate(filtered, pageNumber, pageSize));
 }
 
 export function getDetail(data: { id: number }) {
@@ -52,8 +21,8 @@ export function getDetail(data: { id: number }) {
   return ok(person);
 }
 
-export function create(data: PersonPayload) {
-  const person: PersonRecord = {
+export function create(data: Partial<PersonPayload>) {
+  const person: PersonItem = {
     id: nextId(persons),
     name: data?.name || "",
     age: data?.age ?? 0,
@@ -65,7 +34,7 @@ export function create(data: PersonPayload) {
   return ok(null);
 }
 
-export function update(data: PersonPayload) {
+export function update(data: Partial<PersonPayload>) {
   if (!data.id) return fail("人员不存在");
   const person = findById(persons, data.id);
   if (!person) return fail("人员不存在");

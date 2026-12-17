@@ -1,15 +1,8 @@
+import type { RoleItem, RoleListParams, RolePayload } from "../../../apps/system/src/api/role.types";
 import { ok, fail, paginate, fuzzyFilter, removeByIdList, findById, nextId } from "../utils";
 
-/** 角色记录（permissions 为逗号分隔的权限 key 字符串，"all" 表示全量放行，与真实接口保持一致） */
-export interface RoleRecord {
-  id: number;
-  name: string;
-  key: string;
-  permissions: string;
-}
-
 /** 角色种子数据（key 与用户模块的 role 字段一一对应） */
-export const roles: RoleRecord[] = [
+export const roles: RoleItem[] = [
   {
     id: 1,
     name: "超级管理员",
@@ -31,28 +24,11 @@ export const roles: RoleRecord[] = [
   },
 ];
 
-/** 角色列表查询参数（分页 + 可选搜索条件） */
-export interface RoleListQuery {
-  pageNumber?: number;
-  pageSize?: number;
-  name?: string;
-  key?: string;
-}
-
-/** 角色新增/更新入参 */
-export interface RolePayload {
-  id?: number;
-  name?: string;
-  key?: string;
-  permissions?: string;
-}
-
-export function getList(data: RoleListQuery = {}) {
+export function getList(data: Partial<RoleListParams> = {}) {
   const { pageNumber, pageSize, name, key } = data;
   const filters: Record<string, unknown> = { name, key };
   const filtered = fuzzyFilter(roles, filters);
-  const { list, total } = paginate(filtered, pageNumber, pageSize);
-  return ok({ list, total });
+  return ok(paginate(filtered, pageNumber, pageSize));
 }
 
 /** 供下拉选项使用，字段名为 role_key（与真实接口的既有不一致保持一致，不做"修正"） */
@@ -66,8 +42,8 @@ export function getDetail(data: { id: number }) {
   return ok(role);
 }
 
-export function create(data: RolePayload) {
-  const role: RoleRecord = {
+export function create(data: Partial<RolePayload>) {
+  const role: RoleItem = {
     id: nextId(roles),
     name: data?.name || "",
     key: data?.key || "",
@@ -77,7 +53,7 @@ export function create(data: RolePayload) {
   return ok(null);
 }
 
-export function update(data: RolePayload) {
+export function update(data: Partial<RolePayload>) {
   if (!data.id) return fail("角色不存在");
   const role = findById(roles, data.id);
   if (!role) return fail("角色不存在");

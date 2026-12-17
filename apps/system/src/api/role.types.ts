@@ -22,9 +22,4 @@ export interface RoleListParams {
 }
 
 /** 角色新增/编辑入参 */
-export interface RolePayload {
-  id?: number;
-  name: string;
-  key: string;
-  permissions: string;
-}
+export type RolePayload = Omit<RoleItem, "id"> & { id?: number };

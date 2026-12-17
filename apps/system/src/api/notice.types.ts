@@ -19,10 +19,4 @@ export interface NoticeListParams {
 }
 
 /** 通知新增/编辑入参 */
-export interface NoticePayload {
-  id?: number;
-  title: string;
-  content: string;
-  type: NoticeType;
-  receiverIds: number[];
-}
+export type NoticePayload = Omit<NoticeItem, "id" | "createTime"> & { id?: number };

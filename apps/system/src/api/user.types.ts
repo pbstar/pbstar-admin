@@ -17,17 +17,7 @@ export interface UserListParams {
 }
 
 /** 用户新增/编辑入参（password 仅新增或重置密码时提交） */
-export interface UserPayload {
-  id?: number;
-  name: string;
-  avatar: string;
-  username: string;
-  password?: string;
-  role: string;
-}
+export type UserPayload = Omit<UserItem, "id"> & { id?: number; password?: string };
 
-/** 用户下拉选项（如通知接收人选择），只取 id/name */
-export interface UserOption {
-  id: number;
-  name: string;
-}
+/** 接收人下拉选项 */
+export type UserOption = Pick<UserItem, "id" | "name">;

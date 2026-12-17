@@ -1,14 +1,7 @@
+import type { UserItem, UserListParams, UserPayload } from "../../../apps/system/src/api/user.types";
 import { ok, fail, paginate, fuzzyFilter, removeByIdList, findById, nextId } from "../utils";
 
-/** 用户记录（password 仅用于登录校验，不会出现在任何响应里） */
-export interface UserRecord {
-  id: number;
-  name: string;
-  avatar: string;
-  username: string;
-  password: string;
-  role: string;
-}
+type UserRecord = UserItem & { password: string };
 
 /** 用户种子数据（与登录页展示的三个示例账号保持一致） */
 export const users: UserRecord[] = [
@@ -43,26 +36,7 @@ function toPublicUser(u: UserRecord) {
   return { id: u.id, name: u.name, avatar: u.avatar, username: u.username, role: u.role };
 }
 
-/** 用户列表查询参数（分页 + 可选搜索条件） */
-export interface UserListQuery {
-  pageNumber?: number;
-  pageSize?: number;
-  name?: string;
-  username?: string;
-  role?: string;
-}
-
-/** 用户新增/更新入参 */
-export interface UserPayload {
-  id?: number;
-  name?: string;
-  avatar?: string;
-  username?: string;
-  password?: string;
-  role?: string;
-}
-
-export function getList(data: UserListQuery = {}) {
+export function getList(data: Partial<UserListParams> = {}) {
   const { pageNumber, pageSize, name, username, role } = data;
   const filters: Record<string, unknown> = { name, username, role };
   const filtered = fuzzyFilter(users, filters);
@@ -81,7 +55,7 @@ export function getAllList() {
   return ok(users.map((u) => ({ id: u.id, name: u.name })));
 }
 
-export function create(data: UserPayload) {
+export function create(data: Partial<UserPayload>) {
   const user: UserRecord = {
     id: nextId(users),
     name: data?.name || "",
@@ -94,7 +68,7 @@ export function create(data: UserPayload) {
   return ok(null);
 }
 
-export function update(data: UserPayload) {
+export function update(data: Partial<UserPayload>) {
   if (!data.id) return fail("用户不存在");
   const user = findById(users, data.id);
   if (!user) return fail("用户不存在");

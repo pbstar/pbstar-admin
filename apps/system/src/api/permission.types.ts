@@ -19,12 +19,4 @@ export interface PermissionListParams {
 }
 
 /** 权限新增/编辑入参 */
-export interface PermissionPayload {
-  id?: number;
-  appKey?: string;
-  type?: "group" | "menu" | "button";
-  groupId?: number;
-  key?: string;
-  name?: string;
-  remark?: string;
-}
+export type PermissionPayload = Partial<PermissionItem>;

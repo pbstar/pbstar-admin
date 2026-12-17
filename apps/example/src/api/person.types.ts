@@ -20,11 +20,4 @@ export interface PersonListParams {
 }
 
 /** 人员新增/编辑入参 */
-export interface PersonPayload {
-  id?: number;
-  name: string;
-  age: number;
-  sex: string;
-  ethnic: string;
-  isHealthy: string;
-}
+export type PersonPayload = Omit<PersonItem, "id"> & { id?: number };

@@ -6,14 +6,8 @@ import { permissions } from "./data/permission";
 import { persons } from "./data/person";
 import { notices, noticeReads } from "./data/notice";
 
-type MockData = {
-  users: typeof users;
-  roles: typeof roles;
-  permissions: typeof permissions;
-  persons: typeof persons;
-  notices: typeof notices;
-  noticeReads: typeof noticeReads;
-};
+const state = { users, roles, permissions, persons, notices, noticeReads };
+type MockData = typeof state;
 
 /** 用目标数组原地替换内存数组，保持引用一致（其它模块按引用读取同一份数据） */
 function replace<T>(target: T[], source?: T[]) {
@@ -31,7 +25,6 @@ function restore(data: Partial<MockData>) {
   replace(noticeReads, data.noticeReads);
 }
 
-const state = { users, roles, permissions, persons, notices, noticeReads };
 const file = resolve(process.env.PBSTAR_MOCK_FILE || "develop/.mock-data.json");
 let loaded = false;
 

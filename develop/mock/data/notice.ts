@@ -1,3 +1,4 @@
+import type { NoticeItem, NoticeListParams, NoticePayload } from "../../../apps/system/src/api/notice.types";
 import dayjs from "dayjs";
 import {
   ok,
@@ -9,19 +10,6 @@ import {
   nextId,
 } from "../utils";
 
-/**
- * 通知记录：定向发送，receiverIds 为接收人用户 id 列表
- * 已读状态不挂在通知上（一条通知对应多人），单独存于 noticeReads 关联表
- */
-export interface NoticeRecord {
-  id: number;
-  title: string;
-  content: string;
-  type: "notice" | "todo" | "warning";
-  receiverIds: number[];
-  createTime: string;
-}
-
 /** 已读关联记录（通知 + 人 唯一） */
 export interface NoticeReadRecord {
   id: number;
@@ -31,7 +19,7 @@ export interface NoticeReadRecord {
 }
 
 /** 通知种子数据：覆盖三个内置用户，保证各账号登录后都有未读可看 */
-export const notices: NoticeRecord[] = [
+export const notices: NoticeItem[] = [
   {
     id: 1,
     title: "系统将于本周六凌晨维护",
@@ -83,22 +71,6 @@ export const noticeReads: NoticeReadRecord[] = [
   { id: 3, noticeId: 5, userId: 1, readTime: "2026-09-04 12:00:00" },
 ];
 
-/** 通知列表查询参数（分页 + 标题模糊搜索） */
-export interface NoticeListQuery {
-  pageNumber?: number;
-  pageSize?: number;
-  title?: string;
-}
-
-/** 通知新增/更新入参 */
-export interface NoticePayload {
-  id?: number;
-  title?: string;
-  content?: string;
-  type?: NoticeRecord["type"];
-  receiverIds?: number[];
-}
-
 const now = () => dayjs().format("YYYY-MM-DD HH:mm:ss");
 
 /** 是否已读：存在对应的关联记录 */
@@ -106,18 +78,17 @@ const isReadBy = (noticeId: number, userId: number) =>
   noticeReads.some((r) => r.noticeId === noticeId && r.userId === userId);
 
 /** 给通知附加当前用户的已读状态 */
-const withReadFlag = (notice: NoticeRecord, userId: number) => ({
+const withReadFlag = (notice: NoticeItem, userId: number) => ({
   ...notice,
   isRead: isReadBy(notice.id, userId),
 });
 
 /** 通知管理列表：全量（不按接收人过滤），标题模糊搜索 + 分页 */
-export function getList(data: NoticeListQuery = {}) {
+export function getList(data: Partial<NoticeListParams> = {}) {
   const { pageNumber, pageSize, title } = data;
   const filters: Record<string, unknown> = { title };
   const filtered = fuzzyFilter(notices, filters);
-  const { list, total } = paginate(filtered, pageNumber, pageSize);
-  return ok({ list, total });
+  return ok(paginate(filtered, pageNumber, pageSize));
 }
 
 export function getDetail(data: { id: number }) {
@@ -126,8 +97,8 @@ export function getDetail(data: { id: number }) {
   return ok(notice);
 }
 
-export function create(data: NoticePayload) {
-  const notice: NoticeRecord = {
+export function create(data: Partial<NoticePayload>) {
+  const notice: NoticeItem = {
     id: nextId(notices),
     title: data?.title || "",
     content: data?.content || "",
@@ -139,7 +110,7 @@ export function create(data: NoticePayload) {
   return ok(null);
 }
 
-export function update(data: NoticePayload) {
+export function update(data: Partial<NoticePayload>) {
   if (!data.id) return fail("通知不存在");
   const notice = findById(notices, data.id);
   if (!notice) return fail("通知不存在");

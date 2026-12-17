@@ -1,3 +1,4 @@
+import type { PermissionItem, PermissionListParams, PermissionPayload } from "../../../apps/system/src/api/permission.types";
 import {
   ok,
   fail,
@@ -7,316 +8,47 @@ import {
   nextId,
 } from "../utils";
 
-/**
- * 权限记录：分组(group)/菜单(menu)/按钮(button) 统一存储，用 type 区分
- * - group：纯展示容器，用于后台权限管理页把同模块的 menu/button 归拢展示，不参与任何权限判断
- * - menu/button：groupId 归属分组，key 是权限判断的唯一标识，需与前端硬编码菜单/按钮的 key 保持一致
- * 菜单的展示信息（url/icon/层级/排序）不在此维护，交由各子应用前端硬编码（见 constants/menus.ts），
- * 本表只承载"权限点清单"，与真实菜单结构解耦
- */
-export interface PermissionRecord {
-  id: number;
-  appKey: string;
-  type: "group" | "menu" | "button";
-  groupId: number; // menu/button 归属的分组 id；group 类型本身为 0（无归属）
-  key: string; // 权限标识；group 不参与权限判断，留空
-  name: string;
-  remark: string;
-}
+// ID 与顺序保持稳定，已有的角色授权和本地快照依赖这些记录。
+const group = (id: number, appKey: string, name: string): PermissionItem =>
+  ({ id, appKey, type: "group", groupId: 0, key: "", name, remark: "" });
+const menu = (id: number, appKey: string, groupId: number, key: string, name: string): PermissionItem =>
+  ({ id, appKey, type: "menu", groupId, key, name, remark: "" });
+const button = (id: number, appKey: string, groupId: number, key: string, name: string): PermissionItem =>
+  ({ id, appKey, type: "button", groupId, key, name, remark: "" });
 
-/** 权限种子数据：system 应用（appKey=system）+ example 应用（appKey=example） */
-export const permissions: PermissionRecord[] = [
-  // ---- system 应用：分组 ----
-  {
-    id: 1,
-    appKey: "system",
-    type: "group",
-    groupId: 0,
-    key: "",
-    name: "用户管理",
-    remark: "",
-  },
-  {
-    id: 2,
-    appKey: "system",
-    type: "group",
-    groupId: 0,
-    key: "",
-    name: "角色管理",
-    remark: "",
-  },
-  {
-    id: 3,
-    appKey: "system",
-    type: "group",
-    groupId: 0,
-    key: "",
-    name: "权限管理",
-    remark: "",
-  },
-  // ---- 用户管理组 ----
-  {
-    id: 6,
-    appKey: "system",
-    type: "menu",
-    groupId: 1,
-    key: "system_user",
-    name: "用户管理",
-    remark: "",
-  },
-  {
-    id: 7,
-    appKey: "system",
-    type: "button",
-    groupId: 1,
-    key: "user_add",
-    name: "新增",
-    remark: "",
-  },
-  {
-    id: 8,
-    appKey: "system",
-    type: "button",
-    groupId: 1,
-    key: "user_edit",
-    name: "编辑",
-    remark: "",
-  },
-  {
-    id: 9,
-    appKey: "system",
-    type: "button",
-    groupId: 1,
-    key: "user_view",
-    name: "查看",
-    remark: "",
-  },
-  {
-    id: 10,
-    appKey: "system",
-    type: "button",
-    groupId: 1,
-    key: "user_delete",
-    name: "删除",
-    remark: "",
-  },
-  // ---- 角色管理组 ----
-  {
-    id: 11,
-    appKey: "system",
-    type: "menu",
-    groupId: 2,
-    key: "system_role",
-    name: "角色管理",
-    remark: "",
-  },
-  {
-    id: 12,
-    appKey: "system",
-    type: "button",
-    groupId: 2,
-    key: "role_add",
-    name: "新增",
-    remark: "",
-  },
-  {
-    id: 13,
-    appKey: "system",
-    type: "button",
-    groupId: 2,
-    key: "role_edit",
-    name: "编辑",
-    remark: "",
-  },
-  {
-    id: 14,
-    appKey: "system",
-    type: "button",
-    groupId: 2,
-    key: "role_delete",
-    name: "删除",
-    remark: "",
-  },
-  // ---- 权限管理组：暂无按钮 ----
-  {
-    id: 15,
-    appKey: "system",
-    type: "menu",
-    groupId: 3,
-    key: "system_permission",
-    name: "权限管理",
-    remark: "",
-  },
-  // ---- 通知管理组（id 从 28 起，避开历史删除留下的空档，保证唯一即可） ----
-  {
-    id: 28,
-    appKey: "system",
-    type: "group",
-    groupId: 0,
-    key: "",
-    name: "通知管理",
-    remark: "",
-  },
-  {
-    id: 29,
-    appKey: "system",
-    type: "menu",
-    groupId: 28,
-    key: "system_notice",
-    name: "通知管理",
-    remark: "",
-  },
-  {
-    id: 30,
-    appKey: "system",
-    type: "button",
-    groupId: 28,
-    key: "notice_add",
-    name: "新增",
-    remark: "",
-  },
-  {
-    id: 31,
-    appKey: "system",
-    type: "button",
-    groupId: 28,
-    key: "notice_edit",
-    name: "编辑",
-    remark: "",
-  },
-  {
-    id: 32,
-    appKey: "system",
-    type: "button",
-    groupId: 28,
-    key: "notice_view",
-    name: "查看",
-    remark: "",
-  },
-  {
-    id: 33,
-    appKey: "system",
-    type: "button",
-    groupId: 28,
-    key: "notice_delete",
-    name: "删除",
-    remark: "",
-  },
-  // ---- example 应用：分组 ----
-  {
-    id: 18,
-    appKey: "example",
-    type: "group",
-    groupId: 0,
-    key: "",
-    name: "用户列表",
-    remark: "",
-  },
-  {
-    id: 19,
-    appKey: "example",
-    type: "group",
-    groupId: 0,
-    key: "",
-    name: "图表",
-    remark: "",
-  },
-  {
-    id: 20,
-    appKey: "example",
-    type: "group",
-    groupId: 0,
-    key: "",
-    name: "Markdown编辑器",
-    remark: "",
-  },
-  {
-    id: 21,
-    appKey: "example",
-    type: "group",
-    groupId: 0,
-    key: "",
-    name: "富文本编辑器",
-    remark: "",
-  },
-  {
-    id: 22,
-    appKey: "example",
-    type: "group",
-    groupId: 0,
-    key: "",
-    name: "数据大屏",
-    remark: "",
-  },
-  // ---- example 应用：菜单 ----
-  {
-    id: 23,
-    appKey: "example",
-    type: "menu",
-    groupId: 18,
-    key: "example_list",
-    name: "用户列表",
-    remark: "",
-  },
-  {
-    id: 24,
-    appKey: "example",
-    type: "menu",
-    groupId: 19,
-    key: "example_echarts",
-    name: "图表",
-    remark: "",
-  },
-  {
-    id: 25,
-    appKey: "example",
-    type: "menu",
-    groupId: 20,
-    key: "example_editorMd",
-    name: "Markdown编辑器",
-    remark: "",
-  },
-  {
-    id: 26,
-    appKey: "example",
-    type: "menu",
-    groupId: 21,
-    key: "example_editorRt",
-    name: "富文本编辑器",
-    remark: "",
-  },
-  {
-    id: 27,
-    appKey: "example",
-    type: "menu",
-    groupId: 22,
-    key: "example_bigScreen",
-    name: "数据大屏",
-    remark: "",
-  },
+export const permissions: PermissionItem[] = [
+  group(1, "system", "用户管理"),
+  group(2, "system", "角色管理"),
+  group(3, "system", "权限管理"),
+  menu(6, "system", 1, "system_user", "用户管理"),
+  button(7, "system", 1, "user_add", "新增"),
+  button(8, "system", 1, "user_edit", "编辑"),
+  button(9, "system", 1, "user_view", "查看"),
+  button(10, "system", 1, "user_delete", "删除"),
+  menu(11, "system", 2, "system_role", "角色管理"),
+  button(12, "system", 2, "role_add", "新增"),
+  button(13, "system", 2, "role_edit", "编辑"),
+  button(14, "system", 2, "role_delete", "删除"),
+  menu(15, "system", 3, "system_permission", "权限管理"),
+  group(28, "system", "通知管理"),
+  menu(29, "system", 28, "system_notice", "通知管理"),
+  button(30, "system", 28, "notice_add", "新增"),
+  button(31, "system", 28, "notice_edit", "编辑"),
+  button(32, "system", 28, "notice_view", "查看"),
+  button(33, "system", 28, "notice_delete", "删除"),
+  group(18, "example", "用户列表"),
+  group(19, "example", "图表"),
+  group(20, "example", "Markdown编辑器"),
+  group(21, "example", "富文本编辑器"),
+  group(22, "example", "数据大屏"),
+  menu(23, "example", 18, "example_list", "用户列表"),
+  menu(24, "example", 19, "example_echarts", "图表"),
+  menu(25, "example", 20, "example_editorMd", "Markdown编辑器"),
+  menu(26, "example", 21, "example_editorRt", "富文本编辑器"),
+  menu(27, "example", 22, "example_bigScreen", "数据大屏"),
 ];
 
-/** 权限列表查询参数（appKey/type/groupId 精确过滤 + name/remark 模糊搜索） */
-export interface PermissionListQuery {
-  appKey?: string;
-  type?: string;
-  groupId?: number;
-  name?: string;
-  remark?: string;
-}
-
-/** 权限新增/更新入参 */
-export interface PermissionPayload {
-  id?: number;
-  appKey?: string;
-  type?: "group" | "menu" | "button";
-  groupId?: number;
-  key?: string;
-  name?: string;
-  remark?: string;
-}
-
-export function getList(data: PermissionListQuery = {}) {
+export function getList(data: PermissionListParams = {}) {
   const { appKey, type, groupId, name, remark } = data;
   let filtered = permissions;
   if (appKey !== undefined && appKey !== "") {
@@ -340,7 +72,7 @@ export function getDetail(data: { id: number }) {
 }
 
 export function create(data: PermissionPayload) {
-  const permission: PermissionRecord = {
+  const permission: PermissionItem = {
     id: nextId(permissions),
     appKey: data?.appKey || "",
     type: data?.type || "menu",
