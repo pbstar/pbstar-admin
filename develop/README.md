@@ -19,4 +19,6 @@
 
 ## 排查构建
 
-`pnpm run build --apps main` 会检查所有登记应用的菜单、页面和生产入口。如果缺少外部应用，先运行 `git submodule update --init`。全量构建用 `pnpm run build --apps all`，产物在 `develop/dist/<应用名>`，[归档插件](plugins/distZipPlugin.ts) 将 ZIP 写到 `develop/distZip`。
+开发、类型检查和 Mock 同步会跳过未初始化的[外部应用](../apps/README.md)。`pnpm run build --apps main` 和 `--apps all` 都需要全部应用的菜单、页面和生产入口。缺少子模块时，先运行 `git submodule update --init` 和 `pnpm install`。
+
+构建产物在 `develop/dist/<应用名>`，[归档插件](plugins/distZipPlugin.ts) 将 ZIP 写到 `develop/distZip`。

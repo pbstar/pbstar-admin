@@ -2,7 +2,8 @@ import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { checkbox } from "@inquirer/prompts";
 import { program } from "commander";
 import apps from "../../apps/apps.json" with { type: "json" };
-import { root, validateRegistry, isAbsentExternal, validateReleaseApp } from "./registry";
+import { root, validateRegistry, availableApps, validateReleaseApp } from "./registry";
+import { catalog } from "./menus";
 import { banner, ok, warn, fail } from "./ui";
 
 validateRegistry(apps);
@@ -61,7 +62,7 @@ async function selectApps(mode: Mode, value?: string) {
     throw Error(`--apps 值无效，支持 ${all.join("、")} 或 all`);
   }
   if (names.includes("all")) return all;
-  return [...new Set(mode === "dev" ? ["main", ...names] : names)];
+  return [...new Set(names)];
 }
 
 async function run(mode: Mode, value?: string) {
@@ -69,16 +70,13 @@ async function run(mode: Mode, value?: string) {
   const selected = apps.filter(app => keys.includes(app.appKey));
   if (mode === "dev") {
     banner("PbstarAdmin 开发服务");
-    const missing = selected.filter(isAbsentExternal).map(app => app.appKey);
-    for (const key of missing) warn(`跳过尚未初始化的外部应用 ${key}，请执行 git submodule update --init`);
-    startDevServers(keys.filter(key => !missing.includes(key)));
+    startDevServers(["main", ...availableApps(selected).map(app => app.appKey)]);
     return;
   }
 
-  const includesMain = keys.includes("main");
-  for (const app of includesMain ? apps : selected) validateReleaseApp(app);
-  const { catalog } = await import("./menus");
-  catalog(includesMain ? apps : selected);
+  const targets = keys.includes("main") ? apps : selected;
+  targets.forEach(validateReleaseApp);
+  catalog(targets);
   banner(`构建 ${keys.join("、")}`);
   for (const key of keys) {
     execFileSync("rsbuild", ["build", "--environment", key], { stdio: "inherit", cwd: root, shell: isWin });

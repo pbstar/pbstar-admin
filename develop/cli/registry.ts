@@ -1,7 +1,9 @@
+import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type registry from "../../apps/apps.json";
+import { warn } from "./ui";
 
 export type AppRecord = (typeof registry)[number];
 export const root = fileURLToPath(new URL("../../", import.meta.url));
@@ -13,14 +15,14 @@ export const validKey = (key: string) =>
 export function validateRegistry(apps: AppRecord[]) {
   const keys = new Set<string>();
   const ports = new Set<number>();
-  for (const app of apps) {
-    const { appKey, devPort, appType, name, icon, group, proUrl } = app;
+  for (const { appKey, devPort, name, icon, group, proUrl } of apps) {
     if (!validKey(appKey) || keys.has(appKey)) throw Error(`应用标识无效或重复：${appKey}`);
     if (!Number.isInteger(devPort) || devPort < 8801 || devPort > 8899 || ports.has(devPort)) {
       throw Error(`${appKey} 的端口无效或重复：${devPort}`);
     }
-    if (!["in", "out"].includes(appType) || ![name, icon, group].every(v => typeof v === "string" && v.trim()) ||
-        typeof proUrl !== "string") throw Error(`${appKey} 的应用登记信息不完整`);
+    if (![name, icon, group].every(v => typeof v === "string" && v.trim()) || typeof proUrl !== "string") {
+      throw Error(`${appKey} 的应用登记信息不完整`);
+    }
     keys.add(appKey);
     ports.add(devPort);
   }
@@ -45,7 +47,23 @@ export function validateEntries(dir: string) {
   }
 }
 
-export function isAbsentExternal(app: AppRecord) {
-  const dir = join(root, "apps", app.appKey);
-  return app.appType === "out" && (!existsSync(dir) || readdirSync(dir).length === 0);
+function isAbsentExternal({ appKey }: AppRecord) {
+  const dir = join(root, "apps", appKey);
+  if (existsSync(dir) && readdirSync(dir).length) return false;
+  if (!existsSync(join(root, ".gitmodules"))) return false;
+
+  // 子模块名可以自定义，按 Git 登记的仓库相对路径匹配。
+  const args = ["config", "--file", ".gitmodules", "--get-regexp", "^submodule\\..+\\.path$", `^apps/${appKey}$`];
+  const { status, error, stderr } = spawnSync("git", args, { cwd: root, encoding: "utf8" });
+  if (error) throw error;
+  if (status !== 0 && status !== 1) throw Error(`读取 .gitmodules 失败：${stderr.trim()}`);
+  return status === 0;
+}
+
+export function availableApps(apps: AppRecord[]) {
+  return apps.filter(app => {
+    if (!isAbsentExternal(app)) return true;
+    warn(`跳过未初始化的外部应用 ${app.appKey}，请执行 git submodule update --init`);
+    return false;
+  });
 }

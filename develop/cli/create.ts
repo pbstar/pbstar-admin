@@ -44,7 +44,7 @@ function createApp(options: Awaited<ReturnType<typeof readOptions>>, lock: strin
   validateRegistry(records);
   let devPort = 8801;
   while (records.some(app => app.devPort === devPort)) devPort++;
-  records.push({ appKey, name, group, icon, devPort, appType: url ? "out" : "in", proUrl: "" });
+  records.push({ appKey, name, group, icon, devPort, proUrl: "" });
   validateRegistry(records);
   validateEntries(templateDir);
   const target = join(appsDir, appKey);

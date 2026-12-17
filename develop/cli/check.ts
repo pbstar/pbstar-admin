@@ -6,22 +6,19 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { copyTemplate } from "./copyTemplate";
 import chalk from "chalk";
 import apps from "../../apps/apps.json" with { type: "json" };
-import { root as ROOT, templateDir, validateRegistry, validateEntries, isAbsentExternal } from "./registry";
+import { root as ROOT, templateDir, validateRegistry, validateEntries, availableApps } from "./registry";
 import { banner, ok, fail, warn } from "./ui";
 
 banner("🔍 TypeScript 类型检查");
 const targets = ["main/tsconfig.json", "develop/tsconfig.json"];
 validateRegistry(apps);
 validateEntries(templateDir);
-for (const page of missingPages(catalog(apps))) warn(`Mock 种子未登记 ${page.appKey} / ${page.key}`);
-for (const app of apps) {
-  if (isAbsentExternal(app)) {
-    warn(`跳过未初始化的外部应用：${app.appKey}`);
-    continue;
-  }
-  validateEntries(path.join(ROOT, "apps", app.appKey));
-  targets.push(`apps/${app.appKey}/tsconfig.json`);
+const available = availableApps(apps);
+for (const { appKey } of available) {
+  validateEntries(path.join(ROOT, "apps", appKey));
+  targets.push(`apps/${appKey}/tsconfig.json`);
 }
+for (const page of missingPages(catalog(available))) warn(`Mock 种子未登记 ${page.appKey} / ${page.key}`);
 
 /** 跑单个工程的类型检查，输出按完成顺序打印，避免并行交错难读 */
 const runCheck = (

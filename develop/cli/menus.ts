@@ -1,7 +1,7 @@
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import type { MenuItem } from "../../assets/constants/apps";
-import { isAbsentExternal, root, type AppRecord } from "./registry";
+import { root, type AppRecord } from "./registry";
 
 export type Page = { appKey: string; key: string; url: string; name: string };
 
@@ -27,6 +27,5 @@ export function menuPages(appKey: string, dir: string, keys = new Set<string>())
 
 export function catalog(apps: AppRecord[]) {
   const keys = new Set<string>();
-  return apps.filter(app => !isAbsentExternal(app)).flatMap(({ appKey }) =>
-    menuPages(appKey, join(root, "apps", appKey), keys));
+  return apps.flatMap(({ appKey }) => menuPages(appKey, join(root, "apps", appKey), keys));
 }
