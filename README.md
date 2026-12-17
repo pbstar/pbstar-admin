@@ -21,8 +21,6 @@ cp .env.example .env.development
 | --- | --- |
 | `pnpm run dev` / `pnpm run build` | 交互选择应用。传 `--apps system,example` 指定目标，传 `--apps all` 选择全部。 |
 | `pnpm run check` | 校验应用、菜单和 Mock 权限。检查主应用、构建配置、开发工具、已检出子应用及临时生成的模板。 |
-| `pnpm test` | 运行配置和权限单元测试。 |
-| `pnpm run test:browser` | 使用已安装的 Chrome 回归。先用独立的 `PBSTAR_MOCK_FILE`、`PUBLIC_MOCK=T`、`PUBLIC_FREE_LOGIN=F` 启动全部应用。 |
 | `pnpm run mock:sync` | 停服后给本地快照补齐菜单和缺少的分组，保留已有记录和授权。使用独立文件时沿用相同的 `PBSTAR_MOCK_FILE`。 |
 | `pnpm run create` | 新建内部子应用、接入已有外部工程，或为已有首个提交的外部仓库初始化模板。 |
 | `pnpm run add` / `pnpm run remove` | 为选定的工作区工程添加或移除依赖。 |
