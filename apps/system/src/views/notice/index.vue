@@ -90,14 +90,13 @@ const handleSave = () => {
       <el-button v-permission="'notice_add'" type="primary" @click="handleAdd">新增通知</el-button>
     </p-title>
 
-    <p-search compact @search="toSearch" @reset="toReset">
+    <p-search @search="toSearch" @reset="toReset">
       <p-item label="通知标题">
         <el-input v-model="searchValue.title" placeholder="请输入标题" clearable @keyup.enter="toSearch" />
       </p-item>
     </p-search>
 
     <p-table
-      fill-height
       :data="tableData"
       :pagination="pagination"
       :loading="loading"

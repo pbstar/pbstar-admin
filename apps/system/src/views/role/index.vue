@@ -74,7 +74,7 @@ const handleSave = () => {
       <el-button type="primary" @click="handleAdd()">新增角色</el-button>
     </p-title>
 
-    <p-search compact @search="toSearch" @reset="toReset">
+    <p-search @search="toSearch" @reset="toReset">
       <p-item label="角色名称">
         <el-input v-model="searchValue.name" placeholder="请输入角色名称" />
       </p-item>
@@ -84,7 +84,6 @@ const handleSave = () => {
     </p-search>
 
     <p-table
-      fill-height
       :data="tableData"
       :pagination="pagination"
       :loading="loading"

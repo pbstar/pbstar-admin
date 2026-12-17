@@ -1,6 +1,6 @@
 <template>
   <div class="page">
-    <p-title :list="['个人资料']"></p-title>
+    <p-title title="个人资料" />
     <div class="content">
       <div class="info">
         <div class="form">

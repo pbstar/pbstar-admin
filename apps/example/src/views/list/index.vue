@@ -60,7 +60,7 @@ const handleSave = async () => {
     <p-title title="用户列表">
       <el-button type="primary" @click="handleAdd">新增用户</el-button>
     </p-title>
-    <p-search compact @search="toSearch" @reset="toReset">
+    <p-search @search="toSearch" @reset="toReset">
       <p-item label="姓名">
         <el-input v-model="searchValue.name" placeholder="请输入姓名" />
       </p-item>
@@ -92,7 +92,7 @@ const handleSave = async () => {
         </el-select>
       </p-item>
     </p-search>
-    <p-table fill-height :data="tableData" :pagination="pagination" :loading="loading"
+    <p-table :data="tableData" :pagination="pagination" :loading="loading"
       @paginationChange="tablePaginationChange">
       <template #column>
         <el-table-column prop="name" label="姓名" />

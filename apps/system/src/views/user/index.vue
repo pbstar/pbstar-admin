@@ -100,7 +100,7 @@ const handleSave = () => {
       <el-button v-permission="'user_add'" type="primary" @click="handleAdd()">新增用户</el-button>
     </p-title>
 
-    <p-search compact @search="toSearch" @reset="toReset">
+    <p-search @search="toSearch" @reset="toReset">
       <p-item label="姓名">
         <el-input v-model="searchValue.name" placeholder="请输入姓名" />
       </p-item>
@@ -120,7 +120,6 @@ const handleSave = () => {
     </p-search>
 
     <p-table
-      fill-height
       :data="tableData"
       :pagination="pagination"
       :loading="loading"

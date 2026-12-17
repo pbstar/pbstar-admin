@@ -12,6 +12,10 @@
 
 - 图标统一使用 `p-icon` 和 `el-icon-*` 名称，移除 Iconfont、`pIconSelect` 和 `request.download`。
 
+- `p-title` 统一传 `title`，移除列表页内的多标题切换。图表分区改用原生标题，移除 `p-collapse`。
+- `p-search` 默认紧凑排列并显示搜索、重置，移除旧版折叠栏及其配置。`p-table` 默认填满剩余高度，使用有明确高度的 `p-list-page` 容器。删除 `compact`、`fill-height`、`maxHeight` 和表格的 `topLeft`、`topRight`、`botLeft` 插槽，页面操作放入 `p-title`。
+- 示例列表与三个系统列表共用 `@Passets/composables/usePagedList`，增删改查仍在各自页面维护。
+
 ### 后续补丁
 
 - 通知已读：单条、全部已读操作在业务失败、网络失败或轮询交错时，徽标和列表应与服务端一致。

@@ -169,7 +169,7 @@ const handleNodeClick = (data: AppTreeNode) => {
         />
       </div>
       <div class="permission-list">
-        <p-search compact @search="toSearch" @reset="toReset">
+        <p-search @search="toSearch" @reset="toReset">
           <p-item label="名称">
             <el-input v-model="searchValue.name" placeholder="请输入名称" />
           </p-item>
@@ -185,7 +185,7 @@ const handleNodeClick = (data: AppTreeNode) => {
           </p-item>
         </p-search>
 
-        <p-table fill-height :data="tableData" row-key="id">
+        <p-table :data="tableData" row-key="id">
           <template #column>
             <el-table-column prop="name" label="名称" />
             <el-table-column prop="type" label="类型" width="90">

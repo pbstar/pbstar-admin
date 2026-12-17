@@ -36,9 +36,9 @@ cp .env.example .env.development
 
 | 用途 | 用法 |
 | --- | --- |
-| 标题和筛选 | 在有可用高度的容器中用 `p-list-page` 布局，`p-title` 默认插槽放新增按钮，`p-search compact` 内放查询字段。 |
-| 表格和分页 | `p-table fill-height` 内部滚动。用 `#column` 定义列，传入 `pagination` 并监听 `paginationChange`。 |
+| 标题和筛选 | 在有可用高度的容器中用 `class="p-list-page"` 布局，`p-title` 默认插槽放新增按钮，`p-search` 内放查询字段。 |
+| 表格和分页 | `p-table` 内部滚动。用 `#column` 定义列，传入 `pagination` 并监听 `paginationChange`。 |
 | 详情抽屉 | `p-dialog` 设置 `type="drawer"`、`title` 和 `mode`（`add`、`edit`、`view`）。页面监听 `save`，保存成功后关闭，也可用 `#footer` 自定义操作。 |
-| 字段 | `p-form-fields` 内的 `p-item` 使用顶部标签，筛选栏使用横向标签。 |
+| 字段 | `class="p-form-fields"` 内的 `p-item` 使用顶部标签，筛选栏使用横向标签。 |
 
 灵感来源：[vue-vben-admin](https://github.com/vbenjs/vue-vben-admin)、[Geeker-Admin](https://github.com/HalseySpicy/Geeker-Admin)、[gi-demo](https://github.com/lin-97/gi-demo)、[teek-design-vue3](https://github.com/Kele-Bingtang/teek-design-vue3)。

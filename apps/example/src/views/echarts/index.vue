@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { pTitle, pCollapse } from "@Pcomponents";
+import { pTitle } from "@Pcomponents";
 import Chart from "@/components/Chart.vue";
 import { days, counts, sources } from "@/constants/charts";
 
@@ -16,15 +16,27 @@ const charts = [
   <div class="p-list-page">
     <p-title title="Echarts示例" />
     <div class="charts">
-      <p-collapse v-for="chart in charts" :key="chart.title" :title="chart.title" :isControl="false">
+      <section v-for="chart in charts" :key="chart.title">
+        <h2>{{ chart.title }}</h2>
         <Chart class="chart" :option="chart.option" />
-      </p-collapse>
+      </section>
     </div>
   </div>
 </template>
 
 <style scoped>
 .charts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr)); gap: 10px; overflow: auto; }
-.charts > * { height: 300px; border: 1px solid var(--c-border); padding: 0 10px; }
+section { height: 300px; border: 1px solid var(--c-border); padding: 0 10px; }
+h2 {
+  height: 50px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  border-bottom: 1px solid var(--c-border);
+  color: var(--c-text);
+  font-size: var(--font-size-md);
+  font-weight: 600;
+}
+h2::before { content: ""; width: 3px; height: 14px; border-radius: 2px; background: var(--c-bg-theme); }
 .chart { height: 238px; }
 </style>

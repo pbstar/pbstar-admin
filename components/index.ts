@@ -1,5 +1,4 @@
 // 基础组件
-export { default as pCollapse } from "./base/p-collapse/index.vue";
 export { default as pDialog } from "./base/p-dialog/index.vue";
 export { default as pIcon } from "./base/p-icon/index.vue";
 export { default as pItem } from "./base/p-item/index.vue";

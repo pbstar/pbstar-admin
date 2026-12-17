@@ -1,6 +1,6 @@
 <template>
   <component
-    :is="componentType"
+    :is="drawer ? ElDrawer : ElDialog"
     :model-value="props.modelValue"
     v-bind="componentProps"
     :title="heading"
@@ -15,7 +15,7 @@
         <h2 :id="titleId">{{ heading }}</h2>
         <div class="dialog-header-btn-group">
           <button type="button" class="dialog-header-btn" :aria-label="isFullscreen ? '退出全屏' : '全屏'"
-            :aria-pressed="isFullscreen" @click="toggleFullscreen">
+            :aria-pressed="isFullscreen" @click="isFullscreen = !isFullscreen">
             <p-icon name="el-icon-FullScreen" />
           </button>
           <button type="button" class="dialog-header-btn" aria-label="关闭" @click="close">
@@ -41,27 +41,14 @@ import { ref, computed, watch } from "vue";
 import { ElDialog, ElDrawer } from "element-plus";
 import pIcon from "../p-icon/index.vue";
 
-const props = defineProps({
-  type: {
-    type: String,
-    default: "box",
-    validator: (value: string) => ["box", "drawer"].includes(value),
-  },
-  modelValue: {
-    type: Boolean,
-    default: false,
-  },
-  title: {
-    type: String,
-    default: "",
-  },
-  mode: String,
-  width: {
-    type: String,
-    default: "",
-  },
-});
-
+const props = defineProps<{
+  type?: "box" | "drawer";
+  modelValue: boolean;
+  title: string;
+  mode?: string;
+  width?: string;
+}>();
+const drawer = computed(() => props.type === "drawer");
 const emit = defineEmits(["update:modelValue", "save"]);
 
 const close = () => emit("update:modelValue", false);
@@ -72,33 +59,14 @@ const heading = computed(() => {
 });
 const isFullscreen = ref(false);
 
-const toggleFullscreen = () => {
-  isFullscreen.value = !isFullscreen.value;
-};
-
-// 关闭弹窗后重置全屏状态，避免下次打开残留全屏态
-watch(
-  () => props.modelValue,
-  (val) => {
-    if (!val) {
-      isFullscreen.value = false;
-    }
-  },
-);
-
-const componentType = computed(() => {
-  return props.type === "box" ? ElDialog : ElDrawer;
+watch(() => props.modelValue, open => {
+  if (!open) isFullscreen.value = false;
 });
 
 const componentProps = computed(() => {
-  const obj: Record<string, string | boolean> = {};
-  if (props.type === "box") {
-    obj.width = isFullscreen.value ? "100%" : `min(${props.width || "500px"}, 100%)`;
-    obj.fullscreen = isFullscreen.value;
-  } else {
-    obj.size = isFullscreen.value ? "100%" : `min(${props.width || "520px"}, 100%)`;
-  }
-  return obj;
+  const width = props.width || (drawer.value ? "520px" : "500px");
+  const size = isFullscreen.value ? "100%" : `min(${width}, 100%)`;
+  return drawer.value ? { size } : { width: size, fullscreen: isFullscreen.value };
 });
 </script>
 
