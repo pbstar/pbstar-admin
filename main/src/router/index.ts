@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from "vue-router";
 import type { RouteRecordRaw } from "vue-router";
 import apps from "../../../apps/apps.json" with { type: "json" };
+import { HOME_PATH } from "@/utils/appMenus";
 import { setupRouterGuards } from "./permission";
 
 // 判断是否为开发环境
@@ -36,7 +37,7 @@ const router = createRouter({
       path: "/admin",
       name: "admin",
       component: () => import("@/views/admin/index.vue"),
-      redirect: "/admin/pHome",
+      redirect: HOME_PATH,
       children: [
         {
           path: "pHome",

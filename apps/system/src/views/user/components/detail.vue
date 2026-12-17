@@ -3,44 +3,15 @@ import { ref, onBeforeMount } from "vue";
 import { ElMessage } from "element-plus";
 import { getUserDetail } from "@/api/user";
 import type { UserPayload } from "@/api/user";
-import { getAllRoles } from "@/api/role";
 import type { RoleOption } from "@/api/role";
 import { pItem } from "@Pcomponents";
 
-const props = defineProps({
-  type: {
-    type: String,
-    default: "",
-  },
-  id: {
-    type: Number,
-    default: 0,
-  },
-});
+const props = defineProps<{ type: string; id: number; roles: RoleOption[] }>();
 const detailInfo = ref<UserPayload>({ name: "", avatar: "", username: "", role: "" });
-const roleList = ref<{ label: string; value: string }[]>([]);
 
 onBeforeMount(() => {
-  getRoleList();
-  if (props.type == "view" || props.type == "edit") {
-    getDetailInfo();
-  }
+  if (props.type !== "add") getDetailInfo();
 });
-const getRoleList = () => {
-  getAllRoles()
-    .then((res) => {
-      if (res.code === 200 && res.data) {
-        roleList.value = res.data.map((item: RoleOption) => {
-          return {
-            label: item.name,
-            value: item.role_key,
-          };
-        });
-      } else {
-        ElMessage.error(res.msg || "获取角色列表失败");
-      }
-    });
-};
 const getDetailInfo = () => {
   getUserDetail({ id: props.id })
     .then((res) => {
@@ -94,7 +65,7 @@ defineExpose({
       label="角色"
       :showText="props.type === 'view'"
       :text="
-        roleList.find((item) => item.value == detailInfo.role)?.label ||
+        roles.find(item => item.role_key === detailInfo.role)?.name ||
         detailInfo.role
       "
     >
@@ -104,10 +75,10 @@ defineExpose({
         :disabled="detailInfo.id === 1"
       >
         <el-option
-          v-for="item in roleList"
-          :key="item.value"
-          :label="item.label"
-          :value="item.value"
+          v-for="item in roles"
+          :key="item.role_key"
+          :label="item.name"
+          :value="item.role_key"
         />
       </el-select>
     </p-item>

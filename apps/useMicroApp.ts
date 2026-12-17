@@ -53,5 +53,4 @@ export function useMicroApp() {
     wujie?.bus.$off(BUS_EVENTS.SHARED_STATE_SYNC, handleSharedSync);
     wujie?.bus.$off(BUS_EVENTS.SUBAPP_ROUTE_CHANGE, handleSubappRouteChange);
   });
-  return {};
 }

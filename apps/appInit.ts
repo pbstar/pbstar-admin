@@ -26,8 +26,7 @@ export function createMicroApp(App: Component, useList: Plugin[] = []) {
       locale: zhCn,
     });
 
-    const appPinia = createPinia();
-    app.use(appPinia);
+    app.use(createPinia());
 
     useList.forEach((item) => {
       app.use(item);
@@ -53,6 +52,4 @@ export function createMicroApp(App: Component, useList: Plugin[] = []) {
       </div>
     `;
   }
-
-  return { instance, unmount };
 }

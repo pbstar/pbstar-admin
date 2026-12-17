@@ -13,7 +13,7 @@ import {
 import Detail from "./components/detail.vue";
 import { structure } from "@Passets/utils/array";
 import type { TreeNode } from "@Passets/utils/array";
-import appGroups from "@Passets/constants/apps";
+import { apps, groupApps } from "@Passets/constants/apps";
 
 const typeOptions = [
   { label: "分组", value: "group" },
@@ -23,15 +23,12 @@ const typeOptions = [
 const typeLabelMap: Record<string, string> = { group: "分组", menu: "菜单", button: "按钮" };
 const typeTagMap: Record<string, string> = { group: "info", menu: "primary", button: "warning" };
 
-/** 权限管理左侧应用树节点（group 层仅作分组，app 层附带应用信息） */
+/** 权限管理左侧应用树节点（分组只用于展示） */
 interface AppTreeNode {
   label: string;
   value: string;
   type: "group" | "app";
   children?: AppTreeNode[];
-  name?: string;
-  appKey?: string;
-  icon?: string;
 }
 
 const searchValue = ref<{ name?: string; type?: string }>({});
@@ -40,38 +37,20 @@ const detailType = ref("");
 const detailId = ref<number>(0);
 const isDetail = ref(false);
 const detailRef = ref<InstanceType<typeof Detail> | null>(null);
-const currentNode = ref("");
-const data = ref<AppTreeNode[]>([]);
+const currentNode = ref(apps[0]?.appKey ?? "");
+const data: AppTreeNode[] = Array.from(groupApps(apps), ([group, entries]) => ({
+  label: group,
+  value: `group_${group}`,
+  type: "group",
+  children: entries.map(app => ({ label: app.name, value: app.appKey, type: "app" })),
+}));
 
 onBeforeMount(() => {
-  initTree();
+  if (currentNode.value) initTable();
 });
-const initTree = () => {
-  // 应用列表已改为前端常量维护，按分组转换为树形数组
-  data.value = appGroups.map<AppTreeNode>((group) => ({
-    label: group.group,
-    value: `group_${group.group}`,
-    type: "group",
-    children: group.apps.map<AppTreeNode>((app) => {
-      if (!currentNode.value) {
-        currentNode.value = app.appKey;
-        initTable();
-      }
-      return {
-        label: app.name,
-        value: app.appKey,
-        type: "app",
-        ...app,
-      };
-    }),
-  }));
-};
-const toSearch = () => {
-  initTable();
-};
 const toReset = () => {
   searchValue.value = {};
-  toSearch();
+  initTable();
 };
 const initTable = () => {
   const params: PermissionListParams = {
@@ -169,7 +148,7 @@ const handleNodeClick = (data: AppTreeNode) => {
         />
       </div>
       <div class="permission-list">
-        <p-search @search="toSearch" @reset="toReset">
+        <p-search @search="initTable" @reset="toReset">
           <p-item label="名称">
             <el-input v-model="searchValue.name" placeholder="请输入名称" />
           </p-item>

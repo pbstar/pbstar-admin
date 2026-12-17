@@ -10,7 +10,7 @@ import { usePagedList } from "@Passets/composables/usePagedList";
 import Detail from "./components/detail.vue";
 
 const searchValue = ref<{ name?: string; username?: string; role?: string }>({});
-const roleOptions = ref<{ label: string; value: string }[]>([]);
+const roleOptions = ref<RoleOption[]>([]);
 const { tableData, pagination, loading, initTable, tablePaginationChange, toSearch } =
   usePagedList(page => getUserList({ ...searchValue.value, ...page }));
 const detailType = ref("");
@@ -18,34 +18,17 @@ const detailId = ref<number>(0);
 const isDetail = ref(false);
 const detailRef = ref<InstanceType<typeof Detail> | null>(null);
 
-onMounted(() => {
-  getRoleList();
+onMounted(async () => {
+  const res = await getAllRoles();
+  if (res.code === 200) roleOptions.value = res.data;
+  else ElMessage.error(res.msg || "获取角色列表失败");
 });
 
 const toReset = () => {
   searchValue.value = {};
   toSearch();
 };
-const getRoleList = () => {
-  getAllRoles()
-    .then((res) => {
-      if (res.code === 200 && res.data) {
-        roleOptions.value = res.data.map((item: RoleOption) => {
-          return {
-            label: item.name,
-            value: item.role_key,
-          };
-        });
-      } else {
-        ElMessage.error(res.msg || "获取角色列表失败");
-      }
-    });
-};
-
-const getRoleLabel = (roleKey: string) => {
-  const role = roleOptions.value.find((item) => item.value === roleKey);
-  return role ? role.label : roleKey;
-};
+const getRoleLabel = (key: string) => roleOptions.value.find(role => role.role_key === key)?.name ?? key;
 const handleView = (row: UserItem) => {
   detailType.value = "view";
   detailId.value = row.id;
@@ -111,9 +94,9 @@ const handleSave = () => {
         <el-select v-model="searchValue.role" placeholder="请选择角色">
           <el-option
             v-for="item in roleOptions"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
+            :key="item.role_key"
+            :label="item.name"
+            :value="item.role_key"
           />
         </el-select>
       </p-item>
@@ -173,7 +156,7 @@ const handleSave = () => {
     </p-table>
 
     <p-dialog v-model="isDetail" type="drawer" title="用户" :mode="detailType" @save="handleSave">
-      <Detail :key="`${detailType}-${detailId}`" ref="detailRef" :type="detailType" :id="detailId" />
+      <Detail :key="`${detailType}-${detailId}`" ref="detailRef" :type="detailType" :id="detailId" :roles="roleOptions" />
     </p-dialog>
   </div>
 </template>

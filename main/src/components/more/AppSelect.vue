@@ -1,19 +1,13 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { pIcon } from "@Pcomponents";
-import { useAppsStore, type AppItem } from "@/stores/apps";
+import { useAppsStore } from "@/stores/apps";
+import { groupApps } from "@Passets/constants/apps";
 import AppEntry from "./AppEntry.vue";
 
 const apps = useAppsStore();
 const popover = ref<{ hide(): void }>();
-const groups = computed(() => {
-  const groups = new Map<string, AppItem[]>();
-  for (const app of apps.visibleApps) {
-    if (!groups.has(app.group)) groups.set(app.group, []);
-    groups.get(app.group)!.push(app);
-  }
-  return groups;
-});
+const groups = computed(() => groupApps(apps.visibleApps));
 </script>
 
 <template>

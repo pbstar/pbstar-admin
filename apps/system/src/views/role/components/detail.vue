@@ -6,10 +6,7 @@ import type { PermissionItem } from "@/api/permission";
 import { getRoleDetail } from "@/api/role";
 import type { RolePayload } from "@/api/role";
 import { pItem } from "@Pcomponents";
-import appGroups from "@Passets/constants/apps";
-
-/** 应用列表已改为按分组维护的二级数组，这里展平供权限树逐个应用挂靠 */
-const apps = appGroups.flatMap((group) => group.apps);
+import { apps } from "@Passets/constants/apps";
 
 /** 权限树节点（tree-select 数据，value 为权限 key） */
 interface PermissionTreeNode {

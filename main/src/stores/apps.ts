@@ -4,8 +4,8 @@ import type { LocationQuery } from "vue-router";
 import { filterMenuTree } from "@Passets/utils/permission";
 import type { MenuItem } from "@Passets/utils/permission";
 import useSharedStore from "@Passets/stores/shared";
-import { loadAppMenus } from "@/utils/appMenus";
-import { apps as appList } from "@Passets/constants/apps";
+import { appPath, loadAppMenus } from "@/utils/appMenus";
+import { apps as appList, type AppInfo } from "@Passets/constants/apps";
 
 /** 导航项（菜单/历史记录共用结构，树形，id 为权限 key） */
 export interface NavItem extends MenuItem {
@@ -15,11 +15,7 @@ export interface NavItem extends MenuItem {
 }
 
 /** 应用信息 */
-export interface AppItem {
-  appKey: string;
-  name: string;
-  icon: string;
-  group: string;
+export interface AppItem extends AppInfo {
   navs: NavItem[]; // 扁平化的可见导航项（供按 url 查找的场景使用）
   navsTree: NavItem[]; // 权限过滤后的菜单树（供侧边栏渲染）
 }
@@ -37,7 +33,7 @@ function buildNavs(items: MenuItem[], appKey: string): NavItem[] {
     id: item.key ?? item.name,
     name: item.name,
     icon: item.icon || "",
-    url: item.url ? `/admin/${appKey}?${appKey}=${encodeURIComponent(item.url)}` : null,
+    url: item.url ? appPath(appKey, item.url) : null,
     children: item.children && buildNavs(item.children, appKey),
   }));
 }
@@ -47,15 +43,18 @@ function useAppMenus() {
   let loading: Promise<void> | undefined;
 
   function loadMenus() {
-    if (!loading) {
-      loading = Promise.all(appList.map(async app =>
-        [app.appKey, await loadAppMenus(app.appKey)] as const,
-      )).then(entries => {
-        menus.value = new Map(entries);
-        // 未拉取的可选应用、瞬时加载失败的菜单允许下次重试。
-        if (entries.some(([, items]) => !items.length)) loading = undefined;
-      }).catch(error => { loading = undefined; throw error; });
-    }
+    if (loading) return loading;
+    const missing = appList.filter(app => !menus.value.has(app.appKey));
+    if (!missing.length) return;
+    loading = Promise.all(missing.map(async ({ appKey }) =>
+      [appKey, await loadAppMenus(appKey)] as const,
+    )).then(entries => {
+      const next = new Map(menus.value);
+      for (const [key, items] of entries) {
+        if (items.length) next.set(key, items);
+      }
+      menus.value = next;
+    }).finally(() => { loading = undefined; });
     return loading;
   }
 
@@ -77,7 +76,7 @@ export const useAppsStore = defineStore("apps", () => {
   function hasAppNav(key: string, query: LocationQuery) {
     const path = query[key];
     if (typeof path !== "string") return false;
-    const url = `/admin/${key}?${key}=${encodeURIComponent(path)}`;
+    const url = appPath(key, path);
     return visibleApps.value.find(app => app.appKey === key)?.navs.some(nav => nav.url === url);
   }
 
