@@ -137,6 +137,8 @@ onUnmounted(() => {
   width: 100%;
   height: 100%;
   position: relative;
+  /* 加载遮罩只覆盖子应用，避免挡住顶部应用切换菜单。 */
+  isolation: isolate;
   overflow: hidden;
 }
 
