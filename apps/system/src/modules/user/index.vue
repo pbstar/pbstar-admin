@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { shallowRef, watch, computed, ref, onMounted } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
-import { getUserList, deleteUsers, createUser, updateUser } from "@/api/user";
-import type { UserItem } from "@/api/user";
+import { getUserList, deleteUsers, createUser, updateUser } from "./api";
+import type { UserItem } from "./api";
 import { getAllRoles } from "@/api/role";
 import type { RoleOption } from "@/api/role";
 import { pTable, pSearch, pTitle, pDialog, pItem } from "@Pcomponents";
 import useSharedStore from "@Passets/stores/shared";
 import { hasPermission } from "@Passets/utils/permission";
-import Detail from "./components/detail.vue";
+import Detail from "./detail.vue";
 
 const shared = useSharedStore();
 const actionCount = computed(() => ["user_view", "user_edit", "user_delete"]

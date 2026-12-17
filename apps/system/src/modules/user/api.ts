@@ -5,9 +5,9 @@ import type {
   UserListParams,
   UserOption,
   UserPayload,
-} from "./user.types";
+} from "./types";
 
-export * from "./user.types";
+export * from "./types";
 
 export const getUserList = (data: UserListParams) =>
   request.post<PageResult<UserItem>>({ url: "/system/user/getList", data });

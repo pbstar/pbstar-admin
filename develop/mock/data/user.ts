@@ -1,4 +1,4 @@
-import type { UserItem, UserListParams, UserPayload } from "../../../apps/system/src/api/user.types";
+import type { UserItem, UserListParams, UserPayload } from "../../../apps/system/src/modules/user/types";
 import { ok, fail, paginate, fuzzyFilter, removeByIdList, findById, nextId } from "../utils";
 
 type UserRecord = UserItem & { password: string };

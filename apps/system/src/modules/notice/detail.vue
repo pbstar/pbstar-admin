@@ -3,8 +3,8 @@ import { ref, onBeforeMount } from "vue";
 import { ElMessage } from "element-plus";
 import { getNoticeDetail } from "./api";
 import type { NoticePayload } from "./api";
-import { getAllUsers } from "@/api/user";
-import type { UserOption } from "@/api/user";
+import { getAllUsers } from "@/modules/user/api";
+import type { UserOption } from "@/modules/user/api";
 import { pItem } from "@Pcomponents";
 import { noticeTypeOptions, getNoticeTypeLabel } from "./constants";
 
