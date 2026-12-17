@@ -1,13 +1,14 @@
 import type { Router } from "vue-router";
 import { ElMessage } from "element-plus";
-import { getUserInfo, isFreeLogin, isPublicPath } from "@/utils/auth";
+import { restoreSession, isFreeLogin } from "@/session";
+import { sessionToken } from "@Passets/request/session";
 import { useAppsStore } from "@/stores/apps";
 import useSharedStore from "@Passets/stores/shared";
 
 export function setupRouterGuards(router: Router) {
   router.beforeEach(async to => {
-    if (isPublicPath(to.path)) return true;
-    const token = localStorage.getItem("p_token");
+    if (["/login", "/403"].includes(to.path)) return true;
+    const token = sessionToken();
     if (!isFreeLogin && !token) return "/login";
     if (!to.matched.some(record => record.name === "admin")) return true;
 
@@ -15,10 +16,13 @@ export function setupRouterGuards(router: Router) {
     if (isFreeLogin && !shared.userInfo) {
       shared.setUserInfo({ id: 1, name: "开发用户", username: "dev", avatar: "", role: "admin", permissions: "all" });
     }
-    if (token && !shared.userInfo && !(await getUserInfo(token))) {
-      if (localStorage.getItem("p_token") !== token) return false;
-      localStorage.removeItem("p_token");
-      return "/login";
+    if (token && !shared.userInfo) {
+      const status = await restoreSession(token);
+      if (status === "stale") return sessionToken() ? false : "/login";
+      if (status === "unavailable") {
+        to.meta.loadError = "暂时无法恢复登录，请检查网络后重试";
+        return true;
+      }
     }
     const apps = useAppsStore();
     await apps.loadMenus();

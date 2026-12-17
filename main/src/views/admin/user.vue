@@ -44,8 +44,10 @@ import { updateMyInfo } from "@/api";
 import type { UpdateMyInfoPayload } from "@/api";
 import useSharedStore from "@Passets/stores/shared";
 import { pTitle, pItem } from "@Pcomponents";
-import { logout } from "@/utils/auth";
+import { useRouter } from "vue-router";
+import { logout } from "@/session";
 
+const router = useRouter();
 const sharedStore = useSharedStore();
 const detailInfo = ref<UpdateMyInfoPayload>({ name: "", avatar: "", username: "", password: "" });
 const saving = ref(false);
@@ -58,7 +60,7 @@ const toSave = () => {
     .then((res) => {
       if (res && res.code === 200) {
         ElMessage.success("修改成功，请重新登录");
-        logout();
+        void logout(router);
       } else {
         ElMessage.error(res?.msg || "操作异常");
       }

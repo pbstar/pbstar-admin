@@ -2,16 +2,18 @@
 import { pIcon } from "@Pcomponents";
 import useSharedStore from "@Passets/stores/shared";
 import { logout as requestLogout } from "@/api";
-import { logout } from "@/utils/auth";
+import { useRouter } from "vue-router";
+import { logout } from "@/session";
 import { HOME_PATH } from "@/utils/appMenus";
 import defaultAvatar from "@/assets/imgs/user.png";
 import AppSelect from "../more/AppSelect.vue";
 import NotificationBell from "./NotificationBell.vue";
 
+const router = useRouter();
 const shared = useSharedStore();
 const title = import.meta.env.PUBLIC_TITLE;
 async function signOut() {
-  if ((await requestLogout()).code === 200) logout();
+  if ((await requestLogout()).code === 200) void logout(router);
 }
 </script>
 

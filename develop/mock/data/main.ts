@@ -27,9 +27,8 @@ export function login(data: { username?: string; password?: string }) {
 }
 
 export function loginByToken(_data: unknown, currentUserId: number) {
-  if (!currentUserId) return fail("登录已失效，请重新登录");
   const info = buildUserInfo(currentUserId);
-  if (!info) return fail("登录已失效，请重新登录");
+  if (!info) return { code: 401, msg: "登录已失效，请重新登录", data: null };
   return ok(info);
 }
 

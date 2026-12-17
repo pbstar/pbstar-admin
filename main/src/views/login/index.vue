@@ -3,13 +3,12 @@ import { reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import { ElMessage } from "element-plus";
 import { pVerificationCode } from "@Pcomponents";
-import useSharedStore from "@Passets/stores/shared";
+import { startSession } from "@/session";
 import { login } from "@/api";
 import logo from "@/assets/imgs/logo.svg";
 
 const title = import.meta.env.PUBLIC_TITLE || "PbstarAdmin";
 const year = new Date().getFullYear();
-const shared = useSharedStore();
 const router = useRouter();
 const form = reactive({ username: "", password: "", captcha: "" });
 const submitting = ref(false);
@@ -40,8 +39,7 @@ async function submit() {
   try {
     const { code, data, msg } = await login({ username: form.username, password: form.password });
     if (code !== 200 || !data) return ElMessage.error(msg || "登录失败");
-    localStorage.setItem("p_token", data.token);
-    shared.setUserInfo(data);
+    startSession(data);
     await router.push("/");
     ElMessage.success("登录成功");
   } finally {
