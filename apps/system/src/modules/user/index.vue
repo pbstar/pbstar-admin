@@ -13,6 +13,12 @@ import Detail from "./detail.vue";
 const shared = useSharedStore();
 const actionCount = computed(() => ["user_view", "user_edit", "user_delete"]
   .filter(key => hasPermission(key, shared.userInfo?.permissions)).length);
+const detailType = ref("");
+const detailId = ref(0);
+const isDetail = ref(false);
+const saving = ref(false);
+const detailRef = ref<InstanceType<typeof Detail>>();
+
 const searchValue = ref<{ name?: string; username?: string; role?: string }>({});
 const roleOptions = ref<RoleOption[]>([]);
 const pageNumber = ref(1);
@@ -25,22 +31,20 @@ let sequence = 0;
 async function initTable() {
   const id = ++sequence;
   loading.value = true;
-  try {
-    const res = await getUserList({
-      ...searchValue.value, pageNumber: pageNumber.value, pageSize: pageSize.value,
-    });
-    if (id !== sequence) return;
-    if (res.code !== 200) {
-      tableData.value = [];
-      return ElMessage.error(res.msg || "查询失败");
-    }
-    tableData.value = res.data.list;
-    total.value = res.data.total;
-  } catch {
-    if (id === sequence) tableData.value = [];
-  } finally {
-    if (id === sequence) loading.value = false;
+  const res = await getUserList({
+    ...searchValue.value,
+    pageNumber: pageNumber.value,
+    pageSize: pageSize.value,
+  }).catch(() => null);
+  if (id !== sequence) return;
+  loading.value = false;
+  if (res?.code !== 200) {
+    tableData.value = [];
+    if (res) ElMessage.error(res.msg || "查询失败");
+    return;
   }
+  tableData.value = res.data.list;
+  total.value = res.data.total;
 }
 
 onBeforeMount(initTable);
@@ -52,12 +56,6 @@ function toSearch() {
   else pageNumber.value = 1;
 }
 
-const detailType = ref("");
-const detailId = ref<number>(0);
-const isDetail = ref(false);
-const saving = ref(false);
-const detailRef = ref<InstanceType<typeof Detail> | null>(null);
-
 onMounted(async () => {
   const res = await getAllRoles().catch(() => null);
   if (!res) return;
@@ -65,21 +63,23 @@ onMounted(async () => {
   else ElMessage.error(res.msg || "获取角色列表失败");
 });
 
-const toReset = () => {
+function toReset() {
   searchValue.value = {};
   toSearch();
-};
+}
 const getRoleLabel = (key: string) => roleOptions.value.find(role => role.role_key === key)?.name ?? key;
-const handleView = (row: UserItem) => {
+function handleView(row: UserItem) {
   detailType.value = "view";
   detailId.value = row.id;
   isDetail.value = true;
-};
-const handleEdit = (row: UserItem) => {
+}
+
+function handleEdit(row: UserItem) {
   detailType.value = "edit";
   detailId.value = row.id;
   isDetail.value = true;
-};
+}
+
 async function handleDelete(row: UserItem) {
   const confirmed = await ElMessageBox.confirm("确认删除吗?", "提示", { type: "warning" }).catch(() => false);
   if (!confirmed) return;
@@ -89,34 +89,33 @@ async function handleDelete(row: UserItem) {
   ElMessage.success("删除成功");
   initTable();
 }
-const handleAdd = () => {
+
+function handleAdd() {
   detailType.value = "add";
   detailId.value = 0;
   isDetail.value = true;
-};
+}
+
 async function handleSave() {
   const form = detailRef.value;
   if (saving.value || !form?.ready || !roleOptions.value.length) return;
   const info = form.getFormValue();
   const save = detailType.value === "add" ? createUser : updateUser;
   saving.value = true;
-  try {
-    const res = await save(info).catch(() => null);
-    if (!res) return;
-    if (res.code !== 200) return ElMessage.error(res.msg || "保存失败");
-    ElMessage.success("保存成功");
-    if (detailRef.value === form) isDetail.value = false;
-    initTable();
-  } finally {
-    saving.value = false;
-  }
+  const res = await save(info).catch(() => null);
+  saving.value = false;
+  if (!res) return;
+  if (res.code !== 200) return ElMessage.error(res.msg || "保存失败");
+  ElMessage.success("保存成功");
+  if (detailRef.value === form) isDetail.value = false;
+  initTable();
 }
 </script>
 
 <template>
   <div class="p-list-page">
     <p-title title="用户管理">
-      <el-button v-permission="'user_add'" type="primary" @click="handleAdd()">新增用户</el-button>
+      <el-button v-permission="'user_add'" type="primary" @click="handleAdd">新增用户</el-button>
     </p-title>
 
     <p-search @search="toSearch" @reset="toReset">

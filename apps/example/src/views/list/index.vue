@@ -7,6 +7,12 @@ import { pTable, pSearch, pTitle, pDialog, pItem } from "@Pcomponents";
 import { booleanOptions, sexOptions, getOptionLabel } from "@/constants/options";
 import Detail from "./components/detail.vue";
 
+const isDetail = ref(false);
+const saving = ref(false);
+const detailType = ref("");
+const detailId = ref(0);
+const detailRef = ref<InstanceType<typeof Detail>>();
+
 const searchValue = ref<Omit<PersonListParams, "pageNumber" | "pageSize">>({});
 const pageNumber = ref(1);
 const pageSize = ref(10);
@@ -18,22 +24,20 @@ let sequence = 0;
 async function initTable() {
   const id = ++sequence;
   loading.value = true;
-  try {
-    const res = await getPersonList({
-      ...searchValue.value, pageNumber: pageNumber.value, pageSize: pageSize.value,
-    });
-    if (id !== sequence) return;
-    if (res.code !== 200) {
-      tableData.value = [];
-      return ElMessage.error(res.msg || "查询失败");
-    }
-    tableData.value = res.data.list;
-    total.value = res.data.total;
-  } catch {
-    if (id === sequence) tableData.value = [];
-  } finally {
-    if (id === sequence) loading.value = false;
+  const res = await getPersonList({
+    ...searchValue.value,
+    pageNumber: pageNumber.value,
+    pageSize: pageSize.value,
+  }).catch(() => null);
+  if (id !== sequence) return;
+  loading.value = false;
+  if (res?.code !== 200) {
+    tableData.value = [];
+    if (res) ElMessage.error(res.msg || "查询失败");
+    return;
   }
+  tableData.value = res.data.list;
+  total.value = res.data.total;
 }
 
 onBeforeMount(initTable);
@@ -45,31 +49,30 @@ function toSearch() {
   else pageNumber.value = 1;
 }
 
-const isDetail = ref(false);
-const saving = ref(false);
-const detailType = ref("");
-const detailId = ref(0);
-const detailRef = ref<InstanceType<typeof Detail>>();
 
-const toReset = () => {
+function toReset() {
   searchValue.value = {};
   toSearch();
-};
-const handleAdd = () => {
+}
+
+function handleAdd() {
   detailType.value = "add";
   detailId.value = 0;
   isDetail.value = true;
-};
-const handleView = (row: PersonItem) => {
+}
+
+function handleView(row: PersonItem) {
   detailType.value = "view";
   detailId.value = row.id;
   isDetail.value = true;
-};
-const handleEdit = (row: PersonItem) => {
+}
+
+function handleEdit(row: PersonItem) {
   detailType.value = "edit";
   detailId.value = row.id;
   isDetail.value = true;
-};
+}
+
 async function handleDelete(row: PersonItem) {
   const confirmed = await ElMessageBox.confirm("确认删除吗?", "提示", { type: "warning" }).catch(() => false);
   if (!confirmed) return;
@@ -79,22 +82,20 @@ async function handleDelete(row: PersonItem) {
   ElMessage.success("删除成功");
   initTable();
 }
+
 async function handleSave() {
   const form = detailRef.value;
   if (saving.value || !form?.ready) return;
   const info = form.getFormValue();
   const save = detailType.value === "add" ? createPerson : updatePerson;
   saving.value = true;
-  try {
-    const res = await save(info).catch(() => null);
-    if (!res) return;
-    if (res.code !== 200) return ElMessage.error(res.msg || "保存失败");
-    ElMessage.success("保存成功");
-    if (detailRef.value === form) isDetail.value = false;
-    initTable();
-  } finally {
-    saving.value = false;
-  }
+  const res = await save(info).catch(() => null);
+  saving.value = false;
+  if (!res) return;
+  if (res.code !== 200) return ElMessage.error(res.msg || "保存失败");
+  ElMessage.success("保存成功");
+  if (detailRef.value === form) isDetail.value = false;
+  initTable();
 }
 </script>
 

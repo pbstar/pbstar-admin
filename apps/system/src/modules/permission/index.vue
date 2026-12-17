@@ -3,13 +3,7 @@ import { ref, onBeforeMount, onBeforeUnmount } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { getPermissionList, deletePermissions, createPermission, updatePermission } from "./api";
 import type { PermissionItem } from "./api";
-import {
-  pTable,
-  pSearch,
-  pTitle,
-  pDialog,
-  pItem,
-} from "@Pcomponents";
+import { pTable, pSearch, pTitle, pDialog, pItem } from "@Pcomponents";
 import Detail from "./detail.vue";
 import { structure } from "@Passets/utils/array";
 import type { TreeNode } from "@Passets/utils/array";
@@ -31,13 +25,14 @@ interface AppTreeNode {
   children?: AppTreeNode[];
 }
 
-const searchValue = ref<{ name?: string; type?: string }>({});
-const tableData = ref<TreeNode<PermissionItem>[]>([]);
 const detailType = ref("");
-const detailId = ref<number>(0);
+const detailId = ref(0);
 const isDetail = ref(false);
 const saving = ref(false);
-const detailRef = ref<InstanceType<typeof Detail> | null>(null);
+const detailRef = ref<InstanceType<typeof Detail>>();
+
+const searchValue = ref<{ name?: string; type?: string }>({});
+const tableData = ref<TreeNode<PermissionItem>[]>([]);
 const currentNode = ref(apps[0]?.appKey ?? "");
 const data: AppTreeNode[] = Array.from(groupApps(apps), ([group, entries]) => ({
   label: group,
@@ -49,10 +44,12 @@ const data: AppTreeNode[] = Array.from(groupApps(apps), ([group, entries]) => ({
 let sequence = 0;
 onBeforeMount(initTable);
 onBeforeUnmount(() => { sequence++; });
-const toReset = () => {
+
+function toReset() {
   searchValue.value = {};
   initTable();
-};
+}
+
 async function initTable() {
   const id = ++sequence;
   tableData.value = [];
@@ -62,16 +59,19 @@ async function initTable() {
   if (res.code !== 200) return ElMessage.error(res.msg || "查询失败");
   tableData.value = structure(res.data, "groupId");
 }
-const handleView = (row: PermissionItem) => {
+
+function handleView(row: PermissionItem) {
   detailType.value = "view";
   detailId.value = row.id;
   isDetail.value = true;
-};
-const handleEdit = (row: PermissionItem) => {
+}
+
+function handleEdit(row: PermissionItem) {
   detailType.value = "edit";
   detailId.value = row.id;
   isDetail.value = true;
-};
+}
+
 async function handleDelete(row: PermissionItem) {
   const confirmed = await ElMessageBox.confirm("确认删除吗?", "提示", { type: "warning" }).catch(() => false);
   if (!confirmed) return;
@@ -81,7 +81,8 @@ async function handleDelete(row: PermissionItem) {
   ElMessage.success("删除成功");
   initTable();
 }
-const handleAdd = () => {
+
+function handleAdd() {
   if (!currentNode.value) {
     ElMessage.error("请先选择应用");
     return;
@@ -89,7 +90,8 @@ const handleAdd = () => {
   detailType.value = "add";
   detailId.value = 0;
   isDetail.value = true;
-};
+}
+
 async function handleSave() {
   const form = detailRef.value;
   if (saving.value || !form?.ready) return;
@@ -97,27 +99,25 @@ async function handleSave() {
   if (!info) return;
   const save = detailType.value === "add" ? createPermission : updatePermission;
   saving.value = true;
-  try {
-    const res = await save(info).catch(() => null);
-    if (!res) return;
-    if (res.code !== 200) return ElMessage.error(res.msg || "保存失败");
-    ElMessage.success("保存成功");
-    if (detailRef.value === form) isDetail.value = false;
-    initTable();
-  } finally {
-    saving.value = false;
-  }
+  const res = await save(info).catch(() => null);
+  saving.value = false;
+  if (!res) return;
+  if (res.code !== 200) return ElMessage.error(res.msg || "保存失败");
+  ElMessage.success("保存成功");
+  if (detailRef.value === form) isDetail.value = false;
+  initTable();
 }
-const handleNodeClick = (data: AppTreeNode) => {
+
+function handleNodeClick(data: AppTreeNode) {
   currentNode.value = data.type === "app" ? data.value : "";
   initTable();
-};
+}
 </script>
 
 <template>
   <div class="p-list-page">
     <p-title title="权限管理">
-      <el-button type="primary" @click="handleAdd()">新增权限</el-button>
+      <el-button type="primary" @click="handleAdd">新增权限</el-button>
     </p-title>
 
     <div class="content">

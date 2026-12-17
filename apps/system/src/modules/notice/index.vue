@@ -17,6 +17,12 @@ import Detail from "./detail.vue";
 const shared = useSharedStore();
 const actionCount = computed(() => ["notice_view", "notice_edit", "notice_delete"]
   .filter(key => hasPermission(key, shared.userInfo?.permissions)).length);
+const detailType = ref("");
+const detailId = ref(0);
+const isDetail = ref(false);
+const saving = ref(false);
+const detailRef = ref<InstanceType<typeof Detail>>();
+
 const searchValue = ref<{ title?: string }>({});
 const pageNumber = ref(1);
 const pageSize = ref(10);
@@ -28,22 +34,20 @@ let sequence = 0;
 async function initTable() {
   const id = ++sequence;
   loading.value = true;
-  try {
-    const res = await getNoticeList({
-      ...searchValue.value, pageNumber: pageNumber.value, pageSize: pageSize.value,
-    });
-    if (id !== sequence) return;
-    if (res.code !== 200) {
-      tableData.value = [];
-      return ElMessage.error(res.msg || "查询失败");
-    }
-    tableData.value = res.data.list;
-    total.value = res.data.total;
-  } catch {
-    if (id === sequence) tableData.value = [];
-  } finally {
-    if (id === sequence) loading.value = false;
+  const res = await getNoticeList({
+    ...searchValue.value,
+    pageNumber: pageNumber.value,
+    pageSize: pageSize.value,
+  }).catch(() => null);
+  if (id !== sequence) return;
+  loading.value = false;
+  if (res?.code !== 200) {
+    tableData.value = [];
+    if (res) ElMessage.error(res.msg || "查询失败");
+    return;
   }
+  tableData.value = res.data.list;
+  total.value = res.data.total;
 }
 
 onBeforeMount(initTable);
@@ -55,26 +59,23 @@ function toSearch() {
   else pageNumber.value = 1;
 }
 
-const detailType = ref("");
-const detailId = ref<number>(0);
-const isDetail = ref(false);
-const saving = ref(false);
-const detailRef = ref<InstanceType<typeof Detail> | null>(null);
-
-const toReset = () => {
+function toReset() {
   searchValue.value = {};
   toSearch();
-};
-const handleView = (row: NoticeItem) => {
+}
+
+function handleView(row: NoticeItem) {
   detailType.value = "view";
   detailId.value = row.id;
   isDetail.value = true;
-};
-const handleEdit = (row: NoticeItem) => {
+}
+
+function handleEdit(row: NoticeItem) {
   detailType.value = "edit";
   detailId.value = row.id;
   isDetail.value = true;
-};
+}
+
 async function handleDelete(row: NoticeItem) {
   const confirmed = await ElMessageBox.confirm("确认删除吗?", "提示", { type: "warning" }).catch(() => false);
   if (!confirmed) return;
@@ -84,11 +85,13 @@ async function handleDelete(row: NoticeItem) {
   ElMessage.success("删除成功");
   initTable();
 }
-const handleAdd = () => {
+
+function handleAdd() {
   detailType.value = "add";
   detailId.value = 0;
   isDetail.value = true;
-};
+}
+
 async function handleSave() {
   const form = detailRef.value;
   if (saving.value || !form?.ready) return;
@@ -97,16 +100,13 @@ async function handleSave() {
   if (!info.receiverIds.length) return ElMessage.warning("请选择接收人");
   const save = detailType.value === "add" ? createNotice : updateNotice;
   saving.value = true;
-  try {
-    const res = await save(info).catch(() => null);
-    if (!res) return;
-    if (res.code !== 200) return ElMessage.error(res.msg || "保存失败");
-    ElMessage.success("保存成功");
-    if (detailRef.value === form) isDetail.value = false;
-    initTable();
-  } finally {
-    saving.value = false;
-  }
+  const res = await save(info).catch(() => null);
+  saving.value = false;
+  if (!res) return;
+  if (res.code !== 200) return ElMessage.error(res.msg || "保存失败");
+  ElMessage.success("保存成功");
+  if (detailRef.value === form) isDetail.value = false;
+  initTable();
 }
 </script>
 

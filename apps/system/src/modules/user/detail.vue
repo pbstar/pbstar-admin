@@ -9,14 +9,13 @@ import { pItem } from "@Pcomponents";
 const props = defineProps<{ type: string; id: number; roles: RoleOption[] }>();
 const detailInfo = ref<UserPayload>({ name: "", avatar: "", username: "", role: "" });
 
-const ready = ref(false);
+const ready = ref(props.type === "add");
 onBeforeMount(async () => {
-  const res = props.type === "add" ? null : await getUserDetail({ id: props.id }).catch(() => null);
-  if (!res && props.type !== "add") return;
-  if (res) {
-    if (res.code !== 200 || res.data?.id !== props.id) return ElMessage.error(res.msg || "加载详情失败");
-    detailInfo.value = res.data;
-  }
+  if (ready.value) return;
+  const res = await getUserDetail({ id: props.id }).catch(() => null);
+  if (!res) return;
+  if (res.code !== 200 || res.data?.id !== props.id) return ElMessage.error(res.msg || "加载详情失败");
+  detailInfo.value = res.data;
   ready.value = true;
 });
 
