@@ -4,7 +4,7 @@ declare module "*.vue" {
   export default component;
 }
 
-/** 自定义环境变量（构建期注入，见 .env.* 与 rsbuild loadEnv） */
+/** Rsbuild 在构建时注入的环境变量，见 .env.example */
 interface ImportMetaEnv {
   readonly PUBLIC_TITLE?: string;
   readonly PUBLIC_FREE_LOGIN?: string;

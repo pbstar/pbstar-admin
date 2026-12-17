@@ -7,7 +7,7 @@ import { startSession } from "@/session";
 import { login } from "@/api";
 import logo from "@/assets/imgs/logo.svg";
 
-const title = import.meta.env.PUBLIC_TITLE || "PbstarAdmin";
+const title = import.meta.env.PUBLIC_TITLE;
 const year = new Date().getFullYear();
 const router = useRouter();
 const form = reactive({ username: "", password: "", captcha: "" });

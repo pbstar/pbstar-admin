@@ -16,7 +16,7 @@
 
 ## 快速开始
 
-需要 Node.js ≥ 20.19 和 pnpm ≥ 9.15。首次检出时一并拉取外部子模块。
+需要 Node.js `^20.19.0 || >=22.12.0` 和 pnpm ≥ 9.15。首次检出时一并拉取外部子模块。
 
 ```bash
 git clone --recurse-submodules https://github.com/pbstar/pbstar-admin.git

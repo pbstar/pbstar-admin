@@ -21,8 +21,8 @@
     "vue-router": "^5.2.0"
   },
   "devDependencies": {
-    "@rsbuild/core": "^2.2.1",
-    "@rsbuild/plugin-sass": "^2.0.1",
+    "@rsbuild/core": "^2.3.10",
+    "@rsbuild/plugin-sass": "^2.1.0",
     "@rsbuild/plugin-vue": "^2.0.1",
     "@types/node": "^22.20.1",
     "dayjs": "^1.11.21",
@@ -32,7 +32,7 @@
     "vue-tsc": "^3.3.9"
   },
   "engines": {
-    "node": ">=20.19.0",
+    "node": "^20.19.0 || >=22.12.0",
     "pnpm": ">=9.15.0"
   },
   "packageManager": "pnpm@9.15.0",
