@@ -3,7 +3,7 @@ import { ElButton, ElEmpty, ElInput, ElMessage, ElOption, ElRadio, ElRadioGroup,
 import { computed, ref, onBeforeMount } from "vue";
 import { getPermissionList, getPermissionDetail, type PermissionPayload } from "@/api/permission";
 import { permissionTypes } from "@/constants/permission";
-import { pItem } from "@Pcomponents";
+import { PItem } from "@Pcomponents";
 
 const props = defineProps<{ type: "add" | "edit" | "view"; id: number; appKey: string }>();
 const view = computed(() => props.type === "view");

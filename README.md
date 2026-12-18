@@ -38,4 +38,10 @@ cp .env.example .env.development
 | `pnpm run create` | 用同一份模板创建内部或外部应用。外部应用需提供空仓库或仅含 README 的 Git 仓库。 |
 | `pnpm run add` / `pnpm run remove` | 为选定的工作区工程添加或移除依赖。 |
 
+## 命名约定
+
+- 目录和文件名用小写连字符（kebab-case）。共享组件放在 `组件名/index.vue`，如 `components/p-title/index.vue`；主应用和子应用的组件按菜单或业务模块分类，放在 `大分类/组件名.vue`。
+- JavaScript 中的组件名用大驼峰（PascalCase），如 `import { PTitle } from "@Pcomponents"`。模板中 `el-`、`p-` 开头的组件用小写连字符（如 `<el-button>`、`<p-title>`），其他组件用大驼峰（如 `<AppHeader>`、`<Bell>`）。
+- 常量沿用大写下划线，如 `HOME_PATH`；其他变量、函数、属性和类型一般用小驼峰（camelCase）。
+
 灵感来源：[vue-vben-admin](https://github.com/vbenjs/vue-vben-admin)、[Geeker-Admin](https://github.com/HalseySpicy/Geeker-Admin)、[gi-demo](https://github.com/lin-97/gi-demo)、[teek-design-vue3](https://github.com/Kele-Bingtang/teek-design-vue3)。

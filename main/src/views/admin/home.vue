@@ -2,11 +2,11 @@
 import { ElEmpty, ElIcon } from "element-plus";
 import { Avatar, DataAnalysis, Grid, User } from "@element-plus/icons-vue";
 import { ref, onMounted } from "vue";
-import { pTitle } from "@Pcomponents";
+import { PTitle } from "@Pcomponents";
 import { getDashboardStats, type DashboardStats } from "@/api";
 import { useAppsStore } from "@/navigation/apps";
 import { apps as appList } from "@Passets/constants/apps";
-import AppEntry from "@/components/AppEntry.vue";
+import AppEntry from "@/components/header/app-entry.vue";
 
 const apps = useAppsStore();
 const totals = ref<DashboardStats>();

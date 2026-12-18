@@ -3,7 +3,7 @@ import { ElButton, ElEmpty, ElInput, ElOption, ElSelect, vLoading } from "elemen
 import { computed, ref, onBeforeMount } from "vue";
 import { getNoticeDetail, type NoticePayload } from "@/api/notice";
 import { getAllUsers, type UserOption } from "@/api/user";
-import { pItem } from "@Pcomponents";
+import { PItem } from "@Pcomponents";
 import { noticeTypes } from "@/constants/notice";
 
 const props = defineProps<{ type: "add" | "edit" | "view"; id: number }>();

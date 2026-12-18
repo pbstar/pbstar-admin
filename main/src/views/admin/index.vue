@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import AppHeader from "@/components/AppHeader.vue";
-import SideNav from "@/components/SideNav.vue";
-import HistoryTabs from "@/components/HistoryTabs.vue";
+import AppHeader from "@/components/header/app-header.vue";
+import SideNav from "@/components/sidebar/side-nav.vue";
+import HistoryTabs from "@/components/tabs/history-tabs.vue";
 </script>
 
 <template>

@@ -3,7 +3,7 @@ import { ElButton, ElEmpty, ElInput, ElTreeSelect, vLoading } from "element-plus
 import { computed, ref, onBeforeMount } from "vue";
 import { getPermissionList, type PermissionItem } from "@/api/permission";
 import { getRoleDetail, type RoleItem, type RolePayload } from "@/api/role";
-import { pItem } from "@Pcomponents";
+import { PItem } from "@Pcomponents";
 import { permissionRows } from "@/permissions";
 import { apps } from "@Passets/constants/apps";
 

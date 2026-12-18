@@ -10,7 +10,7 @@ import {
   type NoticeItem,
   type NoticeFilters,
 } from "@/api/notice";
-import { pTable, pSearch, pTitle, pDrawer, pItem } from "@Pcomponents";
+import { PTable, PSearch, PTitle, PDrawer, PItem } from "@Pcomponents";
 import { noticeTypes } from "@/constants/notice";
 import { can } from "@/permissions";
 import Detail from "./detail.vue";

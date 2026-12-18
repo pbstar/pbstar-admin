@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { PieChart } from "@element-plus/icons-vue";
-import { pTitle } from "@Pcomponents";
-import Chart from "@/components/Chart.vue";
+import { PTitle } from "@Pcomponents";
+import Chart from "@/components/charts/chart.vue";
 import { days, counts, sources } from "@/constants/charts";
 
 const color = ["#2563eb", "#14b8a6", "#f59e0b", "#8b5cf6", "#64b5f6"];

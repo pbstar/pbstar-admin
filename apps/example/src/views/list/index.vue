@@ -10,7 +10,7 @@ import {
   type PersonItem,
   type PersonFilters,
 } from "@/api/person";
-import { pTable, pSearch, pTitle, pDrawer, pDialog, pItem } from "@Pcomponents";
+import { PTable, PSearch, PTitle, PDrawer, PDialog, PItem } from "@Pcomponents";
 import { booleanOptions, sexOptions, getOptionLabel } from "@/constants/person";
 import Detail from "./detail.vue";
 

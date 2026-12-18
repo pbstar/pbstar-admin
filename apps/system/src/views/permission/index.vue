@@ -10,7 +10,7 @@ import {
   type PermissionItem,
   type PermissionListParams,
 } from "@/api/permission";
-import { pTable, pSearch, pTitle, pDrawer, pItem } from "@Pcomponents";
+import { PTable, PSearch, PTitle, PDrawer, PItem } from "@Pcomponents";
 import { permissionTypes } from "@/constants/permission";
 import Detail from "./detail.vue";
 import { permissionRows, type PermissionRow } from "@/permissions";

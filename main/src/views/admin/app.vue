@@ -2,8 +2,8 @@
 import { nextTick, onBeforeUnmount, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { destroyApp, startApp } from "wujie";
-import LayoutLoading from "@/components/LayoutLoading.vue";
-import AppLoadError from "@/components/AppLoadError.vue";
+import LayoutLoading from "@/components/layout/layout-loading.vue";
+import AppLoadError from "@/components/layout/app-load-error.vue";
 import { can, expireSession } from "@/session";
 import { appPath } from "@/navigation/menus";
 

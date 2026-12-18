@@ -3,7 +3,7 @@ import { ElButton, ElEmpty, ElInput, ElOption, ElSelect, vLoading } from "elemen
 import { computed, onBeforeMount, ref } from "vue";
 import { getUserDetail, type UserPayload } from "@/api/user";
 import type { RoleOption } from "@/api/role";
-import { pItem } from "@Pcomponents";
+import { PItem } from "@Pcomponents";
 
 const props = defineProps<{ type: "add" | "edit" | "view"; id: number; roles: RoleOption[] }>();
 const view = computed(() => props.type === "view");

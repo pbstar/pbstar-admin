@@ -2,7 +2,7 @@
 import { ElButton, ElInput, ElMessage } from "element-plus";
 import { reactive, ref } from "vue";
 import { useRouter } from "vue-router";
-import Captcha from "./Captcha.vue";
+import Captcha from "@/components/login/captcha.vue";
 import { startSession } from "@/session";
 import { login } from "@/api";
 import logo from "@/assets/imgs/logo.svg";

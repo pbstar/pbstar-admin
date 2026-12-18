@@ -11,7 +11,7 @@ import {
   type UserFilters,
 } from "@/api/user";
 import { getAllRoles, type RoleOption } from "@/api/role";
-import { pTable, pSearch, pTitle, pDrawer, pItem } from "@Pcomponents";
+import { PTable, PSearch, PTitle, PDrawer, PItem } from "@Pcomponents";
 import { can } from "@/permissions";
 import Detail from "./detail.vue";
 

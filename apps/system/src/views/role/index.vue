@@ -10,7 +10,7 @@ import {
   type RoleItem,
   type RoleFilters,
 } from "@/api/role";
-import { pTable, pSearch, pTitle, pDrawer, pItem } from "@Pcomponents";
+import { PTable, PSearch, PTitle, PDrawer, PItem } from "@Pcomponents";
 import { can } from "@/permissions";
 import Detail from "./detail.vue";
 

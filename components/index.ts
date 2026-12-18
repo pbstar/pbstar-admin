@@ -1,6 +1,6 @@
-export { default as pDialog } from "./PDialog.vue";
-export { default as pDrawer } from "./PDrawer.vue";
-export { default as pItem } from "./PItem.vue";
-export { default as pSearch } from "./PSearch.vue";
-export { default as pTable } from "./PTable.vue";
-export { default as pTitle } from "./PTitle.vue";
+export { default as PDialog } from "./p-dialog/index.vue";
+export { default as PDrawer } from "./p-drawer/index.vue";
+export { default as PItem } from "./p-item/index.vue";
+export { default as PSearch } from "./p-search/index.vue";
+export { default as PTable } from "./p-table/index.vue";
+export { default as PTitle } from "./p-title/index.vue";

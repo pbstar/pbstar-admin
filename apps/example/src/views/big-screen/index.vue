@@ -2,7 +2,7 @@
 import { ref, onMounted, onBeforeUnmount } from "vue";
 import { createFitView, type FitViewController } from "fitview";
 import { graphic } from "echarts/core";
-import Chart from "@/components/Chart.vue";
+import Chart from "@/components/charts/chart.vue";
 import { days, counts, sources } from "@/constants/charts";
 
 const fitviewRef = ref<HTMLElement>();

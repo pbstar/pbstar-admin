@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ElButton, ElEmpty } from "element-plus";
 import { ArrowLeft, User } from "@element-plus/icons-vue";
-import { pTitle } from "@Pcomponents";
+import { PTitle } from "@Pcomponents";
 import Detail from "../detail.vue";
 
 const { query } = defineProps<{ query?: PageQuery }>();

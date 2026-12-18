@@ -6,8 +6,8 @@ import { useRouter } from "vue-router";
 import { logout, userInfo } from "@/session";
 import { HOME_PATH } from "@/navigation/menus";
 import defaultAvatar from "@/assets/imgs/user.png";
-import AppSelect from "./AppSelect.vue";
-import NotificationBell from "./NotificationBell.vue";
+import AppSelect from "./app-select.vue";
+import NotificationBell from "./notification-bell.vue";
 
 const router = useRouter();
 const title = import.meta.env.PUBLIC_TITLE;

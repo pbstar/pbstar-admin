@@ -2,7 +2,7 @@
 import { ElButton, ElEmpty, ElInput, ElInputNumber, ElOption, ElSelect, vLoading } from "element-plus";
 import { computed, ref, onBeforeMount } from "vue";
 import { getPersonDetail, type PersonPayload } from "@/api/person";
-import { pItem } from "@Pcomponents";
+import { PItem } from "@Pcomponents";
 import { booleanOptions, ethnicOptions, sexOptions, getOptionLabel } from "@/constants/person";
 
 const props = defineProps<{ type: "add" | "edit" | "view"; id: number }>();

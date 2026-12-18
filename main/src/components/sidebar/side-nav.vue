@@ -4,7 +4,7 @@ import { Expand, Fold } from "@element-plus/icons-vue";
 import { computed, ref } from "vue";
 import { useAppsStore } from "@/navigation/apps";
 import { HOME_PATH } from "@/navigation/menus";
-import MenuTree from "./MenuTree.vue";
+import MenuTree from "./menu-tree.vue";
 
 const apps = useAppsStore();
 const collapsed = ref(false);

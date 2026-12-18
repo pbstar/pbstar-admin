@@ -11,9 +11,9 @@
 | 接口、请求参数和返回类型 | [api/user.ts](system/src/api/user.ts) · [api/role.ts](system/src/api/role.ts) · [api/permission.ts](system/src/api/permission.ts) · [api/notice.ts](system/src/api/notice.ts) · [api/person.ts](example/src/api/person.ts) |
 | 页面、增删改查和分页 | [views/notice/index.vue](system/src/views/notice/index.vue) · [views/notice/detail.vue](system/src/views/notice/detail.vue) |
 | 列表和表单共用的选项 | [constants/notice.ts](system/src/constants/notice.ts) · [constants/permission.ts](system/src/constants/permission.ts) · [constants/person.ts](example/src/constants/person.ts) |
-| 应用内复用的组件 | [components/Chart.vue](example/src/components/Chart.vue) |
+| 应用内复用的组件 | [components/charts/chart.vue](example/src/components/charts/chart.vue) |
 
-组件在使用它的 Vue 文件里按需导入。例如从 `element-plus` 导入 `ElInput` 和 `vLoading`，从 `@Pcomponents` 导入 `pItem`。中文语言和样式由入口统一设置。
+组件在使用它的 Vue 文件里按需导入。例如从 `element-plus` 导入 `ElInput` 和 `vLoading`，从 `@Pcomponents` 导入 `PItem`。中文语言和样式由入口统一设置。目录和文件名用小写连字符：共享组件放在 `组件名/index.vue`，主应用和子应用的组件按分类放在 `大分类/组件名.vue`。JS 中的组件名用大驼峰；模板中 `el-`、`p-` 开头的组件用小写连字符，其他组件用大驼峰；其他变量和函数用小驼峰。
 
 跨页面使用接口时，直接从对应业务文件导入。例如通知表单从用户接口获取接收人。
 
@@ -28,7 +28,7 @@ import { getAllUsers, type UserOption } from "@/api/user";
 | 应用 | 页面源码 |
 | --- | --- |
 | [system 菜单](system/src/menus.json) | [用户管理](system/src/views/user/index.vue) · [角色管理](system/src/views/role/index.vue) · [权限管理](system/src/views/permission/index.vue) · [通知管理](system/src/views/notice/index.vue) |
-| [example 菜单](example/src/menus.json) | [用户列表](example/src/views/list/index.vue) · [用户详情](example/src/views/list/detail/index.vue) · [图表](example/src/views/echarts/index.vue) · [数据大屏](example/src/views/bigScreen/index.vue) · [Markdown 编辑器](example/src/views/editorMd/index.vue) · [富文本编辑器](example/src/views/editorRt/index.vue) |
+| [example 菜单](example/src/menus.json) | [用户列表](example/src/views/list/index.vue) · [用户详情](example/src/views/list/detail/index.vue) · [图表](example/src/views/echarts/index.vue) · [数据大屏](example/src/views/big-screen/index.vue) · [Markdown 编辑器](example/src/views/editor-md/index.vue) · [富文本编辑器](example/src/views/editor-rt/index.vue) |
 | out-app | [列表](https://github.com/pbstar/pbstar-admin-out-app/blob/v0.6.x/src/views/list/index.vue)（与 CLI 模板相同的空列表） |
 
 ## 改一个列表
@@ -37,7 +37,7 @@ import { getAllUsers, type UserOption } from "@/api/user";
 
 1. 改字段时，先看[通知接口和类型](system/src/api/notice.ts)，再看[表单](system/src/views/notice/detail.vue)中的初值和详情回填。
 2. 列表通过 `detailTitles` 指定各操作的标题，在 `#footer` 里设置按钮和保存状态。表单就绪后，`handleSave` 调用 `getFormValue()` 取值，校验后提交，成功后关闭抽屉并刷新列表。
-3. 本地联调时核对后端返回的字段。字段需要在顶栏显示时，再改[铃铛](../main/src/components/NotificationBell.vue)和[我的通知接口](../main/src/api/notice.ts)。
+3. 本地联调时核对后端返回的字段。字段需要在顶栏显示时，再改[铃铛](../main/src/components/header/notification-bell.vue)和[我的通知接口](../main/src/api/notice.ts)。
 
 ## 新增一个页面
 

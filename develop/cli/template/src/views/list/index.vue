@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ElEmpty } from "element-plus";
 import { Tickets } from "@element-plus/icons-vue";
-import { pTitle } from "@Pcomponents";
+import { PTitle } from "@Pcomponents";
 </script>
 
 <template>

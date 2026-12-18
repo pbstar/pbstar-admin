@@ -2,9 +2,9 @@ import { validateMenus, menuPages } from "./menus";
 import { spawn } from "child_process";
 import path from "node:path";
 import { mkdtempSync, rmSync } from "node:fs";
-import { copyTemplate } from "./copyTemplate";
+import { copyTemplate } from "./copy-template";
 import apps from "../../apps/apps.json" with { type: "json" };
-import { root as ROOT, templateDir, validateRegistry, validateEntries, availableApps } from "./registry";
+import { root, templateDir, validateRegistry, validateEntries, availableApps } from "./registry";
 import { banner, ok, fail } from "./ui";
 
 banner("类型检查");
@@ -13,7 +13,7 @@ validateRegistry(apps);
 validateEntries(templateDir);
 const available = availableApps(apps);
 for (const { appKey } of available) {
-  validateEntries(path.join(ROOT, "apps", appKey));
+  validateEntries(path.join(root, "apps", appKey));
   targets.push(`apps/${appKey}/tsconfig.json`);
 }
 validateMenus(available);
@@ -24,7 +24,7 @@ const runCheck = (
 ): Promise<number | null> =>
   new Promise((resolve) => {
     const child = spawn("vue-tsc", ["-p", tsconfig, "--noEmit"], {
-      cwd: ROOT,
+      cwd: root,
       shell: process.platform === "win32",
     });
     let output = "";
@@ -41,7 +41,7 @@ const runCheck = (
   });
 
 // 模板的相对引用以 apps 下的生成目录为准，直接检查模板源码会解析到错误路径。
-const sample = mkdtempSync(path.join(ROOT, "apps/.check-"));
+const sample = mkdtempSync(path.join(root, "apps/.check-"));
 async function checkAll() {
   try {
     copyTemplate(sample, "sample", false);

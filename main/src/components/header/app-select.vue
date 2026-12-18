@@ -5,7 +5,7 @@ import { computed, ref } from "vue";
 import { useAppsStore } from "@/navigation/apps";
 import { navIcon } from "@/navigation/icons";
 import { groupApps } from "@Passets/constants/apps";
-import AppEntry from "./AppEntry.vue";
+import AppEntry from "./app-entry.vue";
 
 const apps = useAppsStore();
 const popover = ref<{ hide(): void }>();

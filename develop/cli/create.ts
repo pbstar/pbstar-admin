@@ -3,9 +3,9 @@ import { input, select } from "@inquirer/prompts";
 import { navIcons } from "../../main/src/navigation/icons";
 import { closeSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync,
   renameSync, rmSync, writeFileSync } from "node:fs";
-import { copyTemplate } from "./copyTemplate";
+import { copyTemplate } from "./copy-template";
 import { join } from "node:path";
-import { cloneExternal, prepareExternal, registerExternal, undoRegistration } from "./registerExternal";
+import { cloneExternal, prepareExternal, registerExternal, undoRegistration } from "./register-external";
 import { root, templateDir, validKey, validateEntries, validateRegistry, type AppRecord } from "./registry";
 import { accent, banner, fail, info, ok, theme } from "./ui";
 

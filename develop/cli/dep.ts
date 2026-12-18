@@ -1,5 +1,5 @@
 import { execFileSync } from "child_process";
-import { root as ROOT } from "./registry";
+import { root } from "./registry";
 import { input, select } from "@inquirer/prompts";
 import { program } from "commander";
 import apps from "../../apps/apps.json" with { type: "json" };
@@ -35,7 +35,7 @@ const handleDep = async (mode: "add" | "remove") => {
     const pnpm = process.env.npm_execpath;
     if (!pnpm) throw Error("请通过 pnpm run 启动依赖管理命令");
     const jsEntry = /\.(?:cjs|mjs|js)$/i.test(pnpm);
-    execFileSync(jsEntry ? process.execPath : pnpm, jsEntry ? [pnpm, ...args] : args, { stdio: "inherit", cwd: ROOT });
+    execFileSync(jsEntry ? process.execPath : pnpm, jsEntry ? [pnpm, ...args] : args, { stdio: "inherit", cwd: root });
     ok(isAdd ? "已添加依赖" : "已移除依赖");
   } catch (err) {
     fail(err instanceof Error ? err.message : String(err));

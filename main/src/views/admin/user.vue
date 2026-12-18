@@ -4,7 +4,7 @@ import { User } from "@element-plus/icons-vue";
 import { ref } from "vue";
 import { useRouter } from "vue-router";
 import { updateMyInfo } from "@/api";
-import { pTitle, pItem } from "@Pcomponents";
+import { PTitle, PItem } from "@Pcomponents";
 import { logout, userInfo } from "@/session";
 import defaultAvatar from "@/assets/imgs/user.png";
 
