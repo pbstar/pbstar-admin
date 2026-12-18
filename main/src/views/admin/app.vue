@@ -86,7 +86,11 @@ async function syncRoute() {
     // Mermaid 的全局构建依赖原生脚本作用域，交给 iframe 直接加载。
     plugins: [{ jsIgnores: [/^https:\/\/unpkg\.com\/mermaid@[\d.]+\/dist\/mermaid\.min\.js$/] }],
     props: mountProps(id),
-    loadError: (_url, error) => onError(error),
+    loadError(url, error) {
+      // 编辑器的可选 CDN 资源离线时，仍允许编辑和预览普通 Markdown。
+      if (navigate && key === "example" && url.startsWith("https://unpkg.com/")) return;
+      onError(error);
+    },
   }).catch(onError);
 }
 
