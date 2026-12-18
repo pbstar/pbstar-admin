@@ -1,4 +1,6 @@
 import { execFileSync, spawn, spawnSync } from "node:child_process";
+import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
 import { checkbox } from "@inquirer/prompts";
 import { program } from "commander";
 import apps from "../../apps/apps.json" with { type: "json" };
@@ -11,6 +13,12 @@ const entries = [{ appKey: "main", name: "主应用", devPort: 8800 }, ...apps];
 const ports = new Map(entries.map(app => [app.appKey, app.devPort]));
 const isWin = process.platform === "win32";
 type Mode = "dev" | "build";
+
+// Windows 经 shell 启动会丢失 IPC 通道，直接由 Node 执行 Rsbuild 入口，避免 cmd.exe 包装。
+const rsbuildBin = join(
+  dirname(createRequire(join(root, "package.json")).resolve("@rsbuild/core/package.json")),
+  "bin/rsbuild.js",
+);
 
 function reportStartup(pending: Set<string>, key: string, time: number | null) {
   if (!pending.size) return;
@@ -28,8 +36,8 @@ function startDevServers(keys: string[]) {
   const children = keys.map(key => {
     const args = ["dev", "--environment", key, "--port", String(ports.get(key)), "--log-level", "warn"];
     if (keys.length === 1 && key === "main") args.push("--open");
-    const child = spawn("rsbuild", args, {
-      stdio: ["inherit", "inherit", "inherit", "ipc"], cwd: root, shell: isWin,
+    const child = spawn(process.execPath, [rsbuildBin, ...args], {
+      stdio: ["inherit", "inherit", "inherit", "ipc"], cwd: root,
       env: { ...process.env, PBSTAR_DEV_APP: key },
     });
     child.on("message", (time: number | null) => reportStartup(pending, key, time));
@@ -95,8 +103,8 @@ async function run(mode: Mode, value?: string) {
   targets.forEach(validateReleaseApp);
   validateMenus(targets);
   for (const key of keys) {
-    execFileSync("rsbuild", ["build", "--environment", key, "--log-level", "warn"], {
-      stdio: "inherit", cwd: root, shell: isWin,
+    execFileSync(process.execPath, [rsbuildBin, "build", "--environment", key, "--log-level", "warn"], {
+      stdio: "inherit", cwd: root,
     });
   }
   ok(`已构建 ${keys.length} 个应用`);
