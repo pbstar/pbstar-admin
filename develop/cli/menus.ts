@@ -3,9 +3,9 @@ import { join } from "node:path";
 import type { MenuItem } from "../../assets/constants/apps";
 import { root, type AppRecord } from "./registry";
 
-export type Page = { appKey: string; key: string; url: string; name: string };
+type Page = { key: string; name: string };
 
-export function menuPages(appKey: string, dir: string, keys = new Set<string>()): Page[] {
+export function menuPages(dir: string, keys = new Set<string>()): Page[] {
   const file = join(dir, "src/menus.json");
   const items: MenuItem[] = JSON.parse(readFileSync(file, "utf8"));
   if (!Array.isArray(items)) throw Error(`${file} 须为菜单数组`);
@@ -24,7 +24,7 @@ export function menuPages(appKey: string, dir: string, keys = new Set<string>())
     if (!statSync(page, { throwIfNoEntry: false })?.isFile()) throw Error(`${file} 缺少页面 ${page}`);
     keys.add(key);
     paths.set(url, item);
-    return [{ appKey, name, key, url }];
+    return [{ name, key }];
   }
   const pages = items.flatMap(visit);
   for (const { name, activeMenu } of paths.values()) {
@@ -35,7 +35,7 @@ export function menuPages(appKey: string, dir: string, keys = new Set<string>())
   return pages;
 }
 
-export function catalog(apps: AppRecord[]) {
+export function validateMenus(apps: AppRecord[]) {
   const keys = new Set<string>();
-  return apps.flatMap(({ appKey }) => menuPages(appKey, join(root, "apps", appKey), keys));
+  for (const { appKey } of apps) menuPages(join(root, "apps", appKey), keys);
 }

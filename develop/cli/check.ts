@@ -1,12 +1,11 @@
-import { catalog, menuPages } from "./menus";
-import { missingPages } from "./permissions";
+import { validateMenus, menuPages } from "./menus";
 import { spawn } from "child_process";
 import path from "node:path";
 import { mkdtempSync, rmSync } from "node:fs";
 import { copyTemplate } from "./copyTemplate";
 import apps from "../../apps/apps.json" with { type: "json" };
 import { root as ROOT, templateDir, validateRegistry, validateEntries, availableApps } from "./registry";
-import { banner, ok, fail, warn } from "./ui";
+import { banner, ok, fail } from "./ui";
 
 banner("类型检查");
 const targets = ["main/tsconfig.json", "develop/tsconfig.json"];
@@ -17,7 +16,7 @@ for (const { appKey } of available) {
   validateEntries(path.join(ROOT, "apps", appKey));
   targets.push(`apps/${appKey}/tsconfig.json`);
 }
-for (const page of missingPages(catalog(available))) warn(`Mock 种子未登记 ${page.appKey} / ${page.key}`);
+validateMenus(available);
 
 /** 跑单个工程的类型检查，输出按完成顺序打印，避免并行交错难读 */
 const runCheck = (
@@ -46,7 +45,7 @@ const sample = mkdtempSync(path.join(ROOT, "apps/.check-"));
 async function checkAll() {
   try {
     copyTemplate(sample, "sample", false);
-    menuPages("sample", sample);
+    menuPages(sample);
     targets.push(path.join(sample, "tsconfig.json"));
     return await Promise.all(targets.map(runCheck));
   } finally {

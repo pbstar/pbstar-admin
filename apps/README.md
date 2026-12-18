@@ -1,6 +1,6 @@
 # 子应用开发
 
-所有子应用共用[启动入口](main.ts)、菜单格式和页面目录。在主仓库根目录运行 `pnpm run dev --apps system,example`，按需替换应用名，从[主应用](http://localhost:8800)登录。
+所有子应用共用[启动入口](main.ts)、菜单格式和页面目录。先按[快速开始](../README.md#快速开始)连接后端，再在主仓库根目录运行 `pnpm run dev --apps system,example`，按需替换应用名，从[主应用](http://localhost:8800)登录。
 
 ## 代码放在哪里
 
@@ -35,7 +35,7 @@ import { getAllUsers, type UserOption } from "@/api/user";
 
 1. 改字段时，先看[通知接口和类型](system/src/api/notice.ts)，再看[表单](system/src/views/notice/detail.vue)中的初值和详情回填。
 2. 表单就绪后，列表的 `handleSave` 调用 `getFormValue()` 取值，校验后调用 `createNotice` 或 `updateNotice`，成功后关闭抽屉并刷新列表。
-3. 本地联调时同步检查 [Mock 数据](../develop/mock/data/notice.ts)。字段需要在顶栏显示时，再改[铃铛](../main/src/components/layout/NotificationBell.vue)和[我的通知接口](../main/src/api/notice.ts)。
+3. 本地联调时核对后端返回的字段。字段需要在顶栏显示时，再改[铃铛](../main/src/components/layout/NotificationBell.vue)和[我的通知接口](../main/src/api/notice.ts)。
 
 ## 新增一个页面
 
@@ -43,7 +43,7 @@ import { getAllUsers, type UserOption } from "@/api/user";
 
 1. 在 [system/src/menus.json](system/src/menus.json) 的数组里加入下面的菜单。页面权限键全局唯一，路径在应用内唯一。分组用 `children`，不填路径。
 2. 创建 `system/src/views/department/index.vue`。路径支持多级目录，例如 `/hr/department` 对应 `src/views/hr/department/index.vue`。保存后在主仓库根目录运行 `pnpm run check`。
-3. 在权限管理里登记菜单并给目标角色授权，重新登录验证。使用 Mock 时可先停服运行 `pnpm run mock:sync` 补齐本地菜单。
+3. 在权限管理里选择对应应用，创建或选择分组，登记与菜单 `key` 一致的权限，再给目标角色授权并重新登录。
 
 ```json
 {"key":"system_department","name":"部门管理","url":"/department","icon":"OfficeBuilding"}
@@ -62,7 +62,7 @@ import { getAllUsers, type UserOption } from "@/api/user";
 ]
 ```
 
-- `hidden: true` 从侧栏和应用入口隐藏页面，仍按自己的 `key` 鉴权。旧 Mock 快照需停服运行 `pnpm run mock:sync`，再为需要查看详情的角色授权 `example_list_detail` 并重新登录。
+- `hidden: true` 从侧栏和应用入口隐藏页面，仍按自己的 `key` 鉴权。需要查看详情的角色应有 `example_list_detail` 权限。
 - `activeMenu` 指向本应用内要高亮的可见页面。它只控制高亮，不授予权限。这两个字段都写在页面上。
 - [列表页](example/src/views/list/index.vue)通过 `window.$wujie!.props.openPage("/list/detail", { id: row.id })` 跳转。[详情页](example/src/views/list/detail/index.vue)用 `defineProps<{ query?: PageQuery }>()` 接收参数。地址如 `/admin/example?example=%2Flist%2Fdetail&id=1`，其中 `example` 是应用保留的路径参数。
 

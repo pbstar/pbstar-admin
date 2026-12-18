@@ -7,8 +7,6 @@ declare module "*.vue" {
 /** Rsbuild 在构建时注入的环境变量，见 .env.example */
 interface ImportMetaEnv {
   readonly PUBLIC_TITLE?: string;
-  readonly PUBLIC_FREE_LOGIN?: string;
-  readonly PUBLIC_MOCK?: string;
   readonly PUBLIC_API_BASE_URL?: string;
 }
 

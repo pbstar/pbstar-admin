@@ -13,7 +13,6 @@ export type LoginResult = UserInfo & { token: string };
 
 export interface DashboardStats {
   userCount: number;
-  appCount: number;
   roleCount: number;
 }
 

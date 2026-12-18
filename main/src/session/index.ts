@@ -4,8 +4,6 @@ import { ElMessage } from "element-plus";
 import { isCurrentSession, newVersion, sessionToken, sessionVersion } from "@Passets/request/session";
 import { loginByToken, type LoginResult, type UserInfo } from "@/api";
 
-export const isFreeLogin = import.meta.env.DEV && import.meta.env.PUBLIC_FREE_LOGIN === "T";
-
 export const userInfo = shallowRef<UserInfo | null>(null);
 const permissions = computed(() => new Set(userInfo.value?.permissions?.split(",").map(item => item.trim())));
 

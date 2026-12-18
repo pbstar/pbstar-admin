@@ -4,6 +4,6 @@
     "lib": ["ES2023"],
     "types": ["node"]
   },
-  "include": ["cli/**/*", "plugins/**/*", "mock/**/*", "../rsbuild.config.ts"],
+  "include": ["cli/**/*", "plugins/**/*", "../rsbuild.config.ts"],
   "exclude": ["cli/template"]
 }

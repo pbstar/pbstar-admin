@@ -50,7 +50,7 @@ function createApp(options: Awaited<ReturnType<typeof readOptions>>, url: string
     }
     copyTemplate(target, appKey, !!url);
     validateEntries(target);
-    const pages = menuPages(appKey, target);
+    const pages = menuPages(target);
     if (external) {
       registering = true;
       registerExternal(url, external);
@@ -82,7 +82,7 @@ async function registerApp(url: string, source: string) {
     throw error;
   }
   info(`运行 ${accent("pnpm install")} 安装依赖，发布前填写 proUrl`);
-  info(`使用 Mock 时，停服后运行 ${accent("pnpm mock:sync")}，再手动配置角色授权`);
+  info("在权限管理中登记菜单，再为角色授权");
 }
 
 async function main() {

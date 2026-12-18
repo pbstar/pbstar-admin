@@ -12,7 +12,8 @@
 | 查找业务页面、接口和示例，新增菜单或接入应用 | [apps · 子应用](apps/README.md) |
 | 调整搜索栏、表格、表单或抽屉 | [components · 共享组件](components/README.md) |
 | 改公共请求配置、会话处理或全局样式 | [assets · 请求与样式](assets/README.md) |
-| 加 Mock 接口、改脚手架或排查构建 | [develop · 开发工具](develop/README.md) |
+| 改脚手架、代理或排查构建 | [develop · 开发工具](develop/README.md) |
+| 启动或替换后端、迁移 JSON 数据 | [backend · 独立后端](backend/README.md) |
 
 ## 快速开始
 
@@ -25,13 +26,15 @@ pnpm install
 cp .env.example .env.development
 ```
 
-在 `.env.development` 中设置 `PUBLIC_MOCK=T`，运行 `pnpm run dev --apps all`，从 [localhost:8800](http://localhost:8800) 登录。连接真实后端时设置 `PUBLIC_MOCK=F` 和 `PUBLIC_API_BASE_URL`。本地数据的保存和重置见[开发工具](develop/README.md)。
+在项目根目录打开两个终端。
+
+1. 运行 `node backend/server.js` 启动本地演示服务。业务接口允许匿名读写，请勿对公网开放。已有后端时，直接把 `.env.development` 的 `PUBLIC_API_BASE_URL` 改成对应地址即可。
+2. 运行 `pnpm run dev --apps all`，打开 [localhost:8800](http://localhost:8800)。本地演示账号为 `admin`、`common`、`user`，初始密码均为 `123456`。
 
 | 命令 | 用途 |
 | --- | --- |
 | `pnpm run dev` / `pnpm run build` | 交互选择应用。传 `--apps system,example` 指定目标，传 `--apps all` 选择全部。 |
-| `pnpm run check` | 校验应用、菜单和 Mock 权限。检查主应用、构建配置、开发工具、已检出子应用及临时生成的模板。 |
-| `pnpm run mock:sync` | 停服后给本地快照补齐菜单和缺少的分组，保留已有记录和授权。使用独立文件时沿用相同的 `PBSTAR_MOCK_FILE`。 |
+| `pnpm run check` | 校验应用和菜单，检查主应用、构建配置、开发工具、已检出子应用及临时生成的模板。 |
 | `pnpm run create` | 用同一份模板创建内部或外部应用。外部应用需提供空仓库或仅含 README 的 Git 仓库。 |
 | `pnpm run add` / `pnpm run remove` | 为选定的工作区工程添加或移除依赖。 |
 

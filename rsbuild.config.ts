@@ -1,21 +1,11 @@
 import { defineConfig, type EnvironmentConfig, type RsbuildPluginAPI } from "@rsbuild/core";
 import { pluginVue } from "@rsbuild/plugin-vue";
 import { pluginSass } from "@rsbuild/plugin-sass";
-import { mockMiddleware } from "./develop/mock/middleware";
 import { distZipPlugin } from "./develop/plugins/distZipPlugin";
 import apps from "./apps/apps.json" with { type: "json" };
 
-const {
-  PUBLIC_TITLE,
-  PUBLIC_MOCK,
-  PUBLIC_FREE_LOGIN,
-  PUBLIC_API_BASE_URL,
-  PBSTAR_DEV_APP,
-} = process.env;
+const { PUBLIC_TITLE, PUBLIC_API_BASE_URL, PBSTAR_DEV_APP } = process.env;
 const title = PUBLIC_TITLE || "PbstarAdmin";
-const mock = PUBLIC_MOCK === "T";
-const proxyToMain = mock && PBSTAR_DEV_APP && PBSTAR_DEV_APP !== "main";
-const target = proxyToMain ? "http://localhost:8800" : PUBLIC_API_BASE_URL;
 
 const mainConfig: EnvironmentConfig = {
   html: {
@@ -66,16 +56,11 @@ export default defineConfig({
     // 主应用按登记端口加载子应用，端口被占用时不能自动顺延。
     strictPort: true,
     printUrls: false,
-    setup: ({ action, environments, server }) => {
-      if (action === "dev" && mock && environments.main) {
-        server.middlewares.use(mockMiddleware(PUBLIC_FREE_LOGIN === "T"));
-      }
-    },
-    proxy: target
+    proxy: PUBLIC_API_BASE_URL
       ? {
           "/api": {
-            target,
-            pathRewrite: proxyToMain ? undefined : { "^/api": "" },
+            target: PUBLIC_API_BASE_URL,
+            pathRewrite: { "^/api": "" },
             changeOrigin: true,
           },
         }

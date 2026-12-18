@@ -3,6 +3,7 @@ import { ref, onMounted } from "vue";
 import { pIcon, pTitle } from "@Pcomponents";
 import { getDashboardStats, type DashboardStats } from "@/api";
 import { useAppsStore } from "@/navigation/apps";
+import { apps as appList } from "@Passets/constants/apps";
 import AppEntry from "@/components/more/AppEntry.vue";
 
 const apps = useAppsStore();
@@ -25,7 +26,7 @@ onMounted(async () => {
     <dl class="metrics">
       <div v-for="metric in metrics" :key="metric.key" class="metric">
         <dt><p-icon :name="metric.icon" />{{ metric.label }}</dt>
-        <dd>{{ totals?.[metric.key] ?? "—" }}</dd>
+        <dd>{{ metric.key === "appCount" ? appList.length : totals?.[metric.key] ?? "—" }}</dd>
       </div>
     </dl>
     <section aria-labelledby="my-apps">

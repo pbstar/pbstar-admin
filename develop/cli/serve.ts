@@ -3,7 +3,7 @@ import { checkbox } from "@inquirer/prompts";
 import { program } from "commander";
 import apps from "../../apps/apps.json" with { type: "json" };
 import { root, validateRegistry, availableApps, validateReleaseApp } from "./registry";
-import { catalog } from "./menus";
+import { validateMenus } from "./menus";
 import { accent, banner, dim, fail, ok, row, theme, warn } from "./ui";
 
 validateRegistry(apps);
@@ -93,7 +93,7 @@ async function run(mode: Mode, value?: string) {
 
   const targets = keys.includes("main") ? apps : selected;
   targets.forEach(validateReleaseApp);
-  catalog(targets);
+  validateMenus(targets);
   for (const key of keys) {
     execFileSync("rsbuild", ["build", "--environment", key, "--log-level", "warn"], {
       stdio: "inherit", cwd: root, shell: isWin,

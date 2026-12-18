@@ -9,8 +9,7 @@
     "add": "pnpm --silent --filter develop run add",
     "remove": "pnpm --silent --filter develop run remove",
     "build": "pnpm --silent --filter develop run build",
-    "check": "pnpm --silent --filter develop run check",
-    "mock:sync": "node --import tsx develop/cli/syncPermissions.ts"
+    "check": "pnpm --silent --filter develop run check"
   },
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.2",
