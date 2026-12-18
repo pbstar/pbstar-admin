@@ -1,10 +1,6 @@
-// 基础组件
-export { default as pDialog } from "./base/p-dialog/index.vue";
-export { default as pIcon } from "./base/p-icon/index.vue";
-export { default as pItem } from "./base/p-item/index.vue";
-export { default as pSearch } from "./base/p-search/index.vue";
-export { default as pTable } from "./base/p-table/index.vue";
-export { default as pTitle } from "./base/p-title/index.vue";
-
-// 扩展组件
-export { default as pVerificationCode } from "./more/p-verificationCode/index.vue";
+export { default as pDialog } from "./PDialog.vue";
+export { default as pDrawer } from "./PDrawer.vue";
+export { default as pItem } from "./PItem.vue";
+export { default as pSearch } from "./PSearch.vue";
+export { default as pTable } from "./PTable.vue";
+export { default as pTitle } from "./PTitle.vue";

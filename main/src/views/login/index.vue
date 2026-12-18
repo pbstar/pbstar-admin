@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import { ElButton, ElInput, ElMessage } from "element-plus";
 import { reactive, ref } from "vue";
 import { useRouter } from "vue-router";
-import { ElMessage } from "element-plus";
-import { pVerificationCode } from "@Pcomponents";
+import Captcha from "./Captcha.vue";
 import { startSession } from "@/session";
 import { login } from "@/api";
 import logo from "@/assets/imgs/logo.svg";
@@ -63,9 +63,9 @@ async function submit() {
             autocomplete="current-password" placeholder="请输入密码" show-password />
           <label for="login-captcha">验证码</label>
           <div class="captcha">
-            <el-input id="login-captcha" v-model="form.captcha" name="captcha" inputmode="numeric"
+            <el-input id="login-captcha" v-model="form.captcha" name="captcha" inputmode="numeric" maxlength="4"
               autocomplete="off" placeholder="请输入图中数字" />
-            <p-verification-code identify-codes="23456789" @change-code="code = $event" />
+            <Captcha @change="code = $event; form.captcha = ''" />
           </div>
           <el-button class="submit" type="primary" native-type="submit" :loading="submitting">登录</el-button>
           <div class="demo" role="group" aria-label="填充演示账号">
@@ -88,8 +88,8 @@ async function submit() {
   gap: var(--space-5);
   min-height: 100dvh;
   padding: clamp(24px, 6vh, 64px) 16px var(--space-5);
-  color: var(--c-text);
-  background: radial-gradient(ellipse at 50% 30%, #fff, transparent 65%), var(--c-bg-box);
+  color: var(--text);
+  background: radial-gradient(ellipse at 50% 30%, var(--surface), transparent 65%), var(--background);
 }
 .login-panel {
   align-self: center;
@@ -97,9 +97,9 @@ async function submit() {
   grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
   width: min(100%, 1024px);
   overflow: hidden;
-  border: 1px solid var(--c-border);
-  border-radius: 18px;
-  background: var(--c-bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
   box-shadow: 0 14px 50px -24px #23345233;
 }
 .login-panel::before {
@@ -107,10 +107,10 @@ async function submit() {
   background: #dce8f3 url("@/assets/imgs/login-workspace.jpg") 12% center / cover no-repeat;
 }
 .access { padding: clamp(32px, 4.5vw, 64px); }
-.identity { display: flex; align-items: center; gap: 9px; font-size: 17px; font-weight: 600; }
+.identity { display: flex; align-items: center; gap: var(--space-2); font-size: 17px; font-weight: 600; }
 h1 { margin: var(--space-6) 0 var(--space-5); font-size: 26px; font-weight: 650; line-height: 1.25; }
 .login-form { display: grid; }
-label { margin-bottom: 7px; font-size: var(--font-size-sm); font-weight: 550; }
+label { margin-bottom: var(--space-2); font-size: var(--font-size-sm); font-weight: 550; }
 label:not(:first-of-type) { margin-top: var(--space-4); }
 .login-form :deep(.el-input__wrapper) { height: 42px; border-radius: var(--radius-md); }
 .captcha { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); }
@@ -122,8 +122,8 @@ label:not(:first-of-type) { margin-top: var(--space-4); }
   gap: 4px 8px;
   margin-top: var(--space-5);
   padding-top: var(--space-4);
-  border-top: 1px solid var(--c-border);
-  color: var(--c-text2);
+  border-top: 1px solid var(--border);
+  color: var(--text-secondary);
   font-size: var(--font-size-xs);
 }
 .demo span { margin-right: auto; }
@@ -131,12 +131,12 @@ label:not(:first-of-type) { margin-top: var(--space-4); }
   padding: 4px 2px;
   background: transparent;
   border: 0;
-  color: var(--c-text3);
+  color: var(--primary-text);
   font: inherit;
   cursor: pointer;
 }
 .demo button:hover { text-decoration: underline; }
-footer { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 12px; color: var(--c-text2); font-size: var(--font-size-xs); }
+footer { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 12px; color: var(--text-secondary); font-size: var(--font-size-xs); }
 @media (max-width: 740px) {
   .login-panel { grid-template-columns: 1fr; max-width: 424px; }
   .login-panel::before { display: none; }

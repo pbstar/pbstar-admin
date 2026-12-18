@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { pIcon } from "@Pcomponents";
+import { ElDropdown, ElDropdownItem, ElDropdownMenu, ElIcon } from "element-plus";
+import { ArrowDown } from "@element-plus/icons-vue";
 import { logout as requestLogout } from "@/api";
 import { useRouter } from "vue-router";
 import { logout, userInfo } from "@/session";
 import { HOME_PATH } from "@/navigation/menus";
 import defaultAvatar from "@/assets/imgs/user.png";
-import AppSelect from "../more/AppSelect.vue";
+import AppSelect from "./AppSelect.vue";
 import NotificationBell from "./NotificationBell.vue";
 
 const router = useRouter();
@@ -28,7 +29,7 @@ async function signOut() {
         <button class="header-action userBox" type="button" aria-label="账户菜单">
           <img :src="userInfo?.avatar || defaultAvatar" alt="" width="28" height="28" />
           <span>{{ userInfo?.name || '管理员' }}</span>
-          <p-icon name="ArrowDown" size="12" />
+          <el-icon size="12"><ArrowDown /></el-icon>
         </button>
         <template #dropdown>
           <el-dropdown-menu>
@@ -46,33 +47,35 @@ async function signOut() {
 .topbar {
   padding: 0 var(--space-4);
   gap: var(--space-3);
-  background: var(--c-bg);
-  border-bottom: 1px solid var(--c-border);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
 }
 .brand {
   gap: var(--space-2);
   padding-right: var(--space-4);
-  border-right: 1px solid var(--c-border);
-  color: var(--c-text);
+  border-right: 1px solid var(--border);
+  color: var(--text);
   font-size: var(--font-size-xl);
   font-weight: 650;
   text-decoration: none;
 }
 .account { margin-left: auto; gap: var(--space-3); }
 .topbar :deep(.header-action) {
-  height: 34px;
+  height: 36px;
+  background: transparent;
+  transition: background-color .15s, color .15s;
   gap: var(--space-2);
   padding: 0 var(--space-2);
   border: 0;
   border-radius: var(--radius-sm);
-  color: var(--c-text);
+  color: var(--text);
   font: inherit;
   font-size: var(--font-size-sm);
   cursor: pointer;
 }
-.topbar :deep(.header-action:hover) { color: var(--c-text3); background: var(--c-menu-active-bg); }
-.userBox { background: transparent; }
-.userBox img { border-radius: 50%; }
+.topbar :deep(.header-action:is(:hover, [aria-expanded="true"])) { color: var(--primary-text); background: var(--primary-bg); }
+.userBox span { max-width: 10em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.userBox img { object-fit: cover; border-radius: 50%; }
 @media (max-width: 620px) {
   .brand span, .userBox span { display: none; }
   .topbar, .account { gap: var(--space-1); }

@@ -38,6 +38,7 @@ const router = createRouter({
         {
           path: "pUser",
           name: "admin_pUser",
+          meta: { pageTitle: "个人资料" },
           component: () => import("@/views/admin/user.vue"),
         },
         ...appsRouter,
@@ -46,13 +47,13 @@ const router = createRouter({
     {
       path: "/403",
       name: "403",
-      component: () => import("@Pcomponents/page/error.vue"),
+      component: () => import("@/views/error.vue"),
       props: { code: "403" },
     },
     {
       path: "/:pathMatch(.*)*",
       name: "notFound",
-      component: () => import("@Pcomponents/page/error.vue"),
+      component: () => import("@/views/error.vue"),
     },
   ],
 });

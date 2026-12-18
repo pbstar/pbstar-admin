@@ -2,8 +2,8 @@
 import { nextTick, onBeforeUnmount, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { destroyApp, startApp } from "wujie";
-import LayoutLoading from "@/components/layout/LayoutLoading.vue";
-import AppLoadError from "@/components/layout/AppLoadError.vue";
+import LayoutLoading from "@/components/LayoutLoading.vue";
+import AppLoadError from "@/components/AppLoadError.vue";
 import { can, expireSession } from "@/session";
 import { appPath } from "@/navigation/menus";
 
@@ -109,7 +109,7 @@ onBeforeUnmount(() => {
   </div>
 </template>
 
-<style scoped lang="scss">
+<style scoped>
 .subapp-container {
   width: 100%;
   height: 100%;

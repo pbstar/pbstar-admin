@@ -1,85 +1,36 @@
-/* 基础样式 */
-@import "./color.css";
+@import "./variables.css";
 @import "./element.css";
 
-/* 全局布局 */
-html,
-body,
-#root {
-  width: 100%;
-  height: 100%;
-}
+html, body, #root { width: 100%; height: 100%; }
+#root { overflow: auto; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body, button, input, textarea, select { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; }
+body { color: var(--text); }
+:where(button, a):focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-thumb { background: #c4cdd9; border-radius: var(--radius-sm); }
 
-body {
-  position: relative;
+.p-page, .p-list-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: 20px;
+  min-width: 0;
+  background: var(--surface);
 }
-
-#root {
-  overflow-y: auto;
-}
-
-/* 全局重置 */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
-}
-
-/* 字体设置 */
-*,
-*::before,
-*::after {
-  font-family:
-    PingFangSC,
-    PingFang SC,
-    Microsoft YaHei,
-    sans-serif;
-}
-
-/* 滚动条样式 */
-div::-webkit-scrollbar {
-  width: 6px;
-  height: 4px;
-}
-
-div::-webkit-scrollbar-thumb {
-  border-radius: 2px;
-  background: var(--c-scrollbar-thumb);
-}
-
-div::-webkit-scrollbar-track {
-  border-radius: 2px;
-  background: var(--c-scrollbar-track);
-}
-
-/* 列表中只有表格滚动；字段排列由所在区域统一选择。 */
+.p-page { min-height: 100%; }
 .p-list-page {
   container: list-page / inline-size;
   height: 100%;
-  min-height: 0;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-2) var(--space-4) var(--space-3);
-  background: var(--c-bg);
+  padding-bottom: var(--space-4);
 }
-.p-list-page > .pagination { flex: none; justify-content: flex-end; }
-.p-list-page > .pagination .el-pagination__total { margin-right: auto; }
+.p-list-page > .el-pagination {
+  flex: none;
+  justify-content: flex-end;
+  font-variant-numeric: tabular-nums;
+}
+.p-list-page .el-pagination__total { margin-right: auto; }
 @container list-page (max-width: 850px) {
-  .p-list-page > .pagination .el-pagination__jump { display: none; }
+  .p-list-page .el-pagination__jump { display: none; }
 }
-
-.p-form-fields {
-  --field-direction: column;
-  --field-gap: 6px;
-  --field-label-height: auto;
-  --field-label-align: flex-start;
-  --field-label-width: auto;
-  display: grid;
-  gap: var(--space-4);
-}
-
-button:focus-visible { outline: 2px solid var(--c-bg-theme); outline-offset: -2px; }
+.p-form-fields { display: grid; gap: 20px; }

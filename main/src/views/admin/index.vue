@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import AppHeader from "@/components/layout/AppHeader.vue";
-import SideNav from "@/components/layout/SideNav.vue";
-import HistoryTabs from "@/components/layout/HistoryTabs.vue";
+import AppHeader from "@/components/AppHeader.vue";
+import SideNav from "@/components/SideNav.vue";
+import HistoryTabs from "@/components/HistoryTabs.vue";
 </script>
 
 <template>
@@ -20,7 +20,7 @@ import HistoryTabs from "@/components/layout/HistoryTabs.vue";
   height: 100dvh;
   display: grid;
   grid-template: var(--header-height) minmax(0, 1fr) / auto minmax(0, 1fr);
-  background: var(--c-bg-box);
+  background: var(--background);
 }
 .workspace-header { grid-column: 1 / -1; }
 .work-area {

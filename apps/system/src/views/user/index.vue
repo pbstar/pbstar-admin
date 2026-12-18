@@ -1,107 +1,99 @@
 <script setup lang="ts">
-import { shallowRef, onBeforeMount, onBeforeUnmount, ref, onMounted } from "vue";
-import { ElMessage, ElMessageBox } from "element-plus";
+import { ElAvatar, ElButton, ElInput, ElMessage, ElMessageBox, ElOption, ElPagination, ElSelect, ElTableColumn } from "element-plus";
+import { Plus, User } from "@element-plus/icons-vue";
+import { onBeforeUnmount, ref, shallowRef, watch } from "vue";
 import {
   getUserList,
-  deleteUsers,
   createUser,
   updateUser,
+  deleteUsers,
   type UserItem,
   type UserFilters,
 } from "@/api/user";
 import { getAllRoles, type RoleOption } from "@/api/role";
-import { pTable, pSearch, pTitle, pDialog, pItem } from "@Pcomponents";
+import { pTable, pSearch, pTitle, pDrawer, pItem } from "@Pcomponents";
 import { can } from "@/permissions";
 import Detail from "./detail.vue";
 
+const Column = ElTableColumn<UserItem>;
+const roles = ref<RoleOption[]>([]);
 const actionCount = ["user_view", "user_edit", "user_delete"].filter(can).length;
-const detailType = ref<"add" | "edit" | "view">("add");
+const detailTitles = { add: "新增用户", edit: "编辑用户", view: "用户详情" };
+const detailType = ref<keyof typeof detailTitles>("add");
 const detailId = ref(0);
 const isDetail = ref(false);
 const saving = ref(false);
 const detailRef = ref<InstanceType<typeof Detail>>();
 
 const searchValue = ref<UserFilters>({});
-const roleOptions = ref<RoleOption[]>([]);
 const pageNumber = ref(1);
 const pageSize = ref(10);
 const total = ref(0);
 const tableData = shallowRef<UserItem[]>([]);
 const loading = ref(false);
+const error = ref("");
 let sequence = 0;
 
 async function initTable() {
   const id = ++sequence;
   loading.value = true;
-  const res = await getUserList({
-    ...searchValue.value,
-    pageNumber: pageNumber.value,
-    pageSize: pageSize.value,
-  }).catch(() => null);
+  const [res, options] = await Promise.all([
+    getUserList({ ...searchValue.value, pageNumber: pageNumber.value, pageSize: pageSize.value }),
+    roles.value.length ? null : getAllRoles(),
+  ]).catch(() => [null, null] as const);
   if (id !== sequence) return;
   loading.value = false;
-  if (res?.code !== 200) {
+  if (res?.code !== 200 || (options && options.code !== 200)) {
     tableData.value = [];
-    if (res) ElMessage.error(res.msg || "查询失败");
+    total.value = 0;
+    error.value = res?.code === 200 ? "加载角色失败" : res?.msg || "查询失败";
     return;
   }
+  if (options) roles.value = options.data;
+  error.value = "";
   tableData.value = res.data.list;
   total.value = res.data.total;
 }
 
-onBeforeMount(initTable);
+watch([pageNumber, pageSize], initTable, { immediate: true });
 onBeforeUnmount(() => { sequence++; });
 
-// 跨页搜索由分页器在页码更新后触发查询。
 function toSearch() {
   if (pageNumber.value === 1) initTable();
   else pageNumber.value = 1;
 }
 
-onMounted(async () => {
-  const res = await getAllRoles().catch(() => null);
-  if (!res) return;
-  if (res.code === 200) roleOptions.value = res.data;
-  else ElMessage.error(res.msg || "获取角色列表失败");
-});
-
 function toReset() {
   searchValue.value = {};
   toSearch();
 }
-const getRoleLabel = (key: string) => roleOptions.value.find(role => role.role_key === key)?.name ?? key;
-function handleView(row: UserItem) {
-  detailType.value = "view";
-  detailId.value = row.id;
-  isDetail.value = true;
-}
 
-function handleEdit(row: UserItem) {
-  detailType.value = "edit";
-  detailId.value = row.id;
+function openDetail(mode: typeof detailType.value, id = 0) {
+  detailType.value = mode;
+  detailId.value = id;
   isDetail.value = true;
 }
 
 async function handleDelete(row: UserItem) {
-  const confirmed = await ElMessageBox.confirm("确认删除吗?", "提示", { type: "warning" }).catch(() => false);
+  const confirmed = await ElMessageBox.confirm(`确定删除「${row.name}」吗？`, "确认删除", {
+    type: "warning", confirmButtonText: "删除", confirmButtonClass: "el-button--danger",
+  }).catch(() => false);
   if (!confirmed) return;
   const res = await deleteUsers([row.id]).catch(() => null);
   if (!res) return;
   if (res.code !== 200) return ElMessage.error(res.msg || "删除失败");
   ElMessage.success("删除成功");
-  initTable();
-}
-
-function handleAdd() {
-  detailType.value = "add";
-  detailId.value = 0;
-  isDetail.value = true;
+  if (tableData.value.length === 1 && pageNumber.value > 1) pageNumber.value--;
+  else initTable();
 }
 
 async function handleSave() {
   const form = detailRef.value;
-  if (saving.value || !form?.ready || !roleOptions.value.length) return;
+  if (saving.value || !form?.ready) return;
   const info = form.getFormValue();
+  if (!info.name.trim() || !info.username.trim()) return ElMessage.warning("请填写姓名和账号");
+  if (detailType.value === "add" && !info.password) return ElMessage.warning("请输入密码");
+  if (!info.role) return ElMessage.warning("请选择角色");
   const save = detailType.value === "add" ? createUser : updateUser;
   saving.value = true;
   const res = await save(info).catch(() => null);
@@ -116,25 +108,20 @@ async function handleSave() {
 
 <template>
   <div class="p-list-page">
-    <p-title title="用户管理">
-      <el-button v-if="can('user_add')" type="primary" @click="handleAdd">新增用户</el-button>
+    <p-title title="用户管理" :icon="User">
+      <el-button v-if="can('user_add')" :disabled="!roles.length" type="primary" :icon="Plus" @click="openDetail('add')">新增用户</el-button>
     </p-title>
 
     <p-search @search="toSearch" @reset="toReset">
       <p-item label="姓名">
-        <el-input v-model="searchValue.name" placeholder="请输入姓名" />
+        <el-input v-model="searchValue.name" placeholder="请输入姓名" clearable />
       </p-item>
       <p-item label="账号">
-        <el-input v-model="searchValue.username" placeholder="请输入账号" />
+        <el-input v-model="searchValue.username" placeholder="请输入账号" clearable />
       </p-item>
       <p-item label="角色">
-        <el-select v-model="searchValue.role" placeholder="请选择角色">
-          <el-option
-            v-for="item in roleOptions"
-            :key="item.role_key"
-            :label="item.name"
-            :value="item.role_key"
-          />
+        <el-select v-model="searchValue.role" placeholder="请选择角色" clearable>
+          <el-option v-for="item in roles" :key="item.role_key" :label="item.name" :value="item.role_key" />
         </el-select>
       </p-item>
     </p-search>
@@ -142,66 +129,41 @@ async function handleSave() {
     <p-table
       :data="tableData"
       :index-offset="(pageNumber - 1) * pageSize"
-      :loading="loading"
+      :loading="loading" :error="error" @retry="initTable"
     >
-      <el-table-column prop="name" label="姓名" />
-      <el-table-column prop="avatar" label="头像">
+      <Column prop="name" label="姓名" min-width="150">
         <template #default="{ row }">
-          <div style="display: flex">
-            <img
-              style="width: 26px; height: 26px; border-radius: 50%"
-              v-if="row.avatar"
-              :src="row.avatar"
-              alt=""
-            />
-          </div>
+          <el-avatar :src="row.avatar" :size="22">{{ row.name.slice(0, 1) }}</el-avatar>{{ row.name }}
         </template>
-      </el-table-column>
-      <el-table-column prop="username" label="账号" />
-      <el-table-column prop="role" label="角色">
+      </Column>
+      <Column prop="username" label="账号" />
+      <Column prop="role" label="角色">
+        <template #default="{ row }">{{ roles.find(role => role.role_key === row.role)?.name ?? row.role }}</template>
+      </Column>
+      <Column v-if="actionCount" label="操作" fixed="right" :width="24 + 38 * actionCount">
         <template #default="{ row }">
-          {{ getRoleLabel(row.role) }}
+          <el-button v-if="can('user_view')" link type="primary" @click="openDetail('view', row.id)">查看</el-button>
+          <el-button v-if="can('user_edit')" link type="primary" @click="openDetail('edit', row.id)">编辑</el-button>
+          <el-button v-if="row.id !== 1 && can('user_delete')" link type="danger" @click="handleDelete(row)">删除</el-button>
         </template>
-      </el-table-column>
-      <el-table-column
-        v-if="actionCount"
-        prop="operation"
-        label="操作"
-        fixed="right"
-        :width="24 + 38 * actionCount"
-      >
-        <template #default="{ row }">
-          <el-button v-if="can('user_view')" type="primary" size="small" link @click="handleView(row)">
-            查看
-          </el-button>
-          <el-button v-if="can('user_edit')" type="primary" size="small" link @click="handleEdit(row)">
-            编辑
-          </el-button>
-          <el-button
-            v-if="row.id !== 1 && can('user_delete')"
-            type="danger"
-            size="small"
-            link
-            @click="handleDelete(row)"
-          >
-            删除
-          </el-button>
-        </template>
-      </el-table-column>
+      </Column>
     </p-table>
     <el-pagination
-      class="pagination"
+      v-if="!error"
       v-model:current-page="pageNumber"
       v-model:page-size="pageSize"
       :page-sizes="[10, 20, 50, 100]"
       layout="total, sizes, prev, pager, next, jumper"
       :total="total"
-      @change="initTable"
     />
 
-    <p-dialog v-model="isDetail" title="用户" :mode="detailType"
-      :saving="saving" :save-disabled="!detailRef?.ready || !roleOptions.length" @save="handleSave">
-      <Detail :key="`${detailType}-${detailId}`" ref="detailRef" :type="detailType" :id="detailId" :roles="roleOptions" />
-    </p-dialog>
+    <p-drawer v-model="isDetail" :title="detailTitles[detailType]">
+      <Detail :key="`${detailType}-${detailId}`" ref="detailRef" :type="detailType" :id="detailId" :roles="roles" />
+      <template #footer>
+        <el-button @click="isDetail = false">{{ detailType === 'view' ? '关闭' : '取消' }}</el-button>
+        <el-button v-if="detailType !== 'view'" type="primary" :loading="saving"
+          :disabled="!detailRef?.ready" @click="handleSave">保存</el-button>
+      </template>
+    </p-drawer>
   </div>
 </template>

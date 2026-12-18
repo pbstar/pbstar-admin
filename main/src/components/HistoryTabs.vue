@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import { ElIcon } from "element-plus";
+import { Close, House } from "@element-plus/icons-vue";
 import { nextTick, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { pIcon } from "@Pcomponents";
 import { HOME_PATH } from "@/navigation/menus";
 
 const route = useRoute();
@@ -27,17 +28,17 @@ function close(path: string) {
 <template>
   <nav class="page-tabs" aria-label="已打开页面">
     <RouterLink class="home tab" :class="{ active: $route.fullPath === HOME_PATH }" :to="HOME_PATH" aria-label="首页">
-      <p-icon name="House" /><span>首页</span>
+      <el-icon size="16"><House /></el-icon><span>首页</span>
     </RouterLink>
     <div ref="strip" class="tab-strip">
       <div v-for="tab in tabs" :key="tab.path" class="tab" :class="{ active: tab.path === $route.fullPath }">
         <RouterLink v-slot="{ href, navigate }" :to="tab.path" custom>
           <a :href="href" :aria-current="tab.path === $route.fullPath ? 'page' : undefined" @click="navigate">
-            {{ tab.name }}
+            <span :title="tab.name">{{ tab.name }}</span>
           </a>
         </RouterLink>
         <button type="button" class="close" :aria-label="'关闭' + tab.name" @click="close(tab.path)">
-          <p-icon name="Close" size="12" />
+          <el-icon size="12"><Close /></el-icon>
         </button>
       </div>
     </div>
@@ -50,16 +51,18 @@ function close(path: string) {
 .tab-strip { overflow-x: auto; scrollbar-width: thin; }
 .tab {
   flex: none;
+  transition: background-color .15s;
   height: 32px;
   border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--c-text2);
+  color: var(--text-secondary);
   font-size: var(--font-size-sm);
 }
-.tab.active { color: var(--c-text3); background: var(--c-bg); box-shadow: inset 0 -2px var(--c-bg-theme); }
-.tab:hover { color: var(--c-text3); background: var(--c-bg); }
+.tab.active { color: var(--primary-text); background: var(--surface); box-shadow: inset 0 -2px var(--primary); }
+.tab:hover { color: var(--primary-text); background: var(--surface); }
 .tab a, .home { display: flex; align-items: center; gap: 6px; padding: 0 var(--space-3); text-decoration: none; }
 .tab a { height: 100%; color: inherit; padding-right: var(--space-1); }
+.tab a span { max-width: 14em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .close {
   display: grid;
   place-items: center;
@@ -72,5 +75,5 @@ function close(path: string) {
   color: inherit;
   cursor: pointer;
 }
-.close:hover { background: var(--c-bg-theme-tint); }
+.close:is(:hover, :focus-visible) { background: var(--primary-bg); }
 </style>

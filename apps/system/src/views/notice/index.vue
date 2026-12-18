@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { shallowRef, onBeforeMount, onBeforeUnmount, ref } from "vue";
-import { ElMessage, ElMessageBox } from "element-plus";
+import { ElButton, ElInput, ElMessage, ElMessageBox, ElPagination, ElTableColumn, ElTag } from "element-plus";
+import { Bell, Plus } from "@element-plus/icons-vue";
+import { onBeforeUnmount, ref, shallowRef, watch } from "vue";
 import {
   getNoticeList,
   createNotice,
@@ -9,13 +10,15 @@ import {
   type NoticeItem,
   type NoticeFilters,
 } from "@/api/notice";
-import { pTable, pSearch, pTitle, pDialog, pItem } from "@Pcomponents";
+import { pTable, pSearch, pTitle, pDrawer, pItem } from "@Pcomponents";
 import { noticeTypes } from "@/constants/notice";
 import { can } from "@/permissions";
 import Detail from "./detail.vue";
 
+const Column = ElTableColumn<NoticeItem>;
 const actionCount = ["notice_view", "notice_edit", "notice_delete"].filter(can).length;
-const detailType = ref<"add" | "edit" | "view">("add");
+const detailTitles = { add: "新增通知", edit: "编辑通知", view: "通知详情" };
+const detailType = ref<keyof typeof detailTitles>("add");
 const detailId = ref(0);
 const isDetail = ref(false);
 const saving = ref(false);
@@ -27,6 +30,7 @@ const pageSize = ref(10);
 const total = ref(0);
 const tableData = shallowRef<NoticeItem[]>([]);
 const loading = ref(false);
+const error = ref("");
 let sequence = 0;
 
 async function initTable() {
@@ -41,17 +45,18 @@ async function initTable() {
   loading.value = false;
   if (res?.code !== 200) {
     tableData.value = [];
-    if (res) ElMessage.error(res.msg || "查询失败");
+    total.value = 0;
+    error.value = res?.msg || "查询失败";
     return;
   }
+  error.value = "";
   tableData.value = res.data.list;
   total.value = res.data.total;
 }
 
-onBeforeMount(initTable);
+watch([pageNumber, pageSize], initTable, { immediate: true });
 onBeforeUnmount(() => { sequence++; });
 
-// 跨页搜索由分页器在页码更新后触发查询。
 function toSearch() {
   if (pageNumber.value === 1) initTable();
   else pageNumber.value = 1;
@@ -62,32 +67,23 @@ function toReset() {
   toSearch();
 }
 
-function handleView(row: NoticeItem) {
-  detailType.value = "view";
-  detailId.value = row.id;
-  isDetail.value = true;
-}
-
-function handleEdit(row: NoticeItem) {
-  detailType.value = "edit";
-  detailId.value = row.id;
+function openDetail(mode: typeof detailType.value, id = 0) {
+  detailType.value = mode;
+  detailId.value = id;
   isDetail.value = true;
 }
 
 async function handleDelete(row: NoticeItem) {
-  const confirmed = await ElMessageBox.confirm("确认删除吗?", "提示", { type: "warning" }).catch(() => false);
+  const confirmed = await ElMessageBox.confirm(`确定删除「${row.title}」吗？`, "确认删除", {
+    type: "warning", confirmButtonText: "删除", confirmButtonClass: "el-button--danger",
+  }).catch(() => false);
   if (!confirmed) return;
   const res = await deleteNotices([row.id]).catch(() => null);
   if (!res) return;
   if (res.code !== 200) return ElMessage.error(res.msg || "删除失败");
   ElMessage.success("删除成功");
-  initTable();
-}
-
-function handleAdd() {
-  detailType.value = "add";
-  detailId.value = 0;
-  isDetail.value = true;
+  if (tableData.value.length === 1 && pageNumber.value > 1) pageNumber.value--;
+  else initTable();
 }
 
 async function handleSave() {
@@ -110,75 +106,62 @@ async function handleSave() {
 
 <template>
   <div class="p-list-page">
-    <p-title title="通知管理">
-      <el-button v-if="can('notice_add')" type="primary" @click="handleAdd">新增通知</el-button>
+    <p-title title="通知管理" :icon="Bell">
+      <el-button v-if="can('notice_add')" type="primary" :icon="Plus" @click="openDetail('add')">新增通知</el-button>
     </p-title>
 
     <p-search @search="toSearch" @reset="toReset">
       <p-item label="通知标题">
-        <el-input v-model="searchValue.title" placeholder="请输入标题" clearable @keyup.enter="toSearch" />
+        <el-input v-model="searchValue.title" placeholder="请输入标题关键词" clearable />
       </p-item>
     </p-search>
 
     <p-table
       :data="tableData"
       :index-offset="(pageNumber - 1) * pageSize"
-      :loading="loading"
+      :loading="loading" :error="error" @retry="initTable"
     >
-      <el-table-column prop="title" label="标题" min-width="138" />
-      <el-table-column prop="type" label="类型" width="100">
-        <template #default="{ row }: { row: NoticeItem }">
+      <Column prop="title" label="标题" min-width="160" class-name="subject" />
+      <Column prop="type" label="类型" width="88">
+        <template #default="{ row }">
           <el-tag :type="noticeTypes[row.type]?.tag ?? 'primary'" size="small">
             {{ noticeTypes[row.type]?.label ?? row.type }}
           </el-tag>
         </template>
-      </el-table-column>
-      <el-table-column prop="receiverIds" label="接收人数" width="100">
+      </Column>
+      <Column prop="receiverIds" label="接收人数" width="96" align="center">
         <template #default="{ row }">{{ row.receiverIds.length }}</template>
-      </el-table-column>
-      <el-table-column prop="createTime" label="创建时间" width="180" />
-      <el-table-column v-if="actionCount" prop="operation" label="操作" fixed="right" :width="24 + 38 * actionCount">
+      </Column>
+      <Column prop="createTime" label="创建时间" width="182" class-name="date" />
+      <Column v-if="actionCount" label="操作" fixed="right" :width="24 + 38 * actionCount">
         <template #default="{ row }">
-          <el-button
-            v-if="can('notice_view')"
-            type="primary"
-            size="small"
-            link
-            @click="handleView(row)"
-            >查看</el-button
-          >
-          <el-button
-            v-if="can('notice_edit')"
-            type="primary"
-            size="small"
-            link
-            @click="handleEdit(row)"
-            >编辑</el-button
-          >
-          <el-button
-            v-if="can('notice_delete')"
-            type="danger"
-            size="small"
-            link
-            @click="handleDelete(row)"
-            >删除</el-button
-          >
+          <el-button v-if="can('notice_view')" link type="primary" @click="openDetail('view', row.id)">查看</el-button>
+          <el-button v-if="can('notice_edit')" link type="primary" @click="openDetail('edit', row.id)">编辑</el-button>
+          <el-button v-if="can('notice_delete')" link type="danger" @click="handleDelete(row)">删除</el-button>
         </template>
-      </el-table-column>
+      </Column>
     </p-table>
     <el-pagination
-      class="pagination"
+      v-if="!error"
       v-model:current-page="pageNumber"
       v-model:page-size="pageSize"
       :page-sizes="[10, 20, 50, 100]"
       layout="total, sizes, prev, pager, next, jumper"
       :total="total"
-      @change="initTable"
     />
 
-    <p-dialog v-model="isDetail" title="通知" :mode="detailType"
-      :saving="saving" :save-disabled="!detailRef?.ready" @save="handleSave">
+    <p-drawer v-model="isDetail" :title="detailTitles[detailType]">
       <Detail :key="`${detailType}-${detailId}`" ref="detailRef" :type="detailType" :id="detailId" />
-    </p-dialog>
+      <template #footer>
+        <el-button @click="isDetail = false">{{ detailType === 'view' ? '关闭' : '取消' }}</el-button>
+        <el-button v-if="detailType !== 'view'" type="primary" :loading="saving"
+          :disabled="!detailRef?.ready" @click="handleSave">保存</el-button>
+      </template>
+    </p-drawer>
   </div>
 </template>
+
+<style scoped>
+:deep(td.subject) { color: var(--text); }
+:deep(td.date) { color: var(--text-secondary); }
+</style>

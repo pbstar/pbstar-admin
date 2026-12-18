@@ -1,12 +1,16 @@
 <script setup lang="ts">
-import AppLoadError from "@/components/layout/AppLoadError.vue";
-import LayoutLoading from "@/components/layout/LayoutLoading.vue";
+import { ElConfigProvider } from "element-plus";
+import zhCn from "element-plus/es/locale/lang/zh-cn";
+import AppLoadError from "@/components/AppLoadError.vue";
+import LayoutLoading from "@/components/LayoutLoading.vue";
 import { RouterView } from "vue-router";
 const retry = () => window.location.reload();
 </script>
 
 <template>
-  <LayoutLoading v-if="!$route.matched.length" is-fixed />
-  <AppLoadError v-else-if="$route.meta.loadError" :message="String($route.meta.loadError)" @retry="retry" />
-  <RouterView v-else />
+  <el-config-provider :locale="zhCn">
+    <LayoutLoading v-if="!$route.matched.length" is-fixed />
+    <AppLoadError v-else-if="$route.meta.loadError" :message="String($route.meta.loadError)" @retry="retry" />
+    <RouterView v-else />
+  </el-config-provider>
 </template>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { ElButton, ElInput, ElMessage, ElMessageBox, ElOption, ElSelect, ElTableColumn, ElTag, ElTree } from "element-plus";
+import { Menu, Plus } from "@element-plus/icons-vue";
 import { ref, onBeforeMount, onBeforeUnmount } from "vue";
-import { ElMessage, ElMessageBox } from "element-plus";
 import {
   getPermissionList,
   deletePermissions,
@@ -9,12 +10,13 @@ import {
   type PermissionItem,
   type PermissionListParams,
 } from "@/api/permission";
-import { pTable, pSearch, pTitle, pDialog, pItem } from "@Pcomponents";
+import { pTable, pSearch, pTitle, pDrawer, pItem } from "@Pcomponents";
 import { permissionTypes } from "@/constants/permission";
 import Detail from "./detail.vue";
 import { permissionRows, type PermissionRow } from "@/permissions";
 import { apps, groupApps } from "@Passets/constants/apps";
 
+const Column = ElTableColumn<PermissionRow>;
 /** 权限管理左侧应用树节点（分组只用于展示） */
 interface AppTreeNode {
   label: string;
@@ -23,7 +25,8 @@ interface AppTreeNode {
   children?: AppTreeNode[];
 }
 
-const detailType = ref<"add" | "edit" | "view">("add");
+const detailTitles = { add: "新增权限", edit: "编辑权限", view: "权限详情" };
+const detailType = ref<keyof typeof detailTitles>("add");
 const detailId = ref(0);
 const isDetail = ref(false);
 const saving = ref(false);
@@ -48,46 +51,34 @@ function toReset() {
   initTable();
 }
 
+const loading = ref(false);
+const error = ref("");
 async function initTable() {
   const id = ++sequence;
-  tableData.value = [];
-  if (!currentNode.value) return;
+  loading.value = true;
   const res = await getPermissionList({ ...searchValue.value, appKey: currentNode.value }).catch(() => null);
-  if (!res || id !== sequence) return;
-  if (res.code !== 200) return ElMessage.error(res.msg || "查询失败");
-  tableData.value = permissionRows(res.data);
+  if (id !== sequence) return;
+  loading.value = false;
+  error.value = res?.code === 200 ? "" : res?.msg || "查询失败";
+  tableData.value = res?.code === 200 ? permissionRows(res.data) : [];
 }
 
-function handleView(row: PermissionItem) {
-  detailType.value = "view";
-  detailId.value = row.id;
-  isDetail.value = true;
-}
-
-function handleEdit(row: PermissionItem) {
-  detailType.value = "edit";
-  detailId.value = row.id;
+function openDetail(mode: typeof detailType.value, id = 0) {
+  detailType.value = mode;
+  detailId.value = id;
   isDetail.value = true;
 }
 
 async function handleDelete(row: PermissionItem) {
-  const confirmed = await ElMessageBox.confirm("确认删除吗?", "提示", { type: "warning" }).catch(() => false);
+  const confirmed = await ElMessageBox.confirm(`确定删除「${row.name}」吗？`, "确认删除", {
+    type: "warning", confirmButtonText: "删除", confirmButtonClass: "el-button--danger",
+  }).catch(() => false);
   if (!confirmed) return;
   const res = await deletePermissions([row.id]).catch(() => null);
   if (!res) return;
   if (res.code !== 200) return ElMessage.error(res.msg || "删除失败");
   ElMessage.success("删除成功");
   initTable();
-}
-
-function handleAdd() {
-  if (!currentNode.value) {
-    ElMessage.error("请先选择应用");
-    return;
-  }
-  detailType.value = "add";
-  detailId.value = 0;
-  isDetail.value = true;
 }
 
 async function handleSave() {
@@ -106,34 +97,30 @@ async function handleSave() {
   initTable();
 }
 
-function handleNodeClick(data: AppTreeNode) {
-  currentNode.value = data.type === "app" ? data.value : "";
+function handleNodeClick(node: AppTreeNode) {
+  if (node.type === "group") return;
+  currentNode.value = node.value;
   initTable();
 }
 </script>
 
 <template>
   <div class="p-list-page">
-    <p-title title="权限管理">
-      <el-button type="primary" @click="handleAdd">新增权限</el-button>
+    <p-title title="权限管理" :icon="Menu">
+      <el-button type="primary" :icon="Plus" :disabled="!currentNode" @click="openDetail('add')">新增权限</el-button>
     </p-title>
-
     <div class="content">
-      <div class="app-tree">
-        <el-tree
-          style="margin-top: 10px"
-          :data="data"
-          node-key="value"
-          highlight-current
-          default-expand-all
-          @node-click="handleNodeClick"
-          :current-node-key="currentNode"
-        />
-      </div>
+      <aside>
+        <el-tree :data="data" node-key="value" default-expand-all @node-click="handleNodeClick">
+          <template #default="{ data: node }">
+            <span :class="{ selected: node.value === currentNode }">{{ node.label }}</span>
+          </template>
+        </el-tree>
+      </aside>
       <div class="permission-list">
         <p-search @search="initTable" @reset="toReset">
           <p-item label="名称">
-            <el-input v-model="searchValue.name" placeholder="请输入名称" />
+            <el-input v-model="searchValue.name" placeholder="请输入名称" clearable />
           </p-item>
           <p-item label="类型">
             <el-select v-model="searchValue.type" placeholder="请选择类型" clearable>
@@ -142,65 +129,40 @@ function handleNodeClick(data: AppTreeNode) {
           </p-item>
         </p-search>
 
-        <p-table :data="tableData" row-key="id">
-          <el-table-column prop="name" label="名称" />
-          <el-table-column prop="type" label="类型" width="90">
-            <template #default="{ row }: { row: PermissionItem }">
-              <el-tag :type="permissionTypes[row.type]?.tag">{{ permissionTypes[row.type]?.label }}</el-tag>
-            </template>
-          </el-table-column>
-          <el-table-column prop="key" label="权限Key" />
-          <el-table-column prop="remark" label="备注" />
-          <el-table-column
-            prop="operation"
-            label="操作"
-            fixed="right"
-            width="138"
-          >
+        <p-table :data="tableData" row-key="id" :loading="loading" :error="error" @retry="initTable">
+          <Column prop="name" label="名称" min-width="130" />
+          <Column prop="type" label="类型" width="80">
             <template #default="{ row }">
-              <el-button
-                type="primary"
-                size="small"
-                link
-                @click="handleView(row)"
-              >
-                查看
-              </el-button>
-              <el-button
-                type="primary"
-                size="small"
-                link
-                @click="handleEdit(row)"
-              >
-                编辑
-              </el-button>
-              <el-button
-                type="danger"
-                size="small"
-                link
-                @click="handleDelete(row)"
-              >
-                删除
-              </el-button>
+              <el-tag :type="permissionTypes[row.type].tag" size="small">{{ permissionTypes[row.type].label }}</el-tag>
             </template>
-          </el-table-column>
+          </Column>
+          <Column prop="key" label="权限标识" min-width="114" />
+          <Column prop="remark" label="备注" />
+          <Column label="操作" fixed="right" width="138">
+            <template #default="{ row }">
+              <el-button link type="primary" @click="openDetail('view', row.id)">查看</el-button>
+              <el-button link type="primary" @click="openDetail('edit', row.id)">编辑</el-button>
+              <el-button link type="danger" @click="handleDelete(row)">删除</el-button>
+            </template>
+          </Column>
         </p-table>
       </div>
     </div>
-
-    <p-dialog v-model="isDetail" title="权限" :mode="detailType"
-      :saving="saving" :save-disabled="!detailRef?.ready" @save="handleSave">
-      <Detail :key="`${detailType}-${detailId}`"
-        ref="detailRef"
-        :type="detailType"
-        :id="detailId"
-        :appKey="currentNode"
-       />
-    </p-dialog>
+    <p-drawer v-model="isDetail" :title="detailTitles[detailType]">
+      <Detail :key="`${detailType}-${detailId}`" ref="detailRef" :type="detailType" :id="detailId" :app-key="currentNode" />
+      <template #footer>
+        <el-button @click="isDetail = false">{{ detailType === 'view' ? '关闭' : '取消' }}</el-button>
+        <el-button v-if="detailType !== 'view'" type="primary" :loading="saving"
+          :disabled="!detailRef?.ready" @click="handleSave">保存</el-button>
+      </template>
+    </p-drawer>
   </div>
 </template>
+
 <style scoped>
-.content { display: flex; flex: 1; gap: 16px; min-height: 0; }
-.app-tree { width: clamp(140px, 16%, 200px); overflow: auto; border-right: 1px solid var(--c-border); }
-.permission-list { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.content { display: flex; flex: 1; gap: var(--space-4); min-height: 0; }
+aside { width: clamp(136px, 16%, 200px); overflow: auto; border-right: 1px solid var(--border); }
+aside :deep(.el-tree-node__content) { height: 36px; margin-right: 8px; border-radius: var(--radius-sm); }
+aside :deep(.el-tree-node__content:has(.selected)) { color: var(--primary-text); background: var(--primary-bg); }
+.permission-list { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-4); }
 </style>

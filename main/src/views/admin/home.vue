@@ -1,31 +1,33 @@
 <script setup lang="ts">
+import { ElEmpty, ElIcon } from "element-plus";
+import { Avatar, DataAnalysis, Grid, User } from "@element-plus/icons-vue";
 import { ref, onMounted } from "vue";
-import { pIcon, pTitle } from "@Pcomponents";
+import { pTitle } from "@Pcomponents";
 import { getDashboardStats, type DashboardStats } from "@/api";
 import { useAppsStore } from "@/navigation/apps";
 import { apps as appList } from "@Passets/constants/apps";
-import AppEntry from "@/components/more/AppEntry.vue";
+import AppEntry from "@/components/AppEntry.vue";
 
 const apps = useAppsStore();
 const totals = ref<DashboardStats>();
 const metrics = [
-  { key: "userCount", label: "用户数", icon: "User" },
-  { key: "appCount", label: "应用数", icon: "Grid" },
-  { key: "roleCount", label: "角色数", icon: "Avatar" },
+  { key: "userCount", label: "用户数", icon: User },
+  { key: "appCount", label: "应用数", icon: Grid },
+  { key: "roleCount", label: "角色数", icon: Avatar },
 ] as const;
 
 onMounted(async () => {
-  const res = await getDashboardStats();
-  if (res.code === 200) totals.value = res.data;
+  const res = await getDashboardStats().catch(() => null);
+  if (res?.code === 200) totals.value = res.data;
 });
 </script>
 
 <template>
-  <div class="home-page">
-    <p-title title="数据概览" />
+  <div class="p-page">
+    <p-title title="数据概览" :icon="DataAnalysis" />
     <dl class="metrics">
       <div v-for="metric in metrics" :key="metric.key" class="metric">
-        <dt><p-icon :name="metric.icon" />{{ metric.label }}</dt>
+        <dt><el-icon size="16"><component :is="metric.icon" /></el-icon>{{ metric.label }}</dt>
         <dd>{{ metric.key === "appCount" ? appList.length : totals?.[metric.key] ?? "—" }}</dd>
       </div>
     </dl>
@@ -40,24 +42,19 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.home-page {
-  min-height: 100%;
-  padding: var(--space-2) var(--space-5) var(--space-5);
-  background: var(--c-bg);
-}
 .metrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: var(--space-4) 0 var(--space-6);
+  margin-bottom: var(--space-2);
   padding: var(--space-5) 0;
   border-radius: var(--radius-md);
-  background: linear-gradient(105deg, var(--c-bg-theme-tint), var(--c-bg-box));
+  background: linear-gradient(105deg, var(--primary-bg), var(--background));
 }
 .metric { padding: 0 clamp(12px, 2.5vw, 36px); }
-.metric + .metric { border-left: 1px solid var(--c-bg-theme-light); }
-.metric dt { display: flex; align-items: center; gap: 6px; color: var(--c-text2); font-size: var(--font-size-sm); }
-.metric dt .el-icon { color: var(--c-text3); }
-.metric dd { margin-top: 6px; color: var(--c-text); font-size: 30px; font-weight: 600; font-variant-numeric: tabular-nums; }
-h2 { margin: 0 0 var(--space-3); font-size: var(--font-size-lg); color: var(--c-text); }
-.app-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(235px, 100%), 1fr)); gap: var(--space-3); }
+.metric + .metric { border-left: 1px solid var(--primary-light); }
+.metric dt { display: flex; align-items: center; gap: 6px; color: var(--text-secondary); font-size: var(--font-size-sm); }
+.metric dt .el-icon { color: var(--primary-text); }
+.metric dd { margin-top: 6px; color: var(--text); font-size: 30px; font-weight: 600; font-variant-numeric: tabular-nums; }
+h2 { margin: 0 0 var(--space-3); font-size: var(--font-size-lg); color: var(--text); }
+.app-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: var(--space-3); }
 </style>
