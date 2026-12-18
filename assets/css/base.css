@@ -25,6 +25,8 @@ select {
   font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 body {
+  /* 子应用页面挂载在 Shadow DOM 中，Popper 需要以 body 为定位基准才能对齐触发元素。 */
+  position: relative;
   color: var(--text);
 }
 :where(button, a):focus-visible {
