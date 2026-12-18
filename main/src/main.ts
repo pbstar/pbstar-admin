@@ -8,7 +8,7 @@ import router from "./router";
 import { setUnauthorizedHandler } from "@Passets/request";
 import { expireSession } from "@/session";
 
-setUnauthorizedHandler(version => expireSession(router, version));
+setUnauthorizedHandler((version) => expireSession(router, version));
 
 const app = createApp(App);
 app.use(createPinia());

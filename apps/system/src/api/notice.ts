@@ -11,7 +11,9 @@ export interface NoticeItem {
 
 export type NoticeFilters = { title?: string };
 export type NoticeListParams = NoticeFilters & PageParams;
-export type NoticePayload = Omit<NoticeItem, "id" | "createTime"> & { id?: number };
+export type NoticePayload = Omit<NoticeItem, "id" | "createTime"> & {
+  id?: number;
+};
 
 export const getNoticeList = (data: NoticeListParams) =>
   request.post<PageResult<NoticeItem>>("/system/notice/getList", data);

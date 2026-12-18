@@ -11,7 +11,9 @@ function mount() {
   const { onReady, onUnauthorized } = window.$wujie!.props;
   const page = shallowRef<VNode>();
   setUnauthorizedHandler(onUnauthorized);
-  app = createApp({ render: () => h(ElConfigProvider, { locale: zhCn }, () => page.value) });
+  app = createApp({
+    render: () => h(ElConfigProvider, { locale: zhCn }, () => page.value),
+  });
   app.mount("#root");
 
   // 只有宿主记录浏览器历史。切换过快时，旧页面即使下载完成也不再渲染。

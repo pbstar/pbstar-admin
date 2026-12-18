@@ -6,7 +6,14 @@ defineProps<{ title: string }>();
 </script>
 
 <template>
-  <el-dialog v-model="open" class="p-dialog" :title="title" align-center append-to-body destroy-on-close>
+  <el-dialog
+    v-model="open"
+    class="p-dialog"
+    :title="title"
+    align-center
+    append-to-body
+    destroy-on-close
+  >
     <slot />
     <template v-if="$slots.footer" #footer><slot name="footer" /></template>
   </el-dialog>
@@ -24,7 +31,14 @@ defineProps<{ title: string }>();
   max-width: calc(100% - 32px);
   max-height: calc(100% - 32px);
 }
-.p-dialog > .el-dialog__header.show-close { padding-right: 52px; }
-.p-dialog .el-dialog__headerbtn { top: 6px; right: 8px; }
-.p-dialog > .el-dialog__body { overflow: auto; }
+.p-dialog > .el-dialog__header.show-close {
+  padding-right: 52px;
+}
+.p-dialog .el-dialog__headerbtn {
+  top: 6px;
+  right: 8px;
+}
+.p-dialog > .el-dialog__body {
+  overflow: auto;
+}
 </style>

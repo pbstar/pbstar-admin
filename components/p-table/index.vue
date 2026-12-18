@@ -11,11 +11,24 @@ const getIndex = (index: number) => indexOffset + index + 1;
 </script>
 
 <template>
-  <el-table v-loading="loading" class="p-table" :data="data" height="100%" show-overflow-tooltip>
-    <el-table-column label="序号" type="index" :index="getIndex" width="60" align="center" />
+  <el-table
+    v-loading="loading"
+    class="p-table"
+    :data="data"
+    height="100%"
+    show-overflow-tooltip
+  >
+    <el-table-column
+      label="序号"
+      type="index"
+      :index="getIndex"
+      width="60"
+      align="center"
+    />
     <slot />
     <template v-if="error" #empty>
-      {{ error }} <el-button link type="primary" @click="emit('retry')">重试</el-button>
+      {{ error }}
+      <el-button link type="primary" @click="emit('retry')">重试</el-button>
     </template>
   </el-table>
 </template>
@@ -31,10 +44,19 @@ const getIndex = (index: number) => indexOffset + index + 1;
   --el-table-header-text-color: var(--text-body);
   --el-table-row-hover-bg-color: #f5f8ff;
 }
-.p-table :deep(.el-table__header-wrapper) { border-radius: var(--radius-md) var(--radius-md) 0 0; }
-.p-table :deep(.el-table__cell) { padding: 8px 0; }
-.p-table :deep(.el-button + .el-button) { margin-left: var(--space-2); }
-.p-table :deep(.el-button.is-link) { font-size: var(--font-size-sm); padding: 0; }
+.p-table :deep(.el-table__header-wrapper) {
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+.p-table :deep(.el-table__cell) {
+  padding: 8px 0;
+}
+.p-table :deep(.el-button + .el-button) {
+  margin-left: var(--space-2);
+}
+.p-table :deep(.el-button.is-link) {
+  font-size: var(--font-size-sm);
+  padding: 0;
+}
 .p-table :deep(.el-avatar) {
   margin-right: var(--space-2);
   vertical-align: middle;
@@ -43,6 +65,8 @@ const getIndex = (index: number) => indexOffset + index + 1;
   font-size: var(--font-size-xs);
 }
 @media (max-height: 740px) {
-  .p-table :deep(td.el-table__cell) { padding: 7px 0; }
+  .p-table :deep(td.el-table__cell) {
+    padding: 7px 0;
+  }
 }
 </style>

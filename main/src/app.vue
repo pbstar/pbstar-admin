@@ -10,7 +10,11 @@ const retry = () => window.location.reload();
 <template>
   <el-config-provider :locale="zhCn">
     <LayoutLoading v-if="!$route.matched.length" is-fixed />
-    <AppLoadError v-else-if="$route.meta.loadError" :message="String($route.meta.loadError)" @retry="retry" />
+    <AppLoadError
+      v-else-if="$route.meta.loadError"
+      :message="String($route.meta.loadError)"
+      @retry="retry"
+    />
     <RouterView v-else />
   </el-config-provider>
 </template>

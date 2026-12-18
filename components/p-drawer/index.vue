@@ -9,13 +9,26 @@ const fullscreen = ref(false);
 </script>
 
 <template>
-  <el-drawer v-model="open" class="p-drawer" :title="title" append-to-body destroy-on-close
-    :size="fullscreen ? '100%' : 'min(520px, 100%)'" @closed="fullscreen = false">
+  <el-drawer
+    v-model="open"
+    class="p-drawer"
+    :title="title"
+    append-to-body
+    destroy-on-close
+    :size="fullscreen ? '100%' : 'min(520px, 100%)'"
+    @closed="fullscreen = false"
+  >
     <template #header="{ titleId }">
       <h2 :id="titleId">{{ title }}</h2>
-      <button type="button" :aria-label="fullscreen ? '退出全屏' : '全屏'"
-        :aria-pressed="fullscreen" @click="fullscreen = !fullscreen">
-        <el-icon><ScaleToOriginal v-if="fullscreen" /><FullScreen v-else /></el-icon>
+      <button
+        type="button"
+        :aria-label="fullscreen ? '退出全屏' : '全屏'"
+        :aria-pressed="fullscreen"
+        @click="fullscreen = !fullscreen"
+      >
+        <el-icon
+          ><ScaleToOriginal v-if="fullscreen" /><FullScreen v-else
+        /></el-icon>
       </button>
     </template>
     <slot />
@@ -36,5 +49,8 @@ const fullscreen = ref(false);
   background: transparent;
   cursor: pointer;
 }
-.p-drawer .el-drawer__header button:hover { color: var(--primary); background: var(--hover); }
+.p-drawer .el-drawer__header button:hover {
+  color: var(--primary);
+  background: var(--hover);
+}
 </style>

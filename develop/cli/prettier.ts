@@ -4,7 +4,11 @@ import { root } from "./registry";
 
 // 直接由 Node 执行 Prettier 入口，避免 Windows 下经 shell 启动的问题。
 export const prettierBin = path.join(
-  path.dirname(createRequire(path.join(root, "package.json")).resolve("prettier/package.json")),
+  path.dirname(
+    createRequire(path.join(root, "package.json")).resolve(
+      "prettier/package.json",
+    ),
+  ),
   "bin/prettier.cjs",
 );
 

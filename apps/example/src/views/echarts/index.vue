@@ -12,10 +12,44 @@ const axes = {
   tooltip: { trigger: "axis" },
 };
 const charts = [
-  { title: "柱状图", option: { ...axes, series: [{ type: "bar", data: counts, barMaxWidth: 30, itemStyle: { borderRadius: [4, 4, 0, 0] } }] } },
-  { title: "折线图", option: { ...axes, series: [{ type: "line", data: counts, smooth: true, areaStyle: { opacity: 0.08 } }] } },
-  { title: "饼图", option: { series: [{ type: "pie", radius: "68%", data: sources }] } },
-  { title: "环形图", option: { series: [{ type: "pie", radius: ["44%", "68%"], data: sources }] } },
+  {
+    title: "柱状图",
+    option: {
+      ...axes,
+      series: [
+        {
+          type: "bar",
+          data: counts,
+          barMaxWidth: 30,
+          itemStyle: { borderRadius: [4, 4, 0, 0] },
+        },
+      ],
+    },
+  },
+  {
+    title: "折线图",
+    option: {
+      ...axes,
+      series: [
+        {
+          type: "line",
+          data: counts,
+          smooth: true,
+          areaStyle: { opacity: 0.08 },
+        },
+      ],
+    },
+  },
+  {
+    title: "饼图",
+    option: { series: [{ type: "pie", radius: "68%", data: sources }] },
+  },
+  {
+    title: "环形图",
+    option: {
+      series: [{ type: "pie", radius: ["44%", "68%"], data: sources }],
+    },
+  },
 ];
 </script>
 
@@ -25,16 +59,36 @@ const charts = [
     <div class="charts">
       <section v-for="chart in charts" :key="chart.title">
         <h2>{{ chart.title }}</h2>
-        <Chart class="chart" :option="{ color, tooltip: {}, ...chart.option }" />
+        <Chart
+          class="chart"
+          :option="{ color, tooltip: {}, ...chart.option }"
+        />
       </section>
     </div>
   </div>
 </template>
 
 <style scoped>
-.charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
-@media (max-width: 800px) { .charts { grid-template-columns: 1fr; } }
-section { padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-md); }
-h2 { font-size: var(--font-size-md); font-weight: 600; }
-.chart { height: clamp(220px, 30vh, 340px); }
+.charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+@media (max-width: 800px) {
+  .charts {
+    grid-template-columns: 1fr;
+  }
+}
+section {
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+h2 {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+}
+.chart {
+  height: clamp(220px, 30vh, 340px);
+}
 </style>

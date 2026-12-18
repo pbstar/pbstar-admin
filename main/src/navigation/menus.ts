@@ -2,7 +2,11 @@ import type { MenuItem } from "@Passets/constants/apps";
 
 export const HOME_PATH = "/admin/pHome";
 
-export function appPath(key: string, path: string, query: Record<string, string | number> = {}) {
+export function appPath(
+  key: string,
+  path: string,
+  query: Record<string, string | number> = {},
+) {
   const params = new URLSearchParams({ [key]: path });
   for (const [name, value] of Object.entries(query)) {
     if (name !== key) params.set(name, String(value));

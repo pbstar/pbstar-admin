@@ -11,7 +11,10 @@ export interface MenuItem {
 }
 
 export const apps = registry.map(({ appKey, name, icon, group }) => ({
-  appKey, name, icon, group,
+  appKey,
+  name,
+  icon,
+  group,
 }));
 export type AppInfo = (typeof apps)[number];
 

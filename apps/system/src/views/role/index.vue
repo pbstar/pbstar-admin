@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import { ElButton, ElInput, ElMessage, ElMessageBox, ElPagination, ElTableColumn } from "element-plus";
+import {
+  ElButton,
+  ElInput,
+  ElMessage,
+  ElMessageBox,
+  ElPagination,
+  ElTableColumn,
+} from "element-plus";
 import { Avatar, Plus } from "@element-plus/icons-vue";
 import { onBeforeUnmount, ref, shallowRef, watch } from "vue";
 import {
@@ -54,7 +61,9 @@ async function initTable() {
 }
 
 watch([pageNumber, pageSize], initTable, { immediate: true });
-onBeforeUnmount(() => { sequence++; });
+onBeforeUnmount(() => {
+  sequence++;
+});
 
 function toSearch() {
   if (pageNumber.value === 1) initTable();
@@ -73,9 +82,15 @@ function openDetail(mode: typeof detailType.value, id = 0) {
 }
 
 async function handleDelete(row: RoleItem) {
-  const confirmed = await ElMessageBox.confirm(`确定删除「${row.name}」吗？`, "确认删除", {
-    type: "warning", confirmButtonText: "删除", confirmButtonClass: "el-button--danger",
-  }).catch(() => false);
+  const confirmed = await ElMessageBox.confirm(
+    `确定删除「${row.name}」吗？`,
+    "确认删除",
+    {
+      type: "warning",
+      confirmButtonText: "删除",
+      confirmButtonClass: "el-button--danger",
+    },
+  ).catch(() => false);
   if (!confirmed) return;
   const res = await deleteRoles([row.id]).catch(() => null);
   if (!res) return;
@@ -89,7 +104,8 @@ async function handleSave() {
   const form = detailRef.value;
   if (saving.value || !form?.ready) return;
   const info = form.getFormValue();
-  if (!info.name.trim() || !info.key.trim()) return ElMessage.warning("请填写角色名称和标识");
+  if (!info.name.trim() || !info.key.trim())
+    return ElMessage.warning("请填写角色名称和标识");
   const save = detailType.value === "add" ? createRole : updateRole;
   saving.value = true;
   const res = await save(info).catch(() => null);
@@ -105,35 +121,70 @@ async function handleSave() {
 <template>
   <div class="p-list-page">
     <p-title title="角色管理" :icon="Avatar">
-      <el-button v-if="can('role_add')" type="primary" :icon="Plus" @click="openDetail('add')">新增角色</el-button>
+      <el-button
+        v-if="can('role_add')"
+        type="primary"
+        :icon="Plus"
+        @click="openDetail('add')"
+        >新增角色</el-button
+      >
     </p-title>
 
     <p-search @search="toSearch" @reset="toReset">
       <p-item label="角色名称">
-        <el-input v-model="searchValue.name" placeholder="请输入角色名称" clearable />
+        <el-input
+          v-model="searchValue.name"
+          placeholder="请输入角色名称"
+          clearable
+        />
       </p-item>
       <p-item label="角色标识">
-        <el-input v-model="searchValue.key" placeholder="请输入角色标识" clearable />
+        <el-input
+          v-model="searchValue.key"
+          placeholder="请输入角色标识"
+          clearable
+        />
       </p-item>
     </p-search>
 
     <p-table
       :data="tableData"
       :index-offset="(pageNumber - 1) * pageSize"
-      :loading="loading" :error="error" @retry="initTable"
+      :loading="loading"
+      :error="error"
+      @retry="initTable"
     >
       <Column prop="name" label="角色名称" />
       <Column prop="key" label="角色标识" />
       <Column prop="permissions" label="权限">
         <template #default="{ row }">
-          {{ row.permissions === "all" ? "全部权限" : (row.permissions ? row.permissions.split(",").length : 0) + " 项权限" }}
+          {{
+            row.permissions === "all"
+              ? "全部权限"
+              : (row.permissions ? row.permissions.split(",").length : 0) +
+                " 项权限"
+          }}
         </template>
       </Column>
       <Column label="操作" fixed="right" :width="24 + 38 * actionCount">
         <template #default="{ row }">
-          <el-button link type="primary" @click="openDetail('view', row.id)">查看</el-button>
-          <el-button v-if="can('role_edit')" link type="primary" @click="openDetail('edit', row.id)">编辑</el-button>
-          <el-button v-if="row.id !== 1 && can('role_delete')" link type="danger" @click="handleDelete(row)">删除</el-button>
+          <el-button link type="primary" @click="openDetail('view', row.id)"
+            >查看</el-button
+          >
+          <el-button
+            v-if="can('role_edit')"
+            link
+            type="primary"
+            @click="openDetail('edit', row.id)"
+            >编辑</el-button
+          >
+          <el-button
+            v-if="row.id !== 1 && can('role_delete')"
+            link
+            type="danger"
+            @click="handleDelete(row)"
+            >删除</el-button
+          >
         </template>
       </Column>
     </p-table>
@@ -147,11 +198,24 @@ async function handleSave() {
     />
 
     <p-drawer v-model="isDetail" :title="detailTitles[detailType]">
-      <Detail :key="`${detailType}-${detailId}`" ref="detailRef" :type="detailType" :id="detailId" />
+      <Detail
+        :key="`${detailType}-${detailId}`"
+        ref="detailRef"
+        :type="detailType"
+        :id="detailId"
+      />
       <template #footer>
-        <el-button @click="isDetail = false">{{ detailType === 'view' ? '关闭' : '取消' }}</el-button>
-        <el-button v-if="detailType !== 'view'" type="primary" :loading="saving"
-          :disabled="!detailRef?.ready" @click="handleSave">保存</el-button>
+        <el-button @click="isDetail = false">{{
+          detailType === "view" ? "关闭" : "取消"
+        }}</el-button>
+        <el-button
+          v-if="detailType !== 'view'"
+          type="primary"
+          :loading="saving"
+          :disabled="!detailRef?.ready"
+          @click="handleSave"
+          >保存</el-button
+        >
       </template>
     </p-drawer>
   </div>

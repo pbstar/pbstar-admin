@@ -23,7 +23,7 @@ function refresh() {
   code.forEach((digit, index) => {
     ctx.save();
     ctx.translate(10 + index * 25, 28 + random(4));
-    ctx.rotate((random(41) - 20) * Math.PI / 180);
+    ctx.rotate(((random(41) - 20) * Math.PI) / 180);
     ctx.fillStyle = index % 2 ? "#2456ad" : "#365678";
     ctx.fillText(digit, 0, 0);
     ctx.restore();
@@ -33,7 +33,12 @@ onMounted(refresh);
 </script>
 
 <template>
-  <button type="button" title="更换验证码" aria-label="更换验证码" @click="refresh">
+  <button
+    type="button"
+    title="更换验证码"
+    aria-label="更换验证码"
+    @click="refresh"
+  >
     <canvas ref="canvas" width="112" height="40"></canvas>
   </button>
 </template>

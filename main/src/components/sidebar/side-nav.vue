@@ -14,11 +14,21 @@ const items = computed(() => apps.currentApp?.navsTree ?? [home]);
 
 <template>
   <nav class="sidebar" :class="{ collapsed }" aria-label="侧栏导航">
-    <el-menu router :default-active="String($route.meta.activeMenu ?? $route.fullPath)" :collapse="collapsed" :collapse-transition="false">
+    <el-menu
+      router
+      :default-active="String($route.meta.activeMenu ?? $route.fullPath)"
+      :collapse="collapsed"
+      :collapse-transition="false"
+    >
       <MenuTree v-for="item in items" :key="item.id" :node="item" />
     </el-menu>
-    <button type="button" class="collapseBtn" :aria-label="collapsed ? '展开侧栏' : '收起侧栏'"
-      :aria-expanded="!collapsed" @click="collapsed = !collapsed">
+    <button
+      type="button"
+      class="collapseBtn"
+      :aria-label="collapsed ? '展开侧栏' : '收起侧栏'"
+      :aria-expanded="!collapsed"
+      @click="collapsed = !collapsed"
+    >
       <el-icon size="16"><Expand v-if="collapsed" /><Fold v-else /></el-icon>
       <span v-if="!collapsed">收起侧栏</span>
     </button>
@@ -38,7 +48,9 @@ const items = computed(() => apps.currentApp?.navsTree ?? [home]);
   --el-menu-level-padding: 16px;
   --el-menu-hover-bg-color: var(--hover);
 }
-.sidebar.collapsed { width: var(--sider-width-collapsed); }
+.sidebar.collapsed {
+  width: var(--sider-width-collapsed);
+}
 .sidebar > .el-menu {
   flex: 1;
   overflow: auto;
@@ -46,20 +58,28 @@ const items = computed(() => apps.currentApp?.navsTree ?? [home]);
   padding: var(--space-3) var(--space-2);
   border: 0;
 }
-.sidebar :deep(.el-menu-item), .sidebar :deep(.el-sub-menu__title) {
+.sidebar :deep(.el-menu-item),
+.sidebar :deep(.el-sub-menu__title) {
   margin-bottom: var(--space-1);
   border-radius: var(--radius-sm);
   color: var(--text-secondary);
 }
-.sidebar :deep(.el-sub-menu.is-active > .el-sub-menu__title) { color: var(--primary-text); }
+.sidebar :deep(.el-sub-menu.is-active > .el-sub-menu__title) {
+  color: var(--primary-text);
+}
 .sidebar :deep(.el-menu-item.is-active) {
   color: var(--primary-text);
   background: var(--primary-bg);
   font-weight: 600;
 }
 .sidebar.collapsed :deep(.el-menu-tooltip__trigger),
-.sidebar.collapsed :deep(.el-sub-menu__title) { justify-content: center; padding: 0; }
-.sidebar.collapsed :deep(.el-icon) { margin: 0; }
+.sidebar.collapsed :deep(.el-sub-menu__title) {
+  justify-content: center;
+  padding: 0;
+}
+.sidebar.collapsed :deep(.el-icon) {
+  margin: 0;
+}
 .collapseBtn {
   display: flex;
   align-items: center;
@@ -71,6 +91,12 @@ const items = computed(() => apps.currentApp?.navsTree ?? [home]);
   border-top: 1px solid var(--border);
   cursor: pointer;
 }
-.collapsed .collapseBtn { padding-inline: 0; justify-content: center; }
-.collapseBtn:hover { color: var(--primary-text); background: var(--hover); }
+.collapsed .collapseBtn {
+  padding-inline: 0;
+  justify-content: center;
+}
+.collapseBtn:hover {
+  color: var(--primary-text);
+  background: var(--hover);
+}
 </style>

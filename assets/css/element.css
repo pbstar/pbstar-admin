@@ -12,22 +12,35 @@
   --el-text-color-placeholder: var(--text-placeholder);
 }
 
-.el-pagination .el-pager li { border-radius: var(--radius-sm); }
-.el-pagination .el-pager li.is-active { background: var(--primary-bg); }
-.el-radio, .el-checkbox { margin-right: 20px; }
+.el-pagination .el-pager li {
+  border-radius: var(--radius-sm);
+}
+.el-pagination .el-pager li.is-active {
+  background: var(--primary-bg);
+}
+.el-radio,
+.el-checkbox {
+  margin-right: 20px;
+}
 
-.p-drawer > .el-drawer__header, .p-dialog > .el-dialog__header {
+.p-drawer > .el-drawer__header,
+.p-dialog > .el-dialog__header {
   margin: 0;
   padding: var(--space-4) var(--space-5);
   border-bottom: 1px solid var(--border);
 }
-.p-drawer > .el-drawer__header h2, .p-dialog > .el-dialog__header .el-dialog__title {
+.p-drawer > .el-drawer__header h2,
+.p-dialog > .el-dialog__header .el-dialog__title {
   color: var(--text);
   font-size: var(--font-size-xl);
   font-weight: 600;
 }
-.p-drawer > .el-drawer__body, .p-dialog > .el-dialog__body { padding: var(--space-5); }
-.p-drawer > .el-drawer__footer, .p-dialog > .el-dialog__footer {
+.p-drawer > .el-drawer__body,
+.p-dialog > .el-dialog__body {
+  padding: var(--space-5);
+}
+.p-drawer > .el-drawer__footer,
+.p-dialog > .el-dialog__footer {
   padding: 14px var(--space-5);
   border-top: 1px solid var(--border);
 }

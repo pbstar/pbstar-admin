@@ -12,7 +12,12 @@ const id = typeof query?.id === "string" ? Number(query.id) : 0;
 <template>
   <div class="p-page">
     <p-title title="用户详情" :icon="User">
-      <el-button v-if="can('example_list')" :icon="ArrowLeft" @click="openPage('/list')">返回列表</el-button>
+      <el-button
+        v-if="can('example_list')"
+        :icon="ArrowLeft"
+        @click="openPage('/list')"
+        >返回列表</el-button
+      >
     </p-title>
     <Detail v-if="Number.isSafeInteger(id) && id > 0" type="view" :id="id" />
     <el-empty v-else description="用户 ID 无效" />

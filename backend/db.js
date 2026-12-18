@@ -13,7 +13,10 @@ export function save(db) {
   renameSync(temp, file);
 }
 
-if (!existsSync(file)) save(JSON.parse(readFileSync(new URL("./seed.json", import.meta.url), "utf8")));
+if (!existsSync(file))
+  save(
+    JSON.parse(readFileSync(new URL("./seed.json", import.meta.url), "utf8")),
+  );
 
 export class ApiError extends Error {
   constructor(message, code = 400) {
@@ -32,7 +35,7 @@ export function text(value) {
 }
 
 export function find(rows, id) {
-  const row = rows.find(item => item.id === id);
+  const row = rows.find((item) => item.id === id);
   check(row, "记录不存在");
   return row;
 }
@@ -43,21 +46,38 @@ export function insert(rows, fields) {
 }
 
 export function remove(rows, ids) {
-  check(Array.isArray(ids) && ids.length && ids.every(Number.isSafeInteger), "请选择要删除的记录");
-  return rows.filter(row => !ids.includes(row.id));
+  check(
+    Array.isArray(ids) && ids.length && ids.every(Number.isSafeInteger),
+    "请选择要删除的记录",
+  );
+  return rows.filter((row) => !ids.includes(row.id));
 }
 
 export function filter(rows, query, keys) {
-  return rows.filter(row => keys.every(key => {
-    const value = query[key];
-    return value == null || String(row[key]).toLowerCase().includes(String(value).toLowerCase());
-  }));
+  return rows.filter((row) =>
+    keys.every((key) => {
+      const value = query[key];
+      return (
+        value == null ||
+        String(row[key]).toLowerCase().includes(String(value).toLowerCase())
+      );
+    }),
+  );
 }
 
 export function page(rows, query, keys) {
   const { pageNumber = 1, pageSize = 10 } = query;
-  check(Number.isSafeInteger(pageNumber) && pageNumber > 0 && Number.isSafeInteger(pageSize) && pageSize > 0, "分页参数无效");
+  check(
+    Number.isSafeInteger(pageNumber) &&
+      pageNumber > 0 &&
+      Number.isSafeInteger(pageSize) &&
+      pageSize > 0,
+    "分页参数无效",
+  );
   const matches = filter(rows, query, keys);
   const start = (pageNumber - 1) * pageSize;
-  return { list: matches.slice(start, start + pageSize), total: matches.length };
+  return {
+    list: matches.slice(start, start + pageSize),
+    total: matches.length,
+  };
 }

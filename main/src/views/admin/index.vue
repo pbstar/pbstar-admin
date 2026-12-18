@@ -22,7 +22,9 @@ import HistoryTabs from "@/components/tabs/history-tabs.vue";
   grid-template: var(--header-height) minmax(0, 1fr) / auto minmax(0, 1fr);
   background: var(--background);
 }
-.workspace-header { grid-column: 1 / -1; }
+.workspace-header {
+  grid-column: 1 / -1;
+}
 .work-area {
   min-width: 0;
   display: grid;
@@ -30,5 +32,9 @@ import HistoryTabs from "@/components/tabs/history-tabs.vue";
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3) var(--space-3);
 }
-.page-frame { min-width: 0; overflow: auto; border-radius: var(--radius-md); }
+.page-frame {
+  min-width: 0;
+  overflow: auto;
+  border-radius: var(--radius-md);
+}
 </style>

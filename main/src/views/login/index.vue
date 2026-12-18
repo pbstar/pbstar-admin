@@ -37,7 +37,10 @@ async function submit() {
   if (message) return ElMessage.error(message);
   submitting.value = true;
   try {
-    const { code, data, msg } = await login({ username: form.username, password: form.password });
+    const { code, data, msg } = await login({
+      username: form.username,
+      password: form.password,
+    });
     if (code !== 200 || !data) return ElMessage.error(msg || "登录失败");
     startSession(data);
     await router.push("/");
@@ -52,26 +55,66 @@ async function submit() {
   <main class="login">
     <div class="login-panel">
       <section class="access" aria-labelledby="login-heading">
-        <div class="identity"><img :src="logo" alt="" width="30" height="30" />{{ title }}</div>
+        <div class="identity">
+          <img :src="logo" alt="" width="30" height="30" />{{ title }}
+        </div>
         <h1 id="login-heading">账号登录</h1>
         <form class="login-form" @submit.prevent="submit">
           <label for="login-username">账号</label>
-          <el-input id="login-username" v-model="form.username" name="username"
-            autocomplete="username" placeholder="请输入账号" clearable />
+          <el-input
+            id="login-username"
+            v-model="form.username"
+            name="username"
+            autocomplete="username"
+            placeholder="请输入账号"
+            clearable
+          />
           <label for="login-password">密码</label>
-          <el-input id="login-password" v-model="form.password" name="password" type="password"
-            autocomplete="current-password" placeholder="请输入密码" show-password />
+          <el-input
+            id="login-password"
+            v-model="form.password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            placeholder="请输入密码"
+            show-password
+          />
           <label for="login-captcha">验证码</label>
           <div class="captcha">
-            <el-input id="login-captcha" v-model="form.captcha" name="captcha" inputmode="numeric" maxlength="4"
-              autocomplete="off" placeholder="请输入图中数字" />
-            <Captcha @change="code = $event; form.captcha = ''" />
+            <el-input
+              id="login-captcha"
+              v-model="form.captcha"
+              name="captcha"
+              inputmode="numeric"
+              maxlength="4"
+              autocomplete="off"
+              placeholder="请输入图中数字"
+            />
+            <Captcha
+              @change="
+                code = $event;
+                form.captcha = '';
+              "
+            />
           </div>
-          <el-button class="submit" type="primary" native-type="submit" :loading="submitting">登录</el-button>
+          <el-button
+            class="submit"
+            type="primary"
+            native-type="submit"
+            :loading="submitting"
+            >登录</el-button
+          >
           <div class="demo" role="group" aria-label="填充演示账号">
             <span>演示账号</span>
-            <button v-for="user in demoUsers" :key="user.username" type="button"
-              :title="'填充 ' + user.username" @click="fillDemoUser(user.username)">{{ user.name }}</button>
+            <button
+              v-for="user in demoUsers"
+              :key="user.username"
+              type="button"
+              :title="'填充 ' + user.username"
+              @click="fillDemoUser(user.username)"
+            >
+              {{ user.name }}
+            </button>
           </div>
         </form>
       </section>
@@ -89,7 +132,9 @@ async function submit() {
   min-height: 100dvh;
   padding: clamp(24px, 6vh, 64px) 16px var(--space-5);
   color: var(--text);
-  background: radial-gradient(ellipse at 50% 30%, var(--surface), transparent 65%), var(--background);
+  background:
+    radial-gradient(ellipse at 50% 30%, var(--surface), transparent 65%),
+    var(--background);
 }
 .login-panel {
   align-self: center;
@@ -104,17 +149,51 @@ async function submit() {
 }
 .login-panel::before {
   content: "";
-  background: #dce8f3 url("@/assets/imgs/login-workspace.jpg") 12% center / cover no-repeat;
+  background: #dce8f3 url("@/assets/imgs/login-workspace.jpg") 12% center /
+    cover no-repeat;
 }
-.access { padding: clamp(32px, 4.5vw, 64px); }
-.identity { display: flex; align-items: center; gap: var(--space-2); font-size: 17px; font-weight: 600; }
-h1 { margin: var(--space-6) 0 var(--space-5); font-size: 26px; font-weight: 650; line-height: 1.25; }
-.login-form { display: grid; }
-label { margin-bottom: var(--space-2); font-size: var(--font-size-sm); font-weight: 550; }
-label:not(:first-of-type) { margin-top: var(--space-4); }
-.login-form :deep(.el-input__wrapper) { height: 42px; border-radius: var(--radius-md); }
-.captcha { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); }
-.submit.el-button { height: 42px; margin-top: var(--space-5); border-radius: var(--radius-md); font-weight: 600; }
+.access {
+  padding: clamp(32px, 4.5vw, 64px);
+}
+.identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 17px;
+  font-weight: 600;
+}
+h1 {
+  margin: var(--space-6) 0 var(--space-5);
+  font-size: 26px;
+  font-weight: 650;
+  line-height: 1.25;
+}
+.login-form {
+  display: grid;
+}
+label {
+  margin-bottom: var(--space-2);
+  font-size: var(--font-size-sm);
+  font-weight: 550;
+}
+label:not(:first-of-type) {
+  margin-top: var(--space-4);
+}
+.login-form :deep(.el-input__wrapper) {
+  height: 42px;
+  border-radius: var(--radius-md);
+}
+.captcha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2);
+}
+.submit.el-button {
+  height: 42px;
+  margin-top: var(--space-5);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+}
 .demo {
   display: flex;
   align-items: center;
@@ -126,7 +205,9 @@ label:not(:first-of-type) { margin-top: var(--space-4); }
   color: var(--text-secondary);
   font-size: var(--font-size-xs);
 }
-.demo span { margin-right: auto; }
+.demo span {
+  margin-right: auto;
+}
 .demo button {
   padding: 4px 2px;
   background: transparent;
@@ -135,11 +216,27 @@ label:not(:first-of-type) { margin-top: var(--space-4); }
   font: inherit;
   cursor: pointer;
 }
-.demo button:hover { text-decoration: underline; }
-footer { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 12px; color: var(--text-secondary); font-size: var(--font-size-xs); }
+.demo button:hover {
+  text-decoration: underline;
+}
+footer {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--text-secondary);
+  font-size: var(--font-size-xs);
+}
 @media (max-width: 740px) {
-  .login-panel { grid-template-columns: 1fr; max-width: 424px; }
-  .login-panel::before { display: none; }
-  .access { padding: clamp(22px, 6vw, 36px); }
+  .login-panel {
+    grid-template-columns: 1fr;
+    max-width: 424px;
+  }
+  .login-panel::before {
+    display: none;
+  }
+  .access {
+    padding: clamp(22px, 6vw, 36px);
+  }
 }
 </style>

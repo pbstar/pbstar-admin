@@ -4,12 +4,17 @@ import apps from "../../../apps/apps.json" with { type: "json" };
 import { HOME_PATH } from "@/navigation/menus";
 import { setupRouterGuards } from "./permission";
 
-const appsRouter: RouteRecordRaw[] = apps.map(({ appKey, devPort, proUrl }) => ({
-  path: appKey,
-  name: "admin_" + appKey,
-  component: () => import("@/views/admin/app.vue"),
-  meta: { appKey, appUrl: import.meta.env.DEV ? `http://localhost:${devPort}/` : proUrl },
-}));
+const appsRouter: RouteRecordRaw[] = apps.map(
+  ({ appKey, devPort, proUrl }) => ({
+    path: appKey,
+    name: "admin_" + appKey,
+    component: () => import("@/views/admin/app.vue"),
+    meta: {
+      appKey,
+      appUrl: import.meta.env.DEV ? `http://localhost:${devPort}/` : proUrl,
+    },
+  }),
+);
 
 const router = createRouter({
   history: createWebHistory(),

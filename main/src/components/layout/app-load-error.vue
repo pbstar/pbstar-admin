@@ -11,5 +11,8 @@ defineEmits<{ retry: [] }>();
 </template>
 
 <style scoped>
-.el-empty { height: 100%; background: var(--surface); }
+.el-empty {
+  height: 100%;
+  background: var(--surface);
+}
 </style>

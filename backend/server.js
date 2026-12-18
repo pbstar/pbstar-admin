@@ -21,7 +21,10 @@ async function readInput(req, url) {
   } catch {
     throw new ApiError("请求不是有效 JSON");
   }
-  check(input && typeof input === "object" && !Array.isArray(input), "请求参数无效");
+  check(
+    input && typeof input === "object" && !Array.isArray(input),
+    "请求参数无效",
+  );
   return input;
 }
 
@@ -37,7 +40,8 @@ const server = createServer(async (req, res) => {
     res.end(JSON.stringify({ code: 200, msg: "操作成功", data: data ?? null }));
   } catch (error) {
     if (!(error instanceof ApiError)) console.error(error);
-    const { code, message } = error instanceof ApiError ? error : new ApiError("服务异常", 500);
+    const { code, message } =
+      error instanceof ApiError ? error : new ApiError("服务异常", 500);
     // 表单校验错误由前端按业务码展示，登录失效由公共请求层处理。
     res.statusCode = code === 400 ? 200 : code;
     res.end(JSON.stringify({ code, msg: message, data: null }));

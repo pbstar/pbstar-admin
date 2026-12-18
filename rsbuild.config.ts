@@ -1,4 +1,8 @@
-import { defineConfig, type EnvironmentConfig, type RsbuildPluginAPI } from "@rsbuild/core";
+import {
+  defineConfig,
+  type EnvironmentConfig,
+  type RsbuildPluginAPI,
+} from "@rsbuild/core";
 import { pluginVue } from "@rsbuild/plugin-vue";
 import { pluginSass } from "@rsbuild/plugin-sass";
 import { distZipPlugin } from "./develop/plugins/dist-zip-plugin";
@@ -34,7 +38,9 @@ const createAppConfig = ({
 
 export default defineConfig({
   plugins: [
-    pluginVue(), pluginSass(), distZipPlugin(),
+    pluginVue(),
+    pluginSass(),
+    distZipPlugin(),
     !!PBSTAR_DEV_APP && {
       name: "dev-ready",
       setup(api: RsbuildPluginAPI) {

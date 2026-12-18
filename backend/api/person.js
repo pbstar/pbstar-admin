@@ -1,4 +1,11 @@
-import { check, find, insert, page, remove as removeRows, save } from "../db.js";
+import {
+  check,
+  find,
+  insert,
+  page,
+  remove as removeRows,
+  save,
+} from "../db.js";
 
 export function getList(db, input) {
   return page(db.persons, input, ["name", "age", "sex", "ethnic", "isHealthy"]);
@@ -9,8 +16,14 @@ export function getDetail(db, { id }) {
 }
 
 function fields({ name, age, sex, ethnic = "", isHealthy }) {
-  check(typeof name === "string" && name.trim() && Number.isFinite(age), "请填写姓名和年龄");
-  check(["1", "2"].includes(sex) && ["0", "1"].includes(isHealthy), "请选择性别和健康状态");
+  check(
+    typeof name === "string" && name.trim() && Number.isFinite(age),
+    "请填写姓名和年龄",
+  );
+  check(
+    ["1", "2"].includes(sex) && ["0", "1"].includes(isHealthy),
+    "请选择性别和健康状态",
+  );
   check(typeof ethnic === "string", "民族无效");
   return { name, age, sex, ethnic, isHealthy };
 }

@@ -25,7 +25,11 @@ export function setUnauthorizedHandler(handler: Expire) {
   unauthorizedHandler = handler;
 }
 
-const service = axios.create({ baseURL: "/api", timeout: 6000, allowAbsoluteUrls: false });
+const service = axios.create({
+  baseURL: "/api",
+  timeout: 6000,
+  allowAbsoluteUrls: false,
+});
 
 function errorMessage(error: unknown) {
   if (axios.isAxiosError(error)) {
@@ -38,14 +42,21 @@ function errorMessage(error: unknown) {
   return "请求失败！请稍后重试";
 }
 
-async function send<T>(config: AxiosRequestConfig, silent = false): Promise<Res<T>> {
+async function send<T>(
+  config: AxiosRequestConfig,
+  silent = false,
+): Promise<Res<T>> {
   // 只允许发出请求时的会话处理失效，避免旧账号的迟到响应登出新账号。
   const token = sessionToken();
   const version = sessionVersion();
   const expire = () => {
-    if (token && isCurrentSession(token, version)) unauthorizedHandler?.(version);
+    if (token && isCurrentSession(token, version))
+      unauthorizedHandler?.(version);
   };
-  const response = await service<Res<T>>({ ...config, headers: { token } }).catch(error => {
+  const response = await service<Res<T>>({
+    ...config,
+    headers: { token },
+  }).catch((error) => {
     if (error.response?.status === 401) expire();
     else if (!silent) ElMessage.error(errorMessage(error));
     throw error;
@@ -58,7 +69,10 @@ async function send<T>(config: AxiosRequestConfig, silent = false): Promise<Res<
 }
 
 export default {
-  get<T>(url: string, { params, silent }: { params?: unknown; silent?: boolean } = {}) {
+  get<T>(
+    url: string,
+    { params, silent }: { params?: unknown; silent?: boolean } = {},
+  ) {
     return send<T>({ method: "get", url, params }, silent);
   },
   post<T = unknown>(url: string, data?: unknown) {

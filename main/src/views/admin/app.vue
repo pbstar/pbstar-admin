@@ -53,7 +53,7 @@ function mountProps(id: number): MicroAppProps {
     openPage(path, query) {
       if (generation.value === id) void router.push(appPath(key, path, query));
     },
-    onUnauthorized: version => expireSession(router, version),
+    onUnauthorized: (version) => expireSession(router, version),
     onReady(open) {
       if (generation.value !== id) return;
       cached.add(instanceName(key));
@@ -80,15 +80,24 @@ async function syncRoute() {
     if (id === generation.value && !failed.value) fail(error);
   };
   await startApp({
-    name: instanceName(key), url: appUrl, el: container.value,
+    name: instanceName(key),
+    url: appUrl,
+    el: container.value,
     // 用户正在等待页面，连续重排时浏览器可能一直不调度空闲回调。
     fiber: false,
     // Mermaid 的全局构建依赖原生脚本作用域，交给 iframe 直接加载。
-    plugins: [{ jsIgnores: [/^https:\/\/unpkg\.com\/mermaid@[\d.]+\/dist\/mermaid\.min\.js$/] }],
+    plugins: [
+      {
+        jsIgnores: [
+          /^https:\/\/unpkg\.com\/mermaid@[\d.]+\/dist\/mermaid\.min\.js$/,
+        ],
+      },
+    ],
     props: mountProps(id),
     loadError(url, error) {
       // 编辑器的可选 CDN 资源离线时，仍允许编辑和预览普通 Markdown。
-      if (navigate && key === "example" && url.startsWith("https://unpkg.com/")) return;
+      if (navigate && key === "example" && url.startsWith("https://unpkg.com/"))
+        return;
       onError(error);
     },
   }).catch(onError);
@@ -97,13 +106,18 @@ async function syncRoute() {
 watch(() => route.fullPath, syncRoute, { immediate: true });
 onBeforeUnmount(() => {
   dispose();
-  cached.forEach(name => destroyApp(name));
+  cached.forEach((name) => destroyApp(name));
 });
 </script>
 
 <template>
   <div class="subapp-container">
-    <div v-show="!failed" :key="generation" ref="container" class="subapp"></div>
+    <div
+      v-show="!failed"
+      :key="generation"
+      ref="container"
+      class="subapp"
+    ></div>
     <AppLoadError v-if="failed" @retry="syncRoute" />
     <LayoutLoading v-if="loading" />
   </div>

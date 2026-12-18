@@ -75,4 +75,4 @@ export const ethnicOptions: OptionItem[] = [
 ].map((name) => ({ label: name, value: name }));
 
 export const getOptionLabel = (options: OptionItem[], value: string) =>
-  options.find(option => option.value === value)?.label ?? "—";
+  options.find((option) => option.value === value)?.label ?? "—";

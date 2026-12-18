@@ -22,8 +22,23 @@ onBeforeUnmount(() => editor.value?.destroy());
 </template>
 
 <style scoped>
-.p-page { height: 100%; }
-.editor { flex: 1; min-height: 0; display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: var(--radius-md); }
-.toolbar { border-bottom: 1px solid var(--border); }
-.body { flex: 1; min-height: 0; overflow-y: hidden; }
+.p-page {
+  height: 100%;
+}
+.editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.toolbar {
+  border-bottom: 1px solid var(--border);
+}
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: hidden;
+}
 </style>

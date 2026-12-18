@@ -3,7 +3,11 @@ import { defineStore } from "pinia";
 import { useRoute, type LocationQuery } from "vue-router";
 import { can } from "@/session";
 import { appPath, readMenus } from "./menus";
-import { apps as appList, type AppInfo, type MenuItem } from "@Passets/constants/apps";
+import {
+  apps as appList,
+  type AppInfo,
+  type MenuItem,
+} from "@Passets/constants/apps";
 
 export interface NavItem extends MenuItem {
   id: string;
@@ -18,11 +22,13 @@ export interface AppItem extends AppInfo {
 }
 
 function pages(items: NavItem[]): Page[] {
-  return items.flatMap<Page>(item => item.url ? [{ ...item, url: item.url }] : pages(item.children ?? []));
+  return items.flatMap<Page>((item) =>
+    item.url ? [{ ...item, url: item.url }] : pages(item.children ?? []),
+  );
 }
 
 function buildNavs(items: MenuItem[], appKey: string): NavItem[] {
-  return items.map(item => ({
+  return items.map((item) => ({
     ...item,
     id: item.key ?? item.name,
     url: item.url ? appPath(appKey, item.url) : null,
@@ -43,11 +49,13 @@ function visibleNavs(items: NavItem[]): NavItem[] {
   return result;
 }
 
-const menus = new Map(appList.map(({ appKey }) => {
-  const items = readMenus(appKey);
-  const tree = items && buildNavs(items, appKey);
-  return [appKey, tree && { tree, pages: pages(tree) }];
-}));
+const menus = new Map(
+  appList.map(({ appKey }) => {
+    const items = readMenus(appKey);
+    const tree = items && buildNavs(items, appKey);
+    return [appKey, tree && { tree, pages: pages(tree) }];
+  }),
+);
 
 // 隐藏页也参与路由匹配和鉴权，业务参数不影响页面匹配。
 export function resolvePage(key: string, query: LocationQuery) {
@@ -56,18 +64,24 @@ export function resolvePage(key: string, query: LocationQuery) {
   const path = query[key];
   if (typeof path !== "string") return "unknown";
   const url = appPath(key, path);
-  const page = menu.pages.find(item => item.url === url);
+  const page = menu.pages.find((item) => item.url === url);
   if (!page) return "unknown";
   return page.key && can(page.key) ? page : "forbidden";
 }
 
 export const useAppsStore = defineStore("apps", () => {
   const route = useRoute();
-  const apps = computed<AppItem[]>(() => appList.map(app => {
-    const navsTree = visibleNavs(menus.get(app.appKey)?.tree ?? []);
-    return { ...app, navsTree, navs: pages(navsTree) };
-  }));
-  const visibleApps = computed(() => apps.value.filter(app => app.navs.length));
-  const currentApp = computed(() => apps.value.find(app => app.appKey === route.meta.appKey));
+  const apps = computed<AppItem[]>(() =>
+    appList.map((app) => {
+      const navsTree = visibleNavs(menus.get(app.appKey)?.tree ?? []);
+      return { ...app, navsTree, navs: pages(navsTree) };
+    }),
+  );
+  const visibleApps = computed(() =>
+    apps.value.filter((app) => app.navs.length),
+  );
+  const currentApp = computed(() =>
+    apps.value.find((app) => app.appKey === route.meta.appKey),
+  );
   return { visibleApps, currentApp };
 });

@@ -12,12 +12,21 @@ export const distZipPlugin = (): RsbuildPlugin => ({
       const { distPath, rootPath } = api.context;
       const zipDir = path.join(rootPath, "develop", "distZip");
       const appKey = path.basename(distPath);
-      const zipPath = path.join(zipDir, appKey + dayjs().format("YYYYMMDDHHmm") + ".zip");
+      const zipPath = path.join(
+        zipDir,
+        appKey + dayjs().format("YYYYMMDDHHmm") + ".zip",
+      );
       const zip = new JSZip();
 
-      for (const entry of await readdir(distPath, { recursive: true, withFileTypes: true })) {
+      for (const entry of await readdir(distPath, {
+        recursive: true,
+        withFileTypes: true,
+      })) {
         const file = path.join(entry.parentPath, entry.name);
-        const relative = path.relative(distPath, file).split(path.sep).join("/");
+        const relative = path
+          .relative(distPath, file)
+          .split(path.sep)
+          .join("/");
         if (entry.isDirectory()) zip.folder(relative);
         else if (entry.isFile()) zip.file(relative, await readFile(file));
       }
@@ -25,7 +34,10 @@ export const distZipPlugin = (): RsbuildPlugin => ({
       await mkdir(zipDir, { recursive: true });
       const data = await zip.generateAsync({ type: "nodebuffer" });
       await writeFile(zipPath, data);
-      row(appKey, `${(data.length / 1_000_000).toFixed(2)} MB  ${path.relative(rootPath, zipPath)}`);
+      row(
+        appKey,
+        `${(data.length / 1_000_000).toFixed(2)} MB  ${path.relative(rootPath, zipPath)}`,
+      );
     });
   },
 });

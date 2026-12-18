@@ -1,5 +1,17 @@
 <script setup lang="ts">
-import { ElAvatar, ElButton, ElInput, ElInputNumber, ElMessage, ElMessageBox, ElOption, ElPagination, ElSelect, ElTableColumn, ElTag } from "element-plus";
+import {
+  ElAvatar,
+  ElButton,
+  ElInput,
+  ElInputNumber,
+  ElMessage,
+  ElMessageBox,
+  ElOption,
+  ElPagination,
+  ElSelect,
+  ElTableColumn,
+  ElTag,
+} from "element-plus";
 import { Plus, User } from "@element-plus/icons-vue";
 import { onBeforeUnmount, ref, shallowRef, watch } from "vue";
 import {
@@ -55,7 +67,9 @@ async function initTable() {
 }
 
 watch([pageNumber, pageSize], initTable, { immediate: true });
-onBeforeUnmount(() => { sequence++; });
+onBeforeUnmount(() => {
+  sequence++;
+});
 
 function toSearch() {
   if (pageNumber.value === 1) initTable();
@@ -74,9 +88,15 @@ function openDetail(mode: typeof detailType.value, id = 0) {
 }
 
 async function handleDelete(row: PersonItem) {
-  const confirmed = await ElMessageBox.confirm(`确定删除「${row.name}」吗？`, "确认删除", {
-    type: "warning", confirmButtonText: "删除", confirmButtonClass: "el-button--danger",
-  }).catch(() => false);
+  const confirmed = await ElMessageBox.confirm(
+    `确定删除「${row.name}」吗？`,
+    "确认删除",
+    {
+      type: "warning",
+      confirmButtonText: "删除",
+      confirmButtonClass: "el-button--danger",
+    },
+  ).catch(() => false);
   if (!confirmed) return;
   const res = await deletePersons([row.id]).catch(() => null);
   if (!res) return;
@@ -109,12 +129,20 @@ async function handleSave() {
 <template>
   <div class="p-list-page">
     <p-title title="用户列表" :icon="User">
-      <el-button :disabled="loading || !!error" @click="showSummary = true">弹窗示例</el-button>
-      <el-button type="primary" :icon="Plus" @click="openDetail('add')">新增用户</el-button>
+      <el-button :disabled="loading || !!error" @click="showSummary = true"
+        >弹窗示例</el-button
+      >
+      <el-button type="primary" :icon="Plus" @click="openDetail('add')"
+        >新增用户</el-button
+      >
     </p-title>
     <p-search @search="toSearch" @reset="toReset">
       <p-item label="姓名">
-        <el-input v-model="searchValue.name" placeholder="请输入姓名" clearable />
+        <el-input
+          v-model="searchValue.name"
+          placeholder="请输入姓名"
+          clearable
+        />
       </p-item>
       <p-item label="年龄">
         <el-input-number
@@ -134,7 +162,11 @@ async function handleSave() {
         </el-select>
       </p-item>
       <p-item label="是否健康">
-        <el-select v-model="searchValue.isHealthy" placeholder="请选择" clearable>
+        <el-select
+          v-model="searchValue.isHealthy"
+          placeholder="请选择"
+          clearable
+        >
           <el-option
             v-for="item in booleanOptions"
             :key="item.value"
@@ -144,16 +176,25 @@ async function handleSave() {
         </el-select>
       </p-item>
     </p-search>
-    <p-table :data="tableData" :index-offset="(pageNumber - 1) * pageSize"
-      :loading="loading" :error="error" @retry="initTable">
+    <p-table
+      :data="tableData"
+      :index-offset="(pageNumber - 1) * pageSize"
+      :loading="loading"
+      :error="error"
+      @retry="initTable"
+    >
       <Column prop="name" label="姓名" min-width="130">
         <template #default="{ row }">
-          <el-avatar :size="22" aria-hidden="true">{{ row.name.slice(0, 1) }}</el-avatar>{{ row.name }}
+          <el-avatar :size="22" aria-hidden="true">{{
+            row.name.slice(0, 1)
+          }}</el-avatar>{{ row.name }}
         </template>
       </Column>
       <Column prop="age" label="年龄" />
       <Column prop="sex" label="性别">
-        <template #default="{ row }">{{ getOptionLabel(sexOptions, row.sex) }}</template>
+        <template #default="{ row }">{{
+          getOptionLabel(sexOptions, row.sex)
+        }}</template>
       </Column>
       <Column prop="ethnic" label="民族" />
       <Column prop="isHealthy" label="是否健康">
@@ -163,12 +204,25 @@ async function handleSave() {
           </span>
         </template>
       </Column>
-      <Column label="操作" fixed="right" :width="can('example_list_detail') ? 138 : 100">
+      <Column
+        label="操作"
+        fixed="right"
+        :width="can('example_list_detail') ? 138 : 100"
+      >
         <template #default="{ row }">
-          <el-button v-if="can('example_list_detail')" type="primary" link
-            @click="openPage('/list/detail', { id: row.id })">查看</el-button>
-          <el-button type="primary" link @click="openDetail('edit', row.id)">编辑</el-button>
-          <el-button type="danger" link @click="handleDelete(row)">删除</el-button>
+          <el-button
+            v-if="can('example_list_detail')"
+            type="primary"
+            link
+            @click="openPage('/list/detail', { id: row.id })"
+            >查看</el-button
+          >
+          <el-button type="primary" link @click="openDetail('edit', row.id)"
+            >编辑</el-button
+          >
+          <el-button type="danger" link @click="handleDelete(row)"
+            >删除</el-button
+          >
         </template>
       </Column>
     </p-table>
@@ -181,28 +235,61 @@ async function handleSave() {
       :total="total"
     />
     <p-dialog v-model="showSummary" title="本页用户详情">
-      <p>共 {{ total }} 人，当前第 {{ pageNumber }} 页，显示 {{ tableData.length }} 人。</p>
+      <p>
+        共 {{ total }} 人，当前第 {{ pageNumber }} 页，显示
+        {{ tableData.length }} 人。
+      </p>
       <div v-if="tableData.length" class="names">
-        <el-tag v-for="person in tableData" :key="person.id">{{ person.name }}</el-tag>
+        <el-tag v-for="person in tableData" :key="person.id">{{
+          person.name
+        }}</el-tag>
       </div>
       <template #footer>
         <el-button @click="showSummary = false">关闭</el-button>
       </template>
     </p-dialog>
     <p-drawer v-model="isDetail" :title="detailTitles[detailType]">
-      <Detail :key="`${detailType}-${detailId}`" ref="detailRef" :type="detailType" :id="detailId" />
+      <Detail
+        :key="`${detailType}-${detailId}`"
+        ref="detailRef"
+        :type="detailType"
+        :id="detailId"
+      />
       <template #footer>
         <el-button @click="isDetail = false">取消</el-button>
-        <el-button type="primary" :loading="saving"
-          :disabled="!detailRef?.ready" @click="handleSave">保存</el-button>
+        <el-button
+          type="primary"
+          :loading="saving"
+          :disabled="!detailRef?.ready"
+          @click="handleSave"
+          >保存</el-button
+        >
       </template>
     </p-drawer>
   </div>
 </template>
 
 <style scoped>
-.names { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-4); }
-.health { display: inline-flex; vertical-align: middle; align-items: center; gap: 6px; }
-.health::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #94a3b8; }
-.healthy::before { background: #16a27c; }
+.names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+.health {
+  display: inline-flex;
+  vertical-align: middle;
+  align-items: center;
+  gap: 6px;
+}
+.health::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #94a3b8;
+}
+.healthy::before {
+  background: #16a27c;
+}
 </style>

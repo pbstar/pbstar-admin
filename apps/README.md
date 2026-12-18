@@ -48,7 +48,12 @@ import { getAllUsers, type UserOption } from "@/api/user";
 3. 在权限管理里选择对应应用，创建或选择分组，登记与菜单 `key` 一致的权限，再给目标角色授权并重新登录。
 
 ```json
-{"key":"system_department","name":"部门管理","url":"/department","icon":"OfficeBuilding"}
+{
+  "key": "system_department",
+  "name": "部门管理",
+  "url": "/department",
+  "icon": "OfficeBuilding"
+}
 ```
 
 应用和菜单的 `icon` 填[导航图标清单](../main/src/navigation/icons.ts)里的名称。新增图标时在该文件导入并加入 `navIcons`，创建应用的 CLI 自动同步选项。菜单省略 `icon` 时不显示图标，未识别的名称显示 `Grid`。
@@ -61,8 +66,14 @@ import { getAllUsers, type UserOption } from "@/api/user";
 
 ```json
 [
-  {"key":"example_list","name":"用户列表","url":"/list"},
-  {"key":"example_list_detail","name":"用户详情","url":"/list/detail","hidden":true,"activeMenu":"/list"}
+  { "key": "example_list", "name": "用户列表", "url": "/list" },
+  {
+    "key": "example_list_detail",
+    "name": "用户详情",
+    "url": "/list/detail",
+    "hidden": true,
+    "activeMenu": "/list"
+  }
 ]
 ```
 

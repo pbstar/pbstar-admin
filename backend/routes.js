@@ -13,7 +13,10 @@ post("/main/login", auth.login);
 post("/main/loginByToken", auth.loginByToken);
 post("/main/logout", auth.logout);
 post("/main/updateMyInfo", user.updateMyInfo);
-get("/main/getDashboardStats", db => ({ userCount: db.users.length, roleCount: db.roles.length }));
+get("/main/getDashboardStats", (db) => ({
+  userCount: db.users.length,
+  roleCount: db.roles.length,
+}));
 
 get("/main/notice/getMyList", notice.getMyList);
 get("/main/notice/getUnreadCount", notice.getUnreadCount);

@@ -15,7 +15,8 @@ const saving = ref(false);
 
 async function save() {
   if (saving.value) return;
-  if (!form.value.name.trim() || !form.value.username.trim()) return ElMessage.warning("请填写姓名和账号");
+  if (!form.value.name.trim() || !form.value.username.trim())
+    return ElMessage.warning("请填写姓名和账号");
   saving.value = true;
   const res = await updateMyInfo(form.value).catch(() => null);
   saving.value = false;
@@ -31,22 +32,42 @@ async function save() {
     <p-title title="个人资料" :icon="User" />
     <form class="p-form-fields" @submit.prevent="save">
       <div class="identity">
-        <el-avatar :size="56" :src="avatar || defaultAvatar">{{ name.slice(0, 1) }}</el-avatar>
-        <div><strong>{{ name }}</strong><p>{{ username }}</p></div>
+        <el-avatar :size="56" :src="avatar || defaultAvatar">{{
+          name.slice(0, 1)
+        }}</el-avatar>
+        <div>
+          <strong>{{ name }}</strong>
+          <p>{{ username }}</p>
+        </div>
       </div>
       <div class="names">
-        <p-item label="姓名" required><el-input v-model="form.name" autocomplete="name" /></p-item>
-        <p-item label="账号" required><el-input v-model="form.username" autocomplete="username" /></p-item>
+        <p-item label="姓名" required
+          ><el-input v-model="form.name" autocomplete="name"
+        /></p-item>
+        <p-item label="账号" required
+          ><el-input v-model="form.username" autocomplete="username"
+        /></p-item>
       </div>
       <p-item label="头像地址">
-        <el-input v-model="form.avatar" clearable placeholder="请输入头像地址" />
+        <el-input
+          v-model="form.avatar"
+          clearable
+          placeholder="请输入头像地址"
+        />
       </p-item>
       <p-item label="新密码">
-        <el-input v-model="form.password" type="password" autocomplete="new-password" show-password
-          placeholder="留空则保留当前密码" />
+        <el-input
+          v-model="form.password"
+          type="password"
+          autocomplete="new-password"
+          show-password
+          placeholder="留空则保留当前密码"
+        />
       </p-item>
       <div class="actions">
-        <el-button type="primary" native-type="submit" :loading="saving">保存修改</el-button>
+        <el-button type="primary" native-type="submit" :loading="saving"
+          >保存修改</el-button
+        >
         <span>保存后需要重新登录</span>
       </div>
     </form>
@@ -54,11 +75,35 @@ async function save() {
 </template>
 
 <style scoped>
-form { width: min(100%, 640px); }
-.identity, .actions { display: flex; align-items: center; gap: var(--space-4); }
-.identity { padding: var(--space-4); background: var(--background); border-radius: var(--radius-md); }
-.identity div { min-width: 0; overflow-wrap: anywhere; }
-.identity p { margin-top: var(--space-1); }
-.names { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: var(--space-4); }
-p, span { color: var(--text-secondary); font-size: var(--font-size-sm); }
+form {
+  width: min(100%, 640px);
+}
+.identity,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.identity {
+  padding: var(--space-4);
+  background: var(--background);
+  border-radius: var(--radius-md);
+}
+.identity div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.identity p {
+  margin-top: var(--space-1);
+}
+.names {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--space-4);
+}
+p,
+span {
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
 </style>

@@ -5,7 +5,13 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { copyTemplate } from "./copy-template";
 import { prettierArgs, prettierBin } from "./prettier";
 import apps from "../../apps/apps.json" with { type: "json" };
-import { root, templateDir, validateRegistry, validateEntries, availableApps } from "./registry";
+import {
+  root,
+  templateDir,
+  validateRegistry,
+  validateEntries,
+  availableApps,
+} from "./registry";
 import { banner, ok, fail } from "./ui";
 
 banner("代码检查");
@@ -20,9 +26,7 @@ for (const { appKey } of available) {
 validateMenus(available);
 
 /** 跑单个工程的类型检查，输出按完成顺序打印，避免并行交错难读 */
-const runCheck = (
-  tsconfig: string,
-): Promise<number | null> =>
+const runCheck = (tsconfig: string): Promise<number | null> =>
   new Promise((resolve) => {
     const child = spawn("vue-tsc", ["-p", tsconfig, "--noEmit"], {
       cwd: root,
@@ -33,7 +37,8 @@ const runCheck = (
     child.stderr.on("data", (d) => (output += d));
     child.on("error", (error) => fail(`无法运行 vue-tsc：${error.message}`));
     child.on("close", (code) => {
-      const name = path.dirname(tsconfig) === sample ? "CLI 模板" : path.dirname(tsconfig);
+      const name =
+        path.dirname(tsconfig) === sample ? "CLI 模板" : path.dirname(tsconfig);
       if (code === 0) ok(name);
       else fail(`${name} 检查失败`);
       if (output.trim()) console.log(output.trimEnd());
@@ -57,7 +62,9 @@ async function checkAll() {
 const runPrettier = (): Promise<number | null> =>
   new Promise((resolve) => {
     const args = ["--check", ...prettierArgs];
-    const child = spawn(process.execPath, [prettierBin, ...args], { cwd: root });
+    const child = spawn(process.execPath, [prettierBin, ...args], {
+      cwd: root,
+    });
     let output = "";
     child.stdout.on("data", (d) => (output += d));
     child.stderr.on("data", (d) => (output += d));
@@ -72,7 +79,7 @@ const runPrettier = (): Promise<number | null> =>
 const results = await checkAll();
 results.push(await runPrettier());
 
-const failed = results.filter(code => code !== 0).length;
+const failed = results.filter((code) => code !== 0).length;
 if (failed) {
   fail(`${failed} 项检查未通过`);
   process.exit(1);

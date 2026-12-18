@@ -7,7 +7,10 @@ export function can(key: string) {
 export type PermissionRow = PermissionItem & { children?: PermissionItem[] };
 
 export function permissionRows(items: PermissionItem[]): PermissionRow[] {
-  const groups = new Map<number, PermissionItem & { children: PermissionItem[] }>();
+  const groups = new Map<
+    number,
+    PermissionItem & { children: PermissionItem[] }
+  >();
   for (const item of items) {
     if (item.type === "group") groups.set(item.id, { ...item, children: [] });
   }

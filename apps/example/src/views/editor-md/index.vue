@@ -11,11 +11,23 @@ const text = ref("## Markdown 编辑器\n\n在左侧编辑内容，右侧可实�
 <template>
   <div class="p-page">
     <p-title title="Markdown 编辑器" :icon="Edit" />
-    <MdEditor class="editor" v-model="text" :footers="[]" :toolbars-exclude="['github']" />
+    <MdEditor
+      class="editor"
+      v-model="text"
+      :footers="[]"
+      :toolbars-exclude="['github']"
+    />
   </div>
 </template>
 
 <style scoped>
-.p-page { height: 100%; }
-.editor { flex: 1; min-height: 0; border-color: var(--border); border-radius: var(--radius-md); }
+.p-page {
+  height: 100%;
+}
+.editor {
+  flex: 1;
+  min-height: 0;
+  border-color: var(--border);
+  border-radius: var(--radius-md);
+}
 </style>

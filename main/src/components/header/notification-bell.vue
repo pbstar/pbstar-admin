@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import { ElBadge, ElButton, ElEmpty, ElIcon, ElPopover, vLoading } from "element-plus";
+import {
+  ElBadge,
+  ElButton,
+  ElEmpty,
+  ElIcon,
+  ElPopover,
+  vLoading,
+} from "element-plus";
 import { Bell } from "@element-plus/icons-vue";
 import { ref, onMounted, onUnmounted } from "vue";
 import {
@@ -17,7 +24,9 @@ const failed = ref(false);
 let timer: ReturnType<typeof setInterval> | undefined;
 
 function formatTime(time: string) {
-  const minutes = Math.floor((Date.now() - new Date(time.replace(" ", "T")).getTime()) / 60000);
+  const minutes = Math.floor(
+    (Date.now() - new Date(time.replace(" ", "T")).getTime()) / 60000,
+  );
   if (minutes < 1) return "刚刚";
   if (minutes < 60) return `${minutes} 分钟前`;
   if (minutes < 1440) return `${Math.floor(minutes / 60)} 小时前`;
@@ -46,7 +55,7 @@ async function read(item?: MyNoticeItem) {
   const res = await request.catch(() => null);
   if (res?.code !== 200) return refresh();
   if (item) item.isRead = true;
-  else noticeList.value.forEach(notice => notice.isRead = true);
+  else noticeList.value.forEach((notice) => (notice.isRead = true));
   void fetchUnreadCount();
 }
 
@@ -68,9 +77,19 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <el-popover trigger="click" :width="360" placement="bottom-end" :show-arrow="false" @before-enter="refresh">
+  <el-popover
+    trigger="click"
+    :width="360"
+    placement="bottom-end"
+    :show-arrow="false"
+    @before-enter="refresh"
+  >
     <template #reference>
-      <button type="button" class="bellBox header-action" :aria-label="'通知，' + unreadCount + ' 条未读'">
+      <button
+        type="button"
+        class="bellBox header-action"
+        :aria-label="'通知，' + unreadCount + ' 条未读'"
+      >
         <el-badge :value="unreadCount" :hidden="!unreadCount" :max="99">
           <el-icon size="18"><Bell /></el-icon>
         </el-badge>
@@ -78,18 +97,36 @@ onUnmounted(() => {
     </template>
     <div class="head">
       <strong>通知</strong>
-      <el-button link type="primary" :disabled="!unreadCount || loading" @click="read()">全部已读</el-button>
+      <el-button
+        link
+        type="primary"
+        :disabled="!unreadCount || loading"
+        @click="read()"
+        >全部已读</el-button
+      >
     </div>
     <div v-loading="loading" class="inbox">
       <el-empty v-if="failed" :image-size="60" description="通知加载失败">
         <el-button @click="refresh">重试</el-button>
       </el-empty>
-      <el-empty v-else-if="!noticeList.length" :image-size="60" description="暂无通知" />
+      <el-empty
+        v-else-if="!noticeList.length"
+        :image-size="60"
+        description="暂无通知"
+      />
       <template v-else>
-        <button v-for="item in noticeList" :key="item.id" type="button" :class="{ unread: !item.isRead }"
-          :aria-label="(item.isRead ? '已读，' : '未读，') + item.title" @click="read(item)">
+        <button
+          v-for="item in noticeList"
+          :key="item.id"
+          type="button"
+          :class="{ unread: !item.isRead }"
+          :aria-label="(item.isRead ? '已读，' : '未读，') + item.title"
+          @click="read(item)"
+        >
           <span class="title">{{ item.title }}</span>
-          <time :title="item.createTime">{{ formatTime(item.createTime) }}</time>
+          <time :title="item.createTime">{{
+            formatTime(item.createTime)
+          }}</time>
           <span class="excerpt">{{ item.content }}</span>
         </button>
       </template>
@@ -98,9 +135,21 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-.bellBox { isolation: isolate; }
-.head { display: flex; justify-content: space-between; align-items: center; padding: 4px 8px 12px; color: var(--text); }
-.inbox { max-height: min(420px, 65vh); overflow: auto; border-top: 1px solid var(--border); }
+.bellBox {
+  isolation: isolate;
+}
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 8px 12px;
+  color: var(--text);
+}
+.inbox {
+  max-height: min(420px, 65vh);
+  overflow: auto;
+  border-top: 1px solid var(--border);
+}
 .inbox button {
   width: 100%;
   display: grid;
@@ -115,9 +164,19 @@ onUnmounted(() => {
   text-align: left;
   cursor: pointer;
 }
-.inbox button:hover { background: var(--background); }
-.title { font-size: var(--font-size-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.unread .title { font-weight: 600; color: var(--text); }
+.inbox button:hover {
+  background: var(--background);
+}
+.title {
+  font-size: var(--font-size-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.unread .title {
+  font-weight: 600;
+  color: var(--text);
+}
 .unread .title::before {
   content: "";
   display: inline-block;
@@ -127,5 +186,12 @@ onUnmounted(() => {
   border-radius: 50%;
   background: var(--primary);
 }
-.excerpt { grid-column: 1 / -1; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.excerpt {
+  grid-column: 1 / -1;
+  line-height: 1.6;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 </style>

@@ -1,5 +1,10 @@
 <script setup lang="ts">
-import { ElDropdown, ElDropdownItem, ElDropdownMenu, ElIcon } from "element-plus";
+import {
+  ElDropdown,
+  ElDropdownItem,
+  ElDropdownMenu,
+  ElIcon,
+} from "element-plus";
 import { ArrowDown } from "@element-plus/icons-vue";
 import { logout as requestLogout } from "@/api";
 import { useRouter } from "vue-router";
@@ -26,14 +31,25 @@ async function signOut() {
     <div class="account">
       <NotificationBell />
       <el-dropdown trigger="click">
-        <button class="header-action userBox" type="button" aria-label="账户菜单">
-          <img :src="userInfo?.avatar || defaultAvatar" alt="" width="28" height="28" />
-          <span>{{ userInfo?.name || '管理员' }}</span>
+        <button
+          class="header-action userBox"
+          type="button"
+          aria-label="账户菜单"
+        >
+          <img
+            :src="userInfo?.avatar || defaultAvatar"
+            alt=""
+            width="28"
+            height="28"
+          />
+          <span>{{ userInfo?.name || "管理员" }}</span>
           <el-icon size="12"><ArrowDown /></el-icon>
         </button>
         <template #dropdown>
           <el-dropdown-menu>
-            <el-dropdown-item @click="$router.push('/admin/pUser')">个人资料</el-dropdown-item>
+            <el-dropdown-item @click="$router.push('/admin/pUser')"
+              >个人资料</el-dropdown-item
+            >
             <el-dropdown-item @click="signOut">退出登录</el-dropdown-item>
           </el-dropdown-menu>
         </template>
@@ -43,7 +59,13 @@ async function signOut() {
 </template>
 
 <style scoped>
-.topbar, .brand, .account, .topbar :deep(.header-action) { display: flex; align-items: center; }
+.topbar,
+.brand,
+.account,
+.topbar :deep(.header-action) {
+  display: flex;
+  align-items: center;
+}
 .topbar {
   padding: 0 var(--space-4);
   gap: var(--space-3);
@@ -59,11 +81,16 @@ async function signOut() {
   font-weight: 650;
   text-decoration: none;
 }
-.account { margin-left: auto; gap: var(--space-3); }
+.account {
+  margin-left: auto;
+  gap: var(--space-3);
+}
 .topbar :deep(.header-action) {
   height: 36px;
   background: transparent;
-  transition: background-color .15s, color .15s;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
   gap: var(--space-2);
   padding: 0 var(--space-2);
   border: 0;
@@ -73,11 +100,28 @@ async function signOut() {
   font-size: var(--font-size-sm);
   cursor: pointer;
 }
-.topbar :deep(.header-action:is(:hover, [aria-expanded="true"])) { color: var(--primary-text); background: var(--primary-bg); }
-.userBox span { max-width: 10em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.userBox img { object-fit: cover; border-radius: 50%; }
+.topbar :deep(.header-action:is(:hover, [aria-expanded="true"])) {
+  color: var(--primary-text);
+  background: var(--primary-bg);
+}
+.userBox span {
+  max-width: 10em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.userBox img {
+  object-fit: cover;
+  border-radius: 50%;
+}
 @media (max-width: 620px) {
-  .brand span, .userBox span { display: none; }
-  .topbar, .account { gap: var(--space-1); }
+  .brand span,
+  .userBox span {
+    display: none;
+  }
+  .topbar,
+  .account {
+    gap: var(--space-1);
+  }
 }
 </style>

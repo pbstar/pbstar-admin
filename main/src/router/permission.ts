@@ -5,11 +5,11 @@ import { sessionToken } from "@Passets/request/session";
 import { resolvePage } from "@/navigation/apps";
 
 export function setupRouterGuards(router: Router) {
-  router.beforeEach(async to => {
+  router.beforeEach(async (to) => {
     if (["/login", "/403"].includes(to.path)) return true;
     const token = sessionToken();
     if (!token) return "/login";
-    if (!to.matched.some(record => record.name === "admin")) return true;
+    if (!to.matched.some((record) => record.name === "admin")) return true;
     if (!userInfo.value) {
       const status = await restoreSession(token);
       if (status === "stale") return sessionToken() ? false : "/login";

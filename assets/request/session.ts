@@ -3,7 +3,10 @@ export const sessionVersion = () => localStorage.getItem("p_session") ?? "";
 export const sessionToken = () => localStorage.getItem("p_token");
 
 export function newVersion() {
-  localStorage.setItem("p_session", crypto.getRandomValues(new Uint32Array(4)).join("-"));
+  localStorage.setItem(
+    "p_session",
+    crypto.getRandomValues(new Uint32Array(4)).join("-"),
+  );
 }
 
 export function isCurrentSession(token: string | null, version: string) {

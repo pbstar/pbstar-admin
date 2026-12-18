@@ -25,6 +25,10 @@ defineProps<{ isFixed?: boolean }>();
   color: var(--text-secondary);
   font-size: var(--font-size-sm);
 }
-.fixed { position: fixed; }
-.el-icon { color: var(--primary); }
+.fixed {
+  position: fixed;
+}
+.el-icon {
+  color: var(--primary);
+}
 </style>

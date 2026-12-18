@@ -15,21 +15,24 @@ export function publicUser({ id, name, avatar, username, role }) {
 
 export function currentUser(db, token) {
   const id = sessions.get(token);
-  const user = db.users.find(item => item.id === id);
+  const user = db.users.find((item) => item.id === id);
   check(user, "登录已失效，请重新登录", 401);
   return user;
 }
 
 function loginInfo(db, user, token) {
-  const role = db.roles.find(item => item.key === user.role);
+  const role = db.roles.find((item) => item.key === user.role);
   return { ...publicUser(user), permissions: role?.permissions ?? "", token };
 }
 
 export function login(db, { username, password }) {
-  const user = db.users.find(item => item.username === username);
+  const user = db.users.find((item) => item.username === username);
   check(user && typeof password === "string", "账号或密码错误");
   const [salt, hash] = user.passwordHash.split(":");
-  check(timingSafeEqual(scryptSync(password, salt, 32), Buffer.from(hash, "hex")), "账号或密码错误");
+  check(
+    timingSafeEqual(scryptSync(password, salt, 32), Buffer.from(hash, "hex")),
+    "账号或密码错误",
+  );
   const token = randomBytes(32).toString("hex");
   sessions.set(token, user.id);
   setTimeout(() => sessions.delete(token), 12 * 3600 * 1000).unref();

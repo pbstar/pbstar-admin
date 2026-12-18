@@ -5,10 +5,14 @@ import { banner, fail, ok } from "./ui";
 
 banner("代码格式化");
 const code = await new Promise<number | null>((resolve) => {
-  const child = spawn(process.execPath, [prettierBin, "--write", ...prettierArgs], {
-    cwd: root,
-    stdio: "inherit",
-  });
+  const child = spawn(
+    process.execPath,
+    [prettierBin, "--write", ...prettierArgs],
+    {
+      cwd: root,
+      stdio: "inherit",
+    },
+  );
   child.on("error", (error) => {
     fail(`无法运行 prettier：${error.message}`);
     resolve(1);
