@@ -44,10 +44,10 @@
     {"id":36,"appKey":"example","type":"menu","groupId":18,"key":"example_list_detail","name":"用户详情","remark":""}
   ],
   "persons": [
-    {"id":1,"name":"张三","age":28,"sex":"1","ethnic":"汉族","isHealthy":"是"},
-    {"id":2,"name":"李四","age":35,"sex":"1","ethnic":"满族","isHealthy":"是"},
-    {"id":3,"name":"王芳","age":24,"sex":"2","ethnic":"回族","isHealthy":"否"},
-    {"id":4,"name":"赵敏","age":42,"sex":"2","ethnic":"蒙古族","isHealthy":"是"}
+    {"id":1,"name":"张三","age":28,"sex":"1","ethnic":"汉族","isHealthy":"1"},
+    {"id":2,"name":"李四","age":35,"sex":"1","ethnic":"满族","isHealthy":"1"},
+    {"id":3,"name":"王芳","age":24,"sex":"2","ethnic":"回族","isHealthy":"0"},
+    {"id":4,"name":"赵敏","age":42,"sex":"2","ethnic":"蒙古族","isHealthy":"1"}
   ],
   "notices": [
     {"id":1,"title":"系统将于本周六凌晨维护","content":"本周六 02:00 - 04:00 将进行数据库升级维护，期间后台服务暂停使用，请提前保存工作内容。","type":"warning","receiverIds":[1,2,3],"createTime":"2026-09-08 09:30:00"},

@@ -8,9 +8,10 @@ export function getDetail(db, { id }) {
   return find(db.persons, id);
 }
 
-function fields({ name, age, sex, ethnic = "", isHealthy = "" }) {
-  check(typeof name === "string" && name.trim() && Number.isFinite(age) && ["1", "2"].includes(sex), "请填写姓名、年龄和性别");
-  check(typeof ethnic === "string" && typeof isHealthy === "string", "民族或健康状态无效");
+function fields({ name, age, sex, ethnic = "", isHealthy }) {
+  check(typeof name === "string" && name.trim() && Number.isFinite(age), "请填写姓名和年龄");
+  check(["1", "2"].includes(sex) && ["0", "1"].includes(isHealthy), "请选择性别和健康状态");
+  check(typeof ethnic === "string", "民族无效");
   return { name, age, sex, ethnic, isHealthy };
 }
 

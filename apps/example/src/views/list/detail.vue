@@ -74,8 +74,9 @@ defineExpose({ ready, getFormValue: () => detailInfo.value });
     </p-item>
     <p-item
       label="是否健康"
+      :isRequired="!view"
       :showText="view"
-      :text="detailInfo.isHealthy"
+      :text="getOptionLabel(booleanOptions, detailInfo.isHealthy)"
     >
       <el-select v-model="detailInfo.isHealthy" placeholder="请选择">
         <el-option

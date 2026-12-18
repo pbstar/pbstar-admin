@@ -5,8 +5,8 @@ interface OptionItem {
 
 // 是否健康
 export const booleanOptions: OptionItem[] = [
-  { label: "是", value: "是" },
-  { label: "否", value: "否" },
+  { label: "是", value: "1" },
+  { label: "否", value: "0" },
 ];
 
 export const sexOptions: OptionItem[] = [
@@ -75,4 +75,4 @@ export const ethnicOptions: OptionItem[] = [
 ].map((name) => ({ label: name, value: name }));
 
 export const getOptionLabel = (options: OptionItem[], value: string) =>
-  options.find(option => option.value === value)?.label ?? value;
+  options.find(option => option.value === value)?.label ?? "—";

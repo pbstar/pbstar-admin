@@ -116,7 +116,7 @@ async function handleSave() {
         />
       </p-item>
       <p-item label="性别">
-        <el-select v-model="searchValue.sex" placeholder="请选择性别">
+        <el-select v-model="searchValue.sex" placeholder="请选择性别" clearable>
           <el-option
             v-for="item in sexOptions"
             :key="item.value"
@@ -126,7 +126,7 @@ async function handleSave() {
         </el-select>
       </p-item>
       <p-item label="是否健康">
-        <el-select v-model="searchValue.isHealthy" placeholder="请选择">
+        <el-select v-model="searchValue.isHealthy" placeholder="请选择" clearable>
           <el-option
             v-for="item in booleanOptions"
             :key="item.value"
@@ -143,7 +143,9 @@ async function handleSave() {
         <template #default="{ row }">{{ getOptionLabel(sexOptions, row.sex) }}</template>
       </el-table-column>
       <el-table-column prop="ethnic" label="民族" />
-      <el-table-column prop="isHealthy" label="是否健康" />
+      <el-table-column prop="isHealthy" label="是否健康">
+        <template #default="{ row }">{{ getOptionLabel(booleanOptions, row.isHealthy) }}</template>
+      </el-table-column>
       <el-table-column label="操作" fixed="right" width="138">
         <template #default="{ row }">
           <el-button v-if="can('example_list_detail')" type="primary" size="small" link
