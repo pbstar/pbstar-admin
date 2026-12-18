@@ -9,7 +9,8 @@
     "dev": "tsx ./cli/serve.ts dev",
     "add": "tsx ./cli/dep.ts add",
     "remove": "tsx ./cli/dep.ts remove",
-    "check": "tsx ./cli/check.ts"
+    "check": "tsx ./cli/check.ts",
+    "format": "tsx ./cli/format.ts"
   },
   "dependencies": {
     "@inquirer/prompts": "^8.5.2",

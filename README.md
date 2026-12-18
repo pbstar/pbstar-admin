@@ -35,6 +35,7 @@ cp .env.example .env.development
 | --- | --- |
 | `pnpm run dev` / `pnpm run build` | 交互选择应用。传 `--apps system,example` 指定目标，传 `--apps all` 选择全部。 |
 | `pnpm run check` | 校验应用和菜单，检查主应用、构建配置、开发工具、已检出子应用及临时生成的模板，并检查 Prettier 格式。 |
+| `pnpm run format` | 用 Prettier 格式化工程代码和文档。 |
 | `pnpm run create` | 用同一份模板创建内部或外部应用。外部应用需提供空仓库或仅含 README 的 Git 仓库。 |
 | `pnpm run add` / `pnpm run remove` | 为选定的工作区工程添加或移除依赖。 |
 

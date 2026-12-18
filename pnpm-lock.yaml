@@ -48,6 +48,9 @@ importers:
       prettier:
         specifier: ^3.10.3
         version: 3.10.3
+      prettier-plugin-markdown-compact-tables:
+        specifier: ^1.0.1
+        version: 1.0.1(prettier@3.10.3)
       tsx:
         specifier: ^4.23.12
         version: 4.23.12
@@ -1665,6 +1668,12 @@ packages:
 
   preact@10.27.1:
     resolution: {integrity: sha512-V79raXEWch/rbqoNc7nT9E4ep7lu+mI3+sBmfRD4i1M73R3WLYcCtdI0ibxGVf4eQL8ZIz2nFacqEC+rmnOORQ==}
+
+  prettier-plugin-markdown-compact-tables@1.0.1:
+    resolution: {integrity: sha512-zM4urwp7vziAYPHTlilZDUpym++XTnvw4wqSGZQa4CZc8E8vf2LGlH3l02ZBl8JzULGM9TIqIDDPfhtYQzLzZQ==}
+    engines: {node: '>=18'}
+    peerDependencies:
+      prettier: ^3.0.0
 
   prettier@3.10.3:
     resolution: {integrity: sha512-BTnIlluKDaNehpeqxmLdnGWzqQymkp9A7bk0oPcKBeXaTGreVa0Kc/Wmu/T1baKNCbxvDPBVCaRP4ZGCfL16QA==}
@@ -3761,6 +3770,10 @@ snapshots:
       source-map-js: 1.3.0
 
   preact@10.27.1: {}
+
+  prettier-plugin-markdown-compact-tables@1.0.1(prettier@3.10.3):
+    dependencies:
+      prettier: 3.10.3
 
   prettier@3.10.3: {}
 
