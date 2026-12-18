@@ -1,5 +1,6 @@
 import { validateMenus, menuPages } from "./menus";
 import { spawn } from "child_process";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { mkdtempSync, rmSync } from "node:fs";
 import { copyTemplate } from "./copy-template";
@@ -7,7 +8,11 @@ import apps from "../../apps/apps.json" with { type: "json" };
 import { root, templateDir, validateRegistry, validateEntries, availableApps } from "./registry";
 import { banner, ok, fail } from "./ui";
 
-banner("类型检查");
+banner("代码检查");
+const prettierBin = path.join(
+  path.dirname(createRequire(path.join(root, "package.json")).resolve("prettier/package.json")),
+  "bin/prettier.cjs",
+);
 const targets = ["main/tsconfig.json", "develop/tsconfig.json"];
 validateRegistry(apps);
 validateEntries(templateDir);
@@ -52,11 +57,36 @@ async function checkAll() {
     rmSync(sample, { recursive: true, force: true });
   }
 }
+/** 检查代码格式，输出未格式化的文件 */
+const runPrettier = (): Promise<number | null> =>
+  new Promise((resolve) => {
+    const args = [
+      "--check",
+      "**/*.{ts,vue,js,css,html,json,md}",
+      "!apps/out-app/**",
+      "!backend/seed.json",
+      "!backend/db.json",
+      "--end-of-line",
+      "auto",
+    ];
+    const child = spawn(process.execPath, [prettierBin, ...args], { cwd: root });
+    let output = "";
+    child.stdout.on("data", (d) => (output += d));
+    child.stderr.on("data", (d) => (output += d));
+    child.on("error", (error) => fail(`无法运行 prettier：${error.message}`));
+    child.on("close", (code) => {
+      if (code === 0) ok("格式化");
+      else fail("格式化检查失败，运行 prettier --write 自动修复");
+      if (output.trim()) console.log(output.trimEnd());
+      resolve(code);
+    });
+  });
 const results = await checkAll();
+results.push(await runPrettier());
 
 const failed = results.filter(code => code !== 0).length;
 if (failed) {
-  fail(`${failed} 个工程未通过`);
+  fail(`${failed} 项检查未通过`);
   process.exit(1);
 }
-ok(`${targets.length} 个工程全部通过`);
+ok(`${targets.length + 1} 项检查全部通过`);
