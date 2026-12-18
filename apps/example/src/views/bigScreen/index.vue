@@ -1,30 +1,3 @@
-<template>
-  <div class="page">
-    <div class="box" ref="fitviewRef">
-      <div class="content">
-        <!-- 大屏内容区域 -->
-        <div class="header">
-          <div class="left"></div>
-          <div class="title">数字化智能管理系统</div>
-          <div class="right">
-            <img src="@/assets/imgs/msg.png" alt="" />
-          </div>
-        </div>
-        <div class="body">
-          <Chart class="left" :option="overview" />
-          <div class="right">
-            <div class="r-top">
-              <Chart class="r-t-left" :option="trend" />
-              <Chart class="r-t-right" :option="share" />
-            </div>
-            <Chart class="r-bot" :option="details" />
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</template>
-
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount } from "vue";
 import { createFitView, type FitViewController } from "fitview";
@@ -73,7 +46,7 @@ const share = {
 const details = {
   title: title("详细数据"), grid,
   tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, textStyle: { color: "#333333" } },
-  xAxis: { ...yAxis, boundaryGap: [0, 0.01] },
+  xAxis: { ...yAxis, boundaryGap: [0, 0.08] },
   yAxis: { ...yAxis, type: "category", data: ["Brazil", "Indonesia", "USA", "India", "China"] },
   series: [{
     type: "bar", data: [18203, 23489, 29034, 104970, 131744],
@@ -87,107 +60,38 @@ const details = {
 };
 </script>
 
-<style lang="scss" scoped>
-.page {
-  width: 100%;
-  height: 100%;
-  background-color: rgb(17, 30, 99);
+<template>
+  <div class="screen" ref="fitviewRef">
+    <div class="dashboard">
+      <h1>数字化智能管理系统</h1>
+      <Chart class="overview" :option="overview" />
+      <Chart class="trend" :option="trend" />
+      <Chart class="share" :option="share" />
+      <Chart class="details" :option="details" />
+    </div>
+  </div>
+</template>
 
-  .box {
-    width: 100%;
-    height: 100%;
-
-    .content {
-      width: 1920px;
-      height: 1080px;
-      .header {
-        width: 100%;
-        height: 100px;
-        background-image: url("@/assets/imgs/header.png");
-        background-size: 100% 100%;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-      }
-
-      .header .title {
-        font-size: 40px;
-        font-weight: bold;
-        color: rgb(0, 229, 255);
-        line-height: 100px;
-        text-align: center;
-      }
-
-      .header .left,
-      .header .right {
-        width: 500px;
-      }
-
-      .header .right {
-        display: flex;
-        justify-content: flex-end;
-        align-items: center;
-        padding-right: 50px;
-        color: rgb(0, 229, 255);
-      }
-
-      .header .right img {
-        width: 30px;
-      }
-
-      .body {
-        display: flex;
-        justify-content: space-between;
-        padding-top: 20px;
-      }
-
-      .body .left {
-        width: 500px;
-        height: 940px;
-        overflow: hidden;
-        background-image: url("@/assets/imgs/body-left-bg.png");
-        background-size: 100% 100%;
-      }
-
-      .body .right {
-        width: 1400px;
-        height: 940px;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-      }
-
-      .body .right .r-top {
-        width: 100%;
-        height: 620px;
-        display: flex;
-        justify-content: space-between;
-      }
-
-      .body .right .r-top .r-t-left {
-        width: 1000px;
-        height: 100%;
-        background-image: url("@/assets/imgs/body-r-t-left.png");
-        background-size: 100% 100%;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-      }
-
-      .body .right .r-top .r-t-right {
-        width: 380px;
-        height: 100%;
-        background-image: url("@/assets/imgs/body-r-t-right.png");
-        background-size: 100% 100%;
-      }
-
-      .body .right .r-bot {
-        width: 100%;
-        height: 300px;
-        background-image: url("@/assets/imgs/body-r-bot.png");
-        background-size: 100% 100%;
-      }
-    }
-  }
+<style scoped>
+.screen { width: 100%; height: 100%; overflow: hidden; background: #111e63; }
+.dashboard {
+  width: 1920px;
+  height: 1080px;
+  display: grid;
+  grid-template: 100px 620px 300px / 500px 1fr 380px;
+  gap: 20px;
 }
+.dashboard > * { min-width: 0; min-height: 0; background-size: 100% 100%; }
+h1 {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: #00e5ff;
+  font-size: 40px;
+  line-height: 100px;
+  background-image: url("@/assets/imgs/header.png");
+}
+.overview { grid-row: span 2; background-image: url("@/assets/imgs/body-left-bg.png"); }
+.trend { background-image: url("@/assets/imgs/body-r-t-left.png"); }
+.share { background-image: url("@/assets/imgs/body-r-t-right.png"); }
+.details { grid-column: span 2; background-image: url("@/assets/imgs/body-r-bot.png"); }
 </style>

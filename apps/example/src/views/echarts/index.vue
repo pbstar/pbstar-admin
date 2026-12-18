@@ -1,42 +1,40 @@
 <script setup lang="ts">
+import { PieChart } from "@element-plus/icons-vue";
 import { pTitle } from "@Pcomponents";
 import Chart from "@/components/Chart.vue";
 import { days, counts, sources } from "@/constants/charts";
 
-const axes = { xAxis: { type: "category", data: days }, yAxis: { type: "value" } };
+const color = ["#2563eb", "#14b8a6", "#f59e0b", "#8b5cf6", "#64b5f6"];
+const axes = {
+  grid: { top: 24, bottom: 16, left: 16, right: 20, containLabel: true },
+  xAxis: { type: "category", data: days, axisTick: { show: false } },
+  yAxis: { type: "value", splitLine: { lineStyle: { color: "#edf1f6" } } },
+  tooltip: { trigger: "axis" },
+};
 const charts = [
-  { title: "柱状图", option: { ...axes, series: [{ type: "bar", data: counts }] } },
-  { title: "折线图", option: { ...axes, series: [{ type: "line", data: counts }] } },
-  { title: "饼图", option: { series: [{ type: "pie", data: sources }] } },
-  { title: "环形图", option: { series: [{ type: "pie", radius: ["40%", "70%"], data: sources }] } },
+  { title: "柱状图", option: { ...axes, series: [{ type: "bar", data: counts, barMaxWidth: 30, itemStyle: { borderRadius: [4, 4, 0, 0] } }] } },
+  { title: "折线图", option: { ...axes, series: [{ type: "line", data: counts, smooth: true, areaStyle: { opacity: 0.08 } }] } },
+  { title: "饼图", option: { series: [{ type: "pie", radius: "68%", data: sources }] } },
+  { title: "环形图", option: { series: [{ type: "pie", radius: ["44%", "68%"], data: sources }] } },
 ];
 </script>
 
 <template>
-  <div class="p-list-page">
-    <p-title title="Echarts示例" />
+  <div class="p-page">
+    <p-title title="图表" :icon="PieChart" />
     <div class="charts">
       <section v-for="chart in charts" :key="chart.title">
         <h2>{{ chart.title }}</h2>
-        <Chart class="chart" :option="chart.option" />
+        <Chart class="chart" :option="{ color, tooltip: {}, ...chart.option }" />
       </section>
     </div>
   </div>
 </template>
 
 <style scoped>
-.charts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr)); gap: 10px; overflow: auto; }
-section { height: 300px; border: 1px solid var(--c-border); padding: 0 10px; }
-h2 {
-  height: 50px;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  border-bottom: 1px solid var(--c-border);
-  color: var(--c-text);
-  font-size: var(--font-size-md);
-  font-weight: 600;
-}
-h2::before { content: ""; width: 3px; height: 14px; border-radius: 2px; background: var(--c-bg-theme); }
-.chart { height: 238px; }
+.charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+@media (max-width: 800px) { .charts { grid-template-columns: 1fr; } }
+section { padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-md); }
+h2 { font-size: var(--font-size-md); font-weight: 600; }
+.chart { height: clamp(220px, 30vh, 340px); }
 </style>

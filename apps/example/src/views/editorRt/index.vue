@@ -1,37 +1,29 @@
-<template>
-  <div class="p-list-page">
-    <p-title title="富文本编辑器" />
-    <div class="editor">
-      <Toolbar
-        style="border-bottom: 1px solid #ccc"
-        :editor="editorRef"
-      />
-      <Editor
-        style="height: 500px; overflow-y: hidden"
-        v-model="valueHtml"
-        @onCreated="handleCreated"
-      />
-    </div>
-  </div>
-</template>
 <script setup lang="ts">
+import { EditPen } from "@element-plus/icons-vue";
 import { onBeforeUnmount, ref, shallowRef } from "vue";
 import { Editor, Toolbar } from "@wangeditor-next/editor-for-vue";
 import type { IDomEditor } from "@wangeditor-next/editor";
 import "@wangeditor-next/editor/dist/css/style.css";
 import { pTitle } from "@Pcomponents";
-const editorRef = shallowRef<IDomEditor>();
 
-const valueHtml = ref("<p>hello world</p>");
-
-onBeforeUnmount(() => {
-  editorRef.value?.destroy();
-});
-
-const handleCreated = (editor: IDomEditor) => {
-  editorRef.value = editor;
-};
+const editor = shallowRef<IDomEditor>();
+const html = ref("<p>在这里输入正文。</p>");
+onBeforeUnmount(() => editor.value?.destroy());
 </script>
+
+<template>
+  <div class="p-page">
+    <p-title title="富文本编辑器" :icon="EditPen" />
+    <div class="editor">
+      <Toolbar class="toolbar" :editor="editor" />
+      <Editor class="body" v-model="html" @onCreated="editor = $event" />
+    </div>
+  </div>
+</template>
+
 <style scoped>
-.editor { border: 1px solid var(--c-border); overflow: auto; }
+.p-page { height: 100%; }
+.editor { flex: 1; min-height: 0; display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: var(--radius-md); }
+.toolbar { border-bottom: 1px solid var(--border); }
+.body { flex: 1; min-height: 0; overflow-y: hidden; }
 </style>
