@@ -9,7 +9,7 @@
 | 检查项目 | [check.ts](cli/check.ts) | [应用登记](cli/registry.ts)、[菜单和页面](cli/menus.ts)，再检查各工程与临时生成的模板。 |
 | 增删工作区依赖 | [dep.ts](cli/dep.ts) | `pnpm run add` 和 `pnpm run remove` 的工程选择与参数处理 |
 
-内外部应用使用同一份[静态页面模板](cli/template/src/views/list/index.vue)。接入第一个接口时，在生成的应用中创建 `src/api/<业务名>.ts`，页面通过 `@/api/<业务名>` 引入。参见[子应用目录说明](../apps/README.md)。
+内外部应用使用同一份[页面模板](cli/template/src/views/list/index.vue)，包含标题和空状态。接入第一个接口时，在生成的应用中创建 `src/api/<业务名>.ts`，页面通过 `@/api/<业务名>` 引入。参见[子应用目录说明](../apps/README.md)。
 
 ## 接口代理
 

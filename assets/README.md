@@ -21,7 +21,7 @@ export const getNoticeDetail = (data: { id: number }) =>
 
 | 修改目标 | 文件 |
 | --- | --- |
-| 颜色和主题变量 | [color.css](css/color.css) |
+| 颜色、字号、间距及表头背景变量 `--table-header` | [variables.css](css/variables.css) |
 | 全局布局、列表滚动区域、窄屏分页和表单排列 | [base.css](css/base.css) |
-| Element Plus 公共样式 | [element.css](css/element.css) |
+| Element Plus 主题、分页、抽屉和弹窗的共用样式 | [element.css](css/element.css) |
 | 应用列表、分组函数和菜单类型 | [constants/apps.ts](constants/apps.ts) 从 [apps.json](../apps/apps.json) 读取应用信息 |

@@ -13,6 +13,8 @@
 | 列表和表单共用的选项 | [constants/notice.ts](system/src/constants/notice.ts) · [constants/permission.ts](system/src/constants/permission.ts) · [constants/person.ts](example/src/constants/person.ts) |
 | 应用内复用的组件 | [components/Chart.vue](example/src/components/Chart.vue) |
 
+组件在使用它的 Vue 文件里按需导入。例如从 `element-plus` 导入 `ElInput` 和 `vLoading`，从 `@Pcomponents` 导入 `pItem`。中文语言和样式由入口统一设置。
+
 跨页面使用接口时，直接从对应业务文件导入。例如通知表单从用户接口获取接收人。
 
 ```ts
@@ -27,15 +29,15 @@ import { getAllUsers, type UserOption } from "@/api/user";
 | --- | --- |
 | [system 菜单](system/src/menus.json) | [用户管理](system/src/views/user/index.vue) · [角色管理](system/src/views/role/index.vue) · [权限管理](system/src/views/permission/index.vue) · [通知管理](system/src/views/notice/index.vue) |
 | [example 菜单](example/src/menus.json) | [用户列表](example/src/views/list/index.vue) · [用户详情](example/src/views/list/detail/index.vue) · [图表](example/src/views/echarts/index.vue) · [数据大屏](example/src/views/bigScreen/index.vue) · [Markdown 编辑器](example/src/views/editorMd/index.vue) · [富文本编辑器](example/src/views/editorRt/index.vue) |
-| out-app | [列表](https://github.com/pbstar/pbstar-admin-out-app/blob/v0.6.x/src/views/list/index.vue)（静态占位页） |
+| out-app | [列表](https://github.com/pbstar/pbstar-admin-out-app/blob/v0.6.x/src/views/list/index.vue)（与 CLI 模板相同的空列表） |
 
 ## 改一个列表
 
-以通知管理为例，筛选、分页和增删改查都写在[列表页](system/src/views/notice/index.vue)。翻页触发 `initTable`，用 `sequence` 忽略过期响应。
+以通知管理为例，筛选、分页和增删改查都写在[列表页](system/src/views/notice/index.vue)。页面监听页码和每页条数触发 `initTable`，用 `sequence` 忽略过期响应。
 
 1. 改字段时，先看[通知接口和类型](system/src/api/notice.ts)，再看[表单](system/src/views/notice/detail.vue)中的初值和详情回填。
-2. 表单就绪后，列表的 `handleSave` 调用 `getFormValue()` 取值，校验后调用 `createNotice` 或 `updateNotice`，成功后关闭抽屉并刷新列表。
-3. 本地联调时核对后端返回的字段。字段需要在顶栏显示时，再改[铃铛](../main/src/components/layout/NotificationBell.vue)和[我的通知接口](../main/src/api/notice.ts)。
+2. 列表通过 `detailTitles` 指定各操作的标题，在 `#footer` 里设置按钮和保存状态。表单就绪后，`handleSave` 调用 `getFormValue()` 取值，校验后提交，成功后关闭抽屉并刷新列表。
+3. 本地联调时核对后端返回的字段。字段需要在顶栏显示时，再改[铃铛](../main/src/components/NotificationBell.vue)和[我的通知接口](../main/src/api/notice.ts)。
 
 ## 新增一个页面
 
@@ -48,6 +50,8 @@ import { getAllUsers, type UserOption } from "@/api/user";
 ```json
 {"key":"system_department","name":"部门管理","url":"/department","icon":"OfficeBuilding"}
 ```
+
+应用和菜单的 `icon` 填[导航图标清单](../main/src/navigation/icons.ts)里的名称。新增图标时在该文件导入并加入 `navIcons`，创建应用的 CLI 自动同步选项。菜单省略 `icon` 时不显示图标，未识别的名称显示 `Grid`。
 
 ## 多级菜单和隐藏页
 

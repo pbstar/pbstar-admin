@@ -9,8 +9,11 @@
 - 各应用在 `src/api` 按业务维护接口和类型，页面从 `@/api/<业务名>` 导入。列表和表单共用的选项放在 `src/constants`，目录按需创建。
 - 主应用统一管理会话、权限导航和浏览器历史。支持入口和页面脚本加载失败后原地址重试。网络故障可重试登录恢复，旧会话的 401 不影响新登录。
 - 登录和业务接口由独立的 Node.js 后端提供，数据存入 JSON。前端只通过 HTTP 连接后端，开发环境也需要登录。
+- Element Plus 组件和指令改为在使用处导入，旧页面需补齐导入。共用组件从 `@Pcomponents` 引入，字段用 `required`、`view`、`text`，移除旧的目录入口和换行开关。
 - 更新 Logo、登录页、首页、导航、列表和抽屉。修复快速翻页、权限树请求乱序及重复保存问题。
-- 列表直接编写增删改查和分页。`p-table` 直接接收列，`p-dialog` 默认使用抽屉，`p-icon` 使用 Element Plus 图标名。请求统一使用 `request.get(url, config)` 和 `request.post(url, data)`。
+- 列表直接编写增删改查和分页。`p-table` 直接接收列。请求统一使用 `request.get(url, config)` 和 `request.post(url, data)`。
+- 原抽屉改名为 `p-drawer`，`p-dialog` 改为居中弹窗。页面传完整标题，在 `#footer` 中自行处理按钮和保存逻辑。见[示例用户列表](apps/example/src/views/list/index.vue)。
+- 图标改用 Element Plus 原生组件，应用和菜单的图标名由[主应用](main/src/navigation/icons.ts)统一解析。
 
 ### 后续补丁
 

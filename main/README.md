@@ -6,11 +6,13 @@
 
 | 页面或功能 | 从哪里改 |
 | --- | --- |
-| `/login` 登录 | [登录表单](src/views/login/index.vue) 调用 [登录接口](src/api/index.ts)，[会话模块](src/session/index.ts) 保存用户和权限。品牌图片在 [imgs](src/assets/imgs)。 |
-| `/admin/pHome` 首页 | [首页](src/views/admin/home.vue) 展示应用和统计。首页、[顶部切换菜单](src/components/more/AppSelect.vue) 都使用 [AppEntry](src/components/more/AppEntry.vue)。 |
+| `/login` 登录 | [登录表单](src/views/login/index.vue) 调用 [登录接口](src/api/index.ts)，[会话模块](src/session/index.ts) 保存用户和权限。[验证码](src/views/login/Captcha.vue)随表单加载，品牌图片在 [imgs](src/assets/imgs)。 |
+| `/admin/pHome` 首页 | [首页](src/views/admin/home.vue) 展示应用和统计。首页、[顶部切换菜单](src/components/AppSelect.vue) 都使用 [AppEntry](src/components/AppEntry.vue)。 |
 | `/admin/pUser` 个人资料 | [资料表单](src/views/admin/user.vue) 保存成功后退出当前会话，用户重新登录。 |
-| 导航和页签 | [顶栏](src/components/layout/AppHeader.vue)、[侧栏](src/components/layout/SideNav.vue)、[菜单树](src/components/layout/MenuTree.vue)、[页签](src/components/layout/HistoryTabs.vue) |
-| 通知铃铛 | [铃铛](src/components/layout/NotificationBell.vue) 调用[我的通知接口](src/api/notice.ts)。发布和编辑通知见[通知管理](../apps/system/src/views/notice/index.vue)。 |
+| 导航和页签 | [顶栏](src/components/AppHeader.vue)、[侧栏](src/components/SideNav.vue)、[菜单树](src/components/MenuTree.vue)、[页签](src/components/HistoryTabs.vue) |
+| 通知铃铛 | [铃铛](src/components/NotificationBell.vue) 调用[我的通知接口](src/api/notice.ts)。发布和编辑通知见[通知管理](../apps/system/src/views/notice/index.vue)。 |
+
+403、404 共用[错误页](src/views/error.vue)。启动和子应用加载使用[加载提示](src/components/LayoutLoading.vue)和[失败重试](src/components/AppLoadError.vue)。
 
 ## 点了菜单，页面怎样打开
 
