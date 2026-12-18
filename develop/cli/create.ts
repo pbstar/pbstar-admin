@@ -1,5 +1,6 @@
 import { menuPages } from "./menus";
 import { input, select } from "@inquirer/prompts";
+import { navIcons } from "../../main/src/navigation/icons";
 import { closeSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync,
   renameSync, rmSync, writeFileSync } from "node:fs";
 import { copyTemplate } from "./copyTemplate";
@@ -26,7 +27,7 @@ async function readOptions() {
   const appKey = await input({ theme, message: "应用标识", validate: v => validKey(v) || "请输入有效的非保留应用标识" });
   const name = (await input({ theme, message: "应用名称", default: appKey, validate: required })).trim();
   const group = (await input({ theme, message: "应用分组", default: "内置应用", validate: required })).trim();
-  const icon = (await input({ theme, message: "Element Plus 图标", default: "Menu", validate: required })).trim();
+  const icon = await select({ theme, message: "应用图标", default: "Menu", choices: [...navIcons.keys()] });
   return { appKey, name, group, icon };
 }
 
