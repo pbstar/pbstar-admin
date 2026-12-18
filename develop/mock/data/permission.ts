@@ -49,6 +49,7 @@ export const permissions: PermissionItem[] = [
   menu(27, "example", 22, "example_bigScreen", "数据大屏"),
   group(34, "out-app", "外部应用"),
   menu(35, "out-app", 34, "out-app_list", "列表"),
+  menu(36, "example", 18, "example_list_detail", "用户详情"),
 ];
 
 export function getList(data: PermissionListParams = {}) {

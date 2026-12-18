@@ -13,7 +13,7 @@ const items = computed(() => apps.currentApp?.navsTree ?? [home]);
 
 <template>
   <nav class="sidebar" :class="{ collapsed }" aria-label="侧栏导航">
-    <el-menu router :default-active="$route.fullPath" :collapse="collapsed" :collapse-transition="false">
+    <el-menu router :default-active="String($route.meta.activeMenu ?? $route.fullPath)" :collapse="collapsed" :collapse-transition="false">
       <MenuTree v-for="item in items" :key="item.id" :node="item" />
     </el-menu>
     <button type="button" class="collapseBtn" :aria-label="collapsed ? '展开侧栏' : '收起侧栏'"

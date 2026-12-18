@@ -12,10 +12,12 @@ interface ImportMetaEnv {
   readonly PUBLIC_API_BASE_URL?: string;
 }
 
-type NavigatePage = (path: string) => Promise<void>;
+type PageQuery = import("vue-router").LocationQuery;
+type NavigatePage = (path: string, query: PageQuery) => Promise<void>;
 
 interface MicroAppProps {
   can: (key: string) => boolean;
+  openPage: (path: string, query?: Record<string, string | number>) => void;
   onReady: (open: NavigatePage) => void;
   onUnauthorized: (version: string) => void;
 }

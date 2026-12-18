@@ -2,19 +2,17 @@
 import { nextTick, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { pIcon } from "@Pcomponents";
-import { useAppsStore } from "@/navigation/apps";
 import { HOME_PATH } from "@/navigation/menus";
 
 const route = useRoute();
 const router = useRouter();
-const apps = useAppsStore();
 const tabs = ref<{ name: string; path: string }[]>([]);
 const strip = ref<HTMLElement>();
 
 watch(() => route.fullPath, async path => {
-  const nav = apps.currentApp?.navs.find(item => item.url === path);
-  if (nav && !tabs.value.some(tab => tab.path === path)) {
-    tabs.value.push({ name: nav.name, path });
+  const name = route.meta.pageTitle;
+  if (typeof name === "string" && !tabs.value.some(tab => tab.path === path)) {
+    tabs.value.push({ name, path });
   }
   await nextTick();
   strip.value?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });

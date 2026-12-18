@@ -26,7 +26,7 @@ import { getAllUsers, type UserOption } from "@/api/user";
 | 应用 | 页面源码 |
 | --- | --- |
 | [system 菜单](system/src/menus.json) | [用户管理](system/src/views/user/index.vue) · [角色管理](system/src/views/role/index.vue) · [权限管理](system/src/views/permission/index.vue) · [通知管理](system/src/views/notice/index.vue) |
-| [example 菜单](example/src/menus.json) | [用户列表](example/src/views/list/index.vue) · [图表](example/src/views/echarts/index.vue) · [数据大屏](example/src/views/bigScreen/index.vue) · [Markdown 编辑器](example/src/views/editorMd/index.vue) · [富文本编辑器](example/src/views/editorRt/index.vue) |
+| [example 菜单](example/src/menus.json) | [用户列表](example/src/views/list/index.vue) · [用户详情](example/src/views/list/detail/index.vue) · [图表](example/src/views/echarts/index.vue) · [数据大屏](example/src/views/bigScreen/index.vue) · [Markdown 编辑器](example/src/views/editorMd/index.vue) · [富文本编辑器](example/src/views/editorRt/index.vue) |
 | out-app | [列表](https://github.com/pbstar/pbstar-admin-out-app/blob/v0.6.x/src/views/list/index.vue)（静态占位页） |
 
 ## 改一个列表
@@ -48,6 +48,23 @@ import { getAllUsers, type UserOption } from "@/api/user";
 ```json
 {"key":"system_department","name":"部门管理","url":"/department","icon":"OfficeBuilding"}
 ```
+
+## 多级菜单和隐藏页
+
+[示例应用](example/src/menus.json)用 `children` 把图表和数据大屏放在「数据展示」下。分组可以嵌套，不影响页面路径。没有可见子项的分组会自动隐藏。
+
+「用户列表」的「查看」打开独立详情页。两个页面都登记在同一份 `menus.json` 中。
+
+```json
+[
+  {"key":"example_list","name":"用户列表","url":"/list"},
+  {"key":"example_list_detail","name":"用户详情","url":"/list/detail","hidden":true,"activeMenu":"/list"}
+]
+```
+
+- `hidden: true` 从侧栏和应用入口隐藏页面，仍按自己的 `key` 鉴权。旧 Mock 快照需停服运行 `pnpm run mock:sync`，再为需要查看详情的角色授权 `example_list_detail` 并重新登录。
+- `activeMenu` 指向本应用内要高亮的可见页面。它只控制高亮，不授予权限。这两个字段都写在页面上。
+- [列表页](example/src/views/list/index.vue)通过 `window.$wujie!.props.openPage("/list/detail", { id: row.id })` 跳转。[详情页](example/src/views/list/detail/index.vue)用 `defineProps<{ query?: PageQuery }>()` 接收参数。地址如 `/admin/example?example=%2Flist%2Fdetail&id=1`，其中 `example` 是应用保留的路径参数。
 
 ## 新增或发布一个应用
 

@@ -13,9 +13,10 @@ import { pTable, pSearch, pTitle, pDialog, pItem } from "@Pcomponents";
 import { booleanOptions, sexOptions, getOptionLabel } from "@/constants/person";
 import Detail from "./detail.vue";
 
+const { can, openPage } = window.$wujie!.props;
 const isDetail = ref(false);
 const saving = ref(false);
-const detailType = ref<"add" | "edit" | "view">("add");
+const detailType = ref<"add" | "edit">("add");
 const detailId = ref(0);
 const detailRef = ref<InstanceType<typeof Detail>>();
 
@@ -55,7 +56,6 @@ function toSearch() {
   else pageNumber.value = 1;
 }
 
-
 function toReset() {
   searchValue.value = {};
   toSearch();
@@ -64,12 +64,6 @@ function toReset() {
 function handleAdd() {
   detailType.value = "add";
   detailId.value = 0;
-  isDetail.value = true;
-}
-
-function handleView(row: PersonItem) {
-  detailType.value = "view";
-  detailId.value = row.id;
   isDetail.value = true;
 }
 
@@ -152,7 +146,8 @@ async function handleSave() {
       <el-table-column prop="isHealthy" label="是否健康" />
       <el-table-column label="操作" fixed="right" width="138">
         <template #default="{ row }">
-          <el-button type="primary" size="small" link @click="handleView(row)">查看</el-button>
+          <el-button v-if="can('example_list_detail')" type="primary" size="small" link
+            @click="openPage('/list/detail', { id: row.id })">查看</el-button>
           <el-button type="primary" size="small" link @click="handleEdit(row)">编辑</el-button>
           <el-button type="danger" size="small" link @click="handleDelete(row)">删除</el-button>
         </template>

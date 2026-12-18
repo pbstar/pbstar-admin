@@ -1,20 +1,22 @@
 <script setup lang="ts">
 import { computed, ref, onBeforeMount } from "vue";
-import { ElMessage } from "element-plus";
 import { getPersonDetail, type PersonPayload } from "@/api/person";
 import { pItem } from "@Pcomponents";
 import { booleanOptions, ethnicOptions, sexOptions, getOptionLabel } from "@/constants/person";
 
-const props = defineProps<{ type: string; id: number }>();
+const props = defineProps<{ type: "add" | "edit" | "view"; id: number }>();
 const view = computed(() => props.type === "view");
 const detailInfo = ref<PersonPayload>({ name: "", age: 0, sex: "", ethnic: "", isHealthy: "" });
 
 const ready = ref(props.type === "add");
+const error = ref("");
 onBeforeMount(async () => {
   if (ready.value) return;
   const res = await getPersonDetail({ id: props.id }).catch(() => null);
-  if (!res) return;
-  if (res.code !== 200 || res.data?.id !== props.id) return ElMessage.error(res.msg || "加载详情失败");
+  if (res?.code !== 200 || res.data?.id !== props.id) {
+    error.value = res?.msg || "加载详情失败";
+    return;
+  }
   detailInfo.value = res.data;
   ready.value = true;
 });
@@ -23,10 +25,11 @@ defineExpose({ ready, getFormValue: () => detailInfo.value });
 </script>
 
 <template>
-  <div class="p-form-fields">
+  <el-empty v-if="error" :description="error" />
+  <div v-else v-loading="!ready" class="p-form-fields">
     <p-item
       label="姓名"
-      isRequired
+      :isRequired="!view"
       :showText="view"
       :text="detailInfo.name"
     >
@@ -34,7 +37,7 @@ defineExpose({ ready, getFormValue: () => detailInfo.value });
     </p-item>
     <p-item
       label="年龄"
-      isRequired
+      :isRequired="!view"
       :showText="view"
       :text="detailInfo.age"
     >
@@ -42,7 +45,7 @@ defineExpose({ ready, getFormValue: () => detailInfo.value });
     </p-item>
     <p-item
       label="性别"
-      isRequired
+      :isRequired="!view"
       :showText="view"
       :text="getOptionLabel(sexOptions, detailInfo.sex)"
     >

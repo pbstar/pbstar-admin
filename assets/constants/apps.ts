@@ -5,6 +5,8 @@ export interface MenuItem {
   name: string;
   url?: string | null;
   icon?: string;
+  hidden?: boolean;
+  activeMenu?: string;
   children?: MenuItem[];
 }
 

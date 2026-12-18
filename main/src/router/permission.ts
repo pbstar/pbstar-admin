@@ -2,7 +2,7 @@ import type { Router, RouteLocationNormalized } from "vue-router";
 import { ElMessage } from "element-plus";
 import { restoreSession, isFreeLogin, userInfo } from "@/session";
 import { sessionToken } from "@Passets/request/session";
-import { useAppsStore } from "@/navigation/apps";
+import { resolvePage } from "@/navigation/apps";
 
 export function setupRouterGuards(router: Router) {
   router.beforeEach(async to => {
@@ -15,17 +15,19 @@ export function setupRouterGuards(router: Router) {
     if (failure !== undefined) return failure;
     const key = to.meta.appKey;
     if (typeof key !== "string") return true;
-    const access = useAppsStore().access(key, to.query);
-    if (access === "unavailable") to.meta.loadError = "应用菜单暂不可用";
-    if (access === "unknown") return "/404";
-    if (access === "forbidden") {
+    const page = resolvePage(key, to.query);
+    if (page === "unavailable") {
+      to.meta.loadError = "应用菜单暂不可用";
+      return true;
+    }
+    if (page === "unknown") return "/404";
+    if (page === "forbidden") {
       ElMessage.error("无权限访问");
       return "/403";
     }
+    to.meta.pageTitle = page.name;
+    to.meta.activeMenu = page.activeMenu ?? page.url;
     return true;
-  });
-  router.afterEach((to, _from, failure) => {
-    if (!failure) useAppsStore().appKey = String(to.meta.appKey ?? "");
   });
 }
 

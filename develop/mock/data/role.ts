@@ -15,13 +15,13 @@ export const roles: RoleItem[] = [
     name: "普通管理员",
     key: "common",
     permissions:
-      "system_user,user_add,user_edit,user_view,system_role,example_list,example_echarts,example_editorMd,system_notice,notice_add,notice_edit,notice_view,notice_delete",
+      "system_user,user_add,user_edit,user_view,system_role,example_list,example_list_detail,example_echarts,example_editorMd,system_notice,notice_add,notice_edit,notice_view,notice_delete",
   },
   {
     id: 3,
     name: "普通用户",
     key: "user",
-    permissions: "system_user,user_view,example_list",
+    permissions: "system_user,user_view,example_list,example_list_detail",
   },
 ];
 

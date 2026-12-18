@@ -5,6 +5,7 @@ import { destroyApp, startApp } from "wujie";
 import LayoutLoading from "@/components/layout/LayoutLoading.vue";
 import AppLoadError from "@/components/layout/AppLoadError.vue";
 import { can, expireSession } from "@/session";
+import { appPath } from "@/navigation/menus";
 
 const route = useRoute();
 const router = useRouter();
@@ -26,13 +27,13 @@ function fail(error: unknown) {
 }
 
 async function showPage() {
-  const path = route.query[key];
+  const { [key]: path, ...query } = route.query;
   if (!navigate || typeof path !== "string") return;
   const id = ++request;
   failed.value = false;
   loading.value = true;
   try {
-    await navigate(path);
+    await navigate(path, query);
     if (id === request) loading.value = false;
   } catch (error) {
     if (id === request) fail(error);
@@ -49,6 +50,9 @@ function dispose() {
 function mountProps(id: number): MicroAppProps {
   return {
     can,
+    openPage(path, query) {
+      if (generation.value === id) void router.push(appPath(key, path, query));
+    },
     onUnauthorized: version => expireSession(router, version),
     onReady(open) {
       if (generation.value !== id) return;
