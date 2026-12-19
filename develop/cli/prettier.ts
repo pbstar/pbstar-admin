@@ -1,14 +1,10 @@
 import { createRequire } from "node:module";
 import path from "node:path";
-import { root } from "./registry";
 
+const require = createRequire(import.meta.url);
 // 直接由 Node 执行 Prettier 入口，避免 Windows 下经 shell 启动的问题。
 export const prettierBin = path.join(
-  path.dirname(
-    createRequire(path.join(root, "package.json")).resolve(
-      "prettier/package.json",
-    ),
-  ),
+  path.dirname(require.resolve("prettier/package.json")),
   "bin/prettier.cjs",
 );
 
@@ -19,7 +15,7 @@ export const prettierArgs = [
   "!backend/seed.json",
   "!backend/db.json",
   "--plugin",
-  "prettier-plugin-markdown-compact-tables",
+  require.resolve("prettier-plugin-markdown-compact-tables"),
   "--end-of-line",
   "auto",
 ];

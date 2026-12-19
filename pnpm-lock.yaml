@@ -30,12 +30,6 @@ importers:
       '@types/node':
         specifier: ^22.20.1
         version: 22.20.1
-      prettier:
-        specifier: ^3.10.3
-        version: 3.10.3
-      prettier-plugin-markdown-compact-tables:
-        specifier: ^1.0.1
-        version: 1.0.1(prettier@3.10.3)
       tsx:
         specifier: ^4.23.12
         version: 4.23.12
@@ -93,6 +87,12 @@ importers:
       jszip:
         specifier: ^3.10.1
         version: 3.10.1
+      prettier:
+        specifier: ^3.10.3
+        version: 3.10.3
+      prettier-plugin-markdown-compact-tables:
+        specifier: ^1.0.1
+        version: 1.0.1(prettier@3.10.3)
 
   main:
     dependencies:
