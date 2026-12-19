@@ -1,6 +1,6 @@
 import { menuPages } from "./menus";
 import { input, select } from "@inquirer/prompts";
-import { navIcons } from "../../main/src/navigation/icons";
+import { navIcons } from "@Pmain/navigation/icons";
 import {
   closeSync,
   mkdirSync,

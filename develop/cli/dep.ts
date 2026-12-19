@@ -2,7 +2,7 @@ import { execFileSync } from "child_process";
 import { root } from "./registry";
 import { input, select } from "@inquirer/prompts";
 import { program } from "commander";
-import apps from "../../apps/apps.json" with { type: "json" };
+import apps from "@Papps/apps.json" with { type: "json" };
 import { accent, banner, fail, info, ok, theme } from "./ui";
 
 const projects = [

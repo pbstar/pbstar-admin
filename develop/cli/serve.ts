@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { checkbox } from "@inquirer/prompts";
 import { program } from "commander";
-import apps from "../../apps/apps.json" with { type: "json" };
+import apps from "@Papps/apps.json" with { type: "json" };
 import {
   root,
   validateRegistry,

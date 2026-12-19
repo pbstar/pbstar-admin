@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type registry from "../../apps/apps.json";
+import type registry from "@Papps/apps.json";
 import { warn } from "./ui";
 
 export type AppRecord = (typeof registry)[number];

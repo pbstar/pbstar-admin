@@ -4,7 +4,7 @@ import path from "node:path";
 import { mkdtempSync, rmSync } from "node:fs";
 import { copyTemplate } from "./copy-template";
 import { prettierArgs, prettierBin } from "./prettier";
-import apps from "../../apps/apps.json" with { type: "json" };
+import apps from "@Papps/apps.json" with { type: "json" };
 import {
   root,
   templateDir,

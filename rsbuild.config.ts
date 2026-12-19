@@ -56,6 +56,8 @@ export default defineConfig({
     alias: {
       "@Pcomponents": "./components",
       "@Passets": "./assets",
+      "@Papps": "./apps",
+      "@Pmain": "./main/src",
     },
   },
   server: {
