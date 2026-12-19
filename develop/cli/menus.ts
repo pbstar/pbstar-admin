@@ -1,6 +1,6 @@
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import type { MenuItem } from "../../assets/constants/apps";
+import type { MenuItem } from "@Passets/constants/apps";
 import { root, type AppRecord } from "./registry";
 
 type Page = { key: string; name: string };
