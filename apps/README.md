@@ -28,7 +28,7 @@ import { getAllUsers, type UserOption } from "@/api/user";
 | 应用 | 页面源码 |
 | --- | --- |
 | [system 菜单](system/src/menus.json) | [用户管理](system/src/views/user/index.vue) · [角色管理](system/src/views/role/index.vue) · [权限管理](system/src/views/permission/index.vue) · [通知管理](system/src/views/notice/index.vue) |
-| [example 菜单](example/src/menus.json) | [用户列表](example/src/views/list/index.vue) · [用户详情](example/src/views/list/detail/index.vue) · [图表](example/src/views/echarts/index.vue) · [数据大屏](example/src/views/big-screen/index.vue) · [Markdown 编辑器](example/src/views/editor-md/index.vue) · [富文本编辑器](example/src/views/editor-rt/index.vue) |
+| [example 菜单](example/src/menus.json) | [用户列表](example/src/views/list/index.vue) · [用户详情](example/src/views/list/detail/index.vue) · [图表](example/src/views/echarts/index.vue) · [数据大屏](example/src/views/big-screen/index.vue) · [Markdown 编辑器](example/src/views/editor/md/index.vue) · [富文本编辑器](example/src/views/editor/rt/index.vue) |
 | out-app | [列表](https://github.com/pbstar/pbstar-admin-out-app/blob/v0.6.x/src/views/list/index.vue)（与 CLI 模板相同的空列表） |
 
 ## 改一个列表

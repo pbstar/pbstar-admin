@@ -27,9 +27,9 @@
       {
         "key": "example_editorMd",
         "name": "Markdown编辑器",
-        "url": "/editor-md"
+        "url": "/editor/md"
       },
-      { "key": "example_editorRt", "name": "富文本编辑器", "url": "/editor-rt" }
+      { "key": "example_editorRt", "name": "富文本编辑器", "url": "/editor/rt" }
     ]
   }
 ]
