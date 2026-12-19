@@ -14,7 +14,7 @@ interface ImportMetaEnv {
   readonly PUBLIC_API_BASE_URL?: string;
 }
 
-type PageQuery = import("vue-router").LocationQuery;
+type PageQuery = Record<string, string | null | (string | null)[] | undefined>;
 type NavigatePage = (path: string, query: PageQuery) => Promise<void>;
 
 interface MicroAppProps {

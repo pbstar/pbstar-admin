@@ -20,11 +20,7 @@
   "devDependencies": {
     "@rsbuild/core": "^2.3.10",
     "@rsbuild/plugin-sass": "^2.1.0",
-    "@rsbuild/plugin-vue": "^2.0.1",
-    "@types/node": "^22.20.1",
-    "tsx": "^4.23.12",
-    "typescript": "^5.9.3",
-    "vue-tsc": "^3.3.9"
+    "@rsbuild/plugin-vue": "^2.0.1"
   },
   "engines": {
     "node": "^20.19.0 || >=22.12.0",
