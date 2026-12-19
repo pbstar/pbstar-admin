@@ -1,24 +1,10 @@
 {
-  "extends": "../tsconfig.base.json",
-  "compilerOptions": {
-    "paths": {
-      "@Pcomponents": [
-        "../components/index.ts"
-      ],
-      "@Pcomponents/*": [
-        "../components/*"
-      ],
-      "@Passets/*": [
-        "../assets/*"
-      ]
-    }
-  },
+  "extends": "../tsconfig.json",
   "include": [
-    "appInit.ts",
-    "useMicroApp.ts",
+    "${configDir}/src/**/*",
+    "main.ts",
     "../env.d.ts",
     "../components/**/*",
-    "../components/**/*.vue",
     "../assets/**/*"
   ]
 }

@@ -1,0 +1,64 @@
+{
+  "users": [
+    {"id":1,"name":"超级管理员","avatar":"","username":"admin","role":"admin","passwordHash":"067b3c5b6108f63315b4a62a020b8544:081c613095f19a7cb2da076b068738886f7120ac47d2ccb27e1afcc1ce9f7bf2"},
+    {"id":2,"name":"普通管理员","avatar":"","username":"common","role":"common","passwordHash":"417c9a77ebcbc96e8b41151e46f0f9ce:b0987af9882a42206cd3a15048b32ba35b4b4ca701b570a08f910f8c244af4cc"},
+    {"id":3,"name":"普通用户","avatar":"","username":"user","role":"user","passwordHash":"0fda67ab586d213761ae3c599a6fd34e:b8be36a8ef221199767af4f3f2449d4d800410c2b0ca41b39b7569679a8c353c"}
+  ],
+  "roles": [
+    {"id":1,"name":"超级管理员","key":"admin","permissions":"all"},
+    {"id":2,"name":"普通管理员","key":"common","permissions":"system_user,user_add,user_edit,user_view,system_role,example_list,example_list_detail,example_echarts,example_editorMd,system_notice,notice_add,notice_edit,notice_view,notice_delete"},
+    {"id":3,"name":"普通用户","key":"user","permissions":"system_user,user_view,example_list,example_list_detail"}
+  ],
+  "permissions": [
+    {"id":1,"appKey":"system","type":"group","groupId":0,"key":"","name":"用户管理","remark":""},
+    {"id":2,"appKey":"system","type":"group","groupId":0,"key":"","name":"角色管理","remark":""},
+    {"id":3,"appKey":"system","type":"group","groupId":0,"key":"","name":"权限管理","remark":""},
+    {"id":6,"appKey":"system","type":"menu","groupId":1,"key":"system_user","name":"用户管理","remark":""},
+    {"id":7,"appKey":"system","type":"button","groupId":1,"key":"user_add","name":"新增","remark":""},
+    {"id":8,"appKey":"system","type":"button","groupId":1,"key":"user_edit","name":"编辑","remark":""},
+    {"id":9,"appKey":"system","type":"button","groupId":1,"key":"user_view","name":"查看","remark":""},
+    {"id":10,"appKey":"system","type":"button","groupId":1,"key":"user_delete","name":"删除","remark":""},
+    {"id":11,"appKey":"system","type":"menu","groupId":2,"key":"system_role","name":"角色管理","remark":""},
+    {"id":12,"appKey":"system","type":"button","groupId":2,"key":"role_add","name":"新增","remark":""},
+    {"id":13,"appKey":"system","type":"button","groupId":2,"key":"role_edit","name":"编辑","remark":""},
+    {"id":14,"appKey":"system","type":"button","groupId":2,"key":"role_delete","name":"删除","remark":""},
+    {"id":15,"appKey":"system","type":"menu","groupId":3,"key":"system_permission","name":"权限管理","remark":""},
+    {"id":28,"appKey":"system","type":"group","groupId":0,"key":"","name":"通知管理","remark":""},
+    {"id":29,"appKey":"system","type":"menu","groupId":28,"key":"system_notice","name":"通知管理","remark":""},
+    {"id":30,"appKey":"system","type":"button","groupId":28,"key":"notice_add","name":"新增","remark":""},
+    {"id":31,"appKey":"system","type":"button","groupId":28,"key":"notice_edit","name":"编辑","remark":""},
+    {"id":32,"appKey":"system","type":"button","groupId":28,"key":"notice_view","name":"查看","remark":""},
+    {"id":33,"appKey":"system","type":"button","groupId":28,"key":"notice_delete","name":"删除","remark":""},
+    {"id":18,"appKey":"example","type":"group","groupId":0,"key":"","name":"用户列表","remark":""},
+    {"id":19,"appKey":"example","type":"group","groupId":0,"key":"","name":"图表","remark":""},
+    {"id":20,"appKey":"example","type":"group","groupId":0,"key":"","name":"Markdown编辑器","remark":""},
+    {"id":21,"appKey":"example","type":"group","groupId":0,"key":"","name":"富文本编辑器","remark":""},
+    {"id":22,"appKey":"example","type":"group","groupId":0,"key":"","name":"数据大屏","remark":""},
+    {"id":23,"appKey":"example","type":"menu","groupId":18,"key":"example_list","name":"用户列表","remark":""},
+    {"id":24,"appKey":"example","type":"menu","groupId":19,"key":"example_echarts","name":"图表","remark":""},
+    {"id":25,"appKey":"example","type":"menu","groupId":20,"key":"example_editorMd","name":"Markdown编辑器","remark":""},
+    {"id":26,"appKey":"example","type":"menu","groupId":21,"key":"example_editorRt","name":"富文本编辑器","remark":""},
+    {"id":27,"appKey":"example","type":"menu","groupId":22,"key":"example_bigScreen","name":"数据大屏","remark":""},
+    {"id":34,"appKey":"out-app","type":"group","groupId":0,"key":"","name":"外部应用","remark":""},
+    {"id":35,"appKey":"out-app","type":"menu","groupId":34,"key":"out-app_list","name":"列表","remark":""},
+    {"id":36,"appKey":"example","type":"menu","groupId":18,"key":"example_list_detail","name":"用户详情","remark":""}
+  ],
+  "persons": [
+    {"id":1,"name":"张三","age":28,"sex":"1","ethnic":"汉族","isHealthy":"1"},
+    {"id":2,"name":"李四","age":35,"sex":"1","ethnic":"满族","isHealthy":"1"},
+    {"id":3,"name":"王芳","age":24,"sex":"2","ethnic":"回族","isHealthy":"0"},
+    {"id":4,"name":"赵敏","age":42,"sex":"2","ethnic":"蒙古族","isHealthy":"1"}
+  ],
+  "notices": [
+    {"id":1,"title":"系统将于本周六凌晨维护","content":"本周六 02:00 - 04:00 将进行数据库升级维护，期间后台服务暂停使用，请提前保存工作内容。","type":"warning","receiverIds":[1,2,3],"createTime":"2026-09-08 09:30:00"},
+    {"id":2,"title":"新版权限管理已上线","content":"权限模型已合并菜单与按钮，各子应用菜单改为前端硬编码维护，详情见项目文档。","type":"notice","receiverIds":[1,2,3],"createTime":"2026-09-07 14:20:00"},
+    {"id":3,"title":"请完善个人资料","content":"为方便同事联系，请尽快在「个人资料」中补充头像与真实姓名。","type":"todo","receiverIds":[2,3],"createTime":"2026-09-06 10:00:00"},
+    {"id":4,"title":"季度考核待提交","content":"第三季度考核材料请于本月 15 日前提交至直属主管。","type":"todo","receiverIds":[1],"createTime":"2026-09-05 16:45:00"},
+    {"id":5,"title":"数据大屏功能灰度开放","content":"example 应用的数据大屏已对管理员开放，欢迎试用并反馈问题。","type":"notice","receiverIds":[1,2],"createTime":"2026-09-04 11:10:00"}
+  ],
+  "noticeReads": [
+    {"id":1,"noticeId":2,"userId":1,"readTime":"2026-09-07 15:00:00"},
+    {"id":2,"noticeId":1,"userId":2,"readTime":"2026-09-08 10:00:00"},
+    {"id":3,"noticeId":5,"userId":1,"readTime":"2026-09-04 12:00:00"}
+  ]
+}

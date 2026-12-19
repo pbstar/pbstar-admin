@@ -1,29 +1,37 @@
-import request from "@Passets/request";
-import type { PageResult } from "@Passets/request";
-import type {
-  UserItem,
-  UserListParams,
-  UserOption,
-  UserPayload,
-} from "./user.types";
+import request, { type PageParams, type PageResult } from "@Passets/request";
 
-export * from "./user.types";
+export interface UserItem {
+  id: number;
+  name: string;
+  avatar: string;
+  username: string;
+  role: string;
+}
+
+export type UserOption = Pick<UserItem, "id" | "name">;
+export type UserFilters = { name?: string; username?: string; role?: string };
+export type UserListParams = UserFilters & PageParams;
+
+// 密码只在新增或重置时提交，用户详情不会返回密码。
+export type UserPayload = Omit<UserItem, "id"> & {
+  id?: number;
+  password?: string;
+};
 
 export const getUserList = (data: UserListParams) =>
-  request.post<PageResult<UserItem>>({ url: "/system/user/getList", data });
+  request.post<PageResult<UserItem>>("/system/user/getList", data);
 
-/** 全部用户下拉数据（只含 id/name，供选择接收人等场景） */
 export const getAllUsers = () =>
-  request.get<UserOption[]>({ url: "/system/user/getAllList" });
+  request.get<UserOption[]>("/system/user/getAllList");
 
 export const getUserDetail = (data: { id: number }) =>
-  request.get<UserItem>({ url: "/system/user/getDetail", data });
+  request.get<UserItem>("/system/user/getDetail", { params: data });
 
 export const createUser = (data: UserPayload) =>
-  request.post({ url: "/system/user/create", data });
+  request.post("/system/user/create", data);
 
 export const updateUser = (data: UserPayload) =>
-  request.post({ url: "/system/user/update", data });
+  request.post("/system/user/update", data);
 
 export const deleteUsers = (idList: number[]) =>
-  request.post({ url: "/system/user/delete", data: { idList } });
+  request.post("/system/user/delete", { idList });

@@ -1,23 +1,36 @@
 import request from "@Passets/request";
-import type {
-  PermissionItem,
-  PermissionListParams,
-  PermissionPayload,
-} from "./permission.types";
 
-export * from "./permission.types";
+export interface PermissionItem {
+  id: number;
+  appKey: string;
+  type: "group" | "menu" | "button";
+  groupId: number;
+  key: string;
+  name: string;
+  remark: string;
+}
+
+export interface PermissionListParams {
+  appKey?: string;
+  type?: PermissionItem["type"] | "";
+  groupId?: number;
+  name?: string;
+  remark?: string;
+}
+
+export type PermissionPayload = Partial<PermissionItem>;
 
 export const getPermissionList = (data?: PermissionListParams) =>
-  request.post<PermissionItem[]>({ url: "/system/permission/getList", data });
+  request.post<PermissionItem[]>("/system/permission/getList", data);
 
 export const getPermissionDetail = (data: { id: number }) =>
-  request.get<PermissionItem>({ url: "/system/permission/getDetail", data });
+  request.get<PermissionItem>("/system/permission/getDetail", { params: data });
 
 export const createPermission = (data: PermissionPayload) =>
-  request.post({ url: "/system/permission/create", data });
+  request.post("/system/permission/create", data);
 
 export const updatePermission = (data: PermissionPayload) =>
-  request.post({ url: "/system/permission/update", data });
+  request.post("/system/permission/update", data);
 
 export const deletePermissions = (idList: number[]) =>
-  request.post({ url: "/system/permission/delete", data: { idList } });
+  request.post("/system/permission/delete", { idList });

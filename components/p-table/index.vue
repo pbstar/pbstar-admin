@@ -1,0 +1,72 @@
+<script setup lang="ts" generic="T extends object">
+import { ElButton, ElTable, ElTableColumn, vLoading } from "element-plus";
+const { indexOffset = 0 } = defineProps<{
+  data: T[];
+  indexOffset?: number;
+  loading?: boolean;
+  error?: string;
+}>();
+const emit = defineEmits<{ retry: [] }>();
+const getIndex = (index: number) => indexOffset + index + 1;
+</script>
+
+<template>
+  <el-table
+    v-loading="loading"
+    class="p-table"
+    :data="data"
+    height="100%"
+    show-overflow-tooltip
+  >
+    <el-table-column
+      label="序号"
+      type="index"
+      :index="getIndex"
+      width="60"
+      align="center"
+    />
+    <slot />
+    <template v-if="error" #empty>
+      {{ error }}
+      <el-button link type="primary" @click="emit('retry')">重试</el-button>
+    </template>
+  </el-table>
+</template>
+
+<style scoped>
+.p-table {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+  --el-table-border-color: var(--border-light);
+  --el-table-header-bg-color: var(--table-header);
+  --el-table-header-text-color: var(--text-body);
+  --el-table-row-hover-bg-color: #f5f8ff;
+}
+.p-table :deep(.el-table__header-wrapper) {
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+.p-table :deep(.el-table__cell) {
+  padding: 8px 0;
+}
+.p-table :deep(.el-button + .el-button) {
+  margin-left: var(--space-2);
+}
+.p-table :deep(.el-button.is-link) {
+  font-size: var(--font-size-sm);
+  padding: 0;
+}
+.p-table :deep(.el-avatar) {
+  margin-right: var(--space-2);
+  vertical-align: middle;
+  background: var(--primary-bg);
+  color: var(--primary-text);
+  font-size: var(--font-size-xs);
+}
+@media (max-height: 740px) {
+  .p-table :deep(td.el-table__cell) {
+    padding: 7px 0;
+  }
+}
+</style>

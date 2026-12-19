@@ -1,146 +1,94 @@
+<script setup lang="ts">
+import { PieChart } from "@element-plus/icons-vue";
+import { PTitle } from "@Pcomponents";
+import Chart from "@/components/charts/chart.vue";
+import { days, counts, sources } from "@/constants/charts";
+
+const color = ["#2563eb", "#14b8a6", "#f59e0b", "#8b5cf6", "#64b5f6"];
+const axes = {
+  grid: { top: 24, bottom: 16, left: 16, right: 20, containLabel: true },
+  xAxis: { type: "category", data: days, axisTick: { show: false } },
+  yAxis: { type: "value", splitLine: { lineStyle: { color: "#edf1f6" } } },
+  tooltip: { trigger: "axis" },
+};
+const charts = [
+  {
+    title: "柱状图",
+    option: {
+      ...axes,
+      series: [
+        {
+          type: "bar",
+          data: counts,
+          barMaxWidth: 30,
+          itemStyle: { borderRadius: [4, 4, 0, 0] },
+        },
+      ],
+    },
+  },
+  {
+    title: "折线图",
+    option: {
+      ...axes,
+      series: [
+        {
+          type: "line",
+          data: counts,
+          smooth: true,
+          areaStyle: { opacity: 0.08 },
+        },
+      ],
+    },
+  },
+  {
+    title: "饼图",
+    option: { series: [{ type: "pie", radius: "68%", data: sources }] },
+  },
+  {
+    title: "环形图",
+    option: {
+      series: [{ type: "pie", radius: ["44%", "68%"], data: sources }],
+    },
+  },
+];
+</script>
+
 <template>
-  <div class="page">
-    <p-title :list="['Echarts示例']"></p-title>
-    <div class="content">
-      <div class="item">
-        <p-collapse title="柱状图" :isControl="false">
-          <div class="itemBox" ref="i1"></div>
-        </p-collapse>
-      </div>
-      <div class="item">
-        <p-collapse title="折线图" :isControl="false">
-          <div class="itemBox" ref="i2"></div>
-        </p-collapse>
-      </div>
-      <div class="item">
-        <p-collapse title="饼图" :isControl="false">
-          <div class="itemBox" ref="i3"></div>
-        </p-collapse>
-      </div>
-      <div class="item">
-        <p-collapse title="环形图" :isControl="false">
-          <div class="itemBox" ref="i4"></div>
-        </p-collapse>
-      </div>
+  <div class="p-page">
+    <p-title title="图表" :icon="PieChart" />
+    <div class="charts">
+      <section v-for="chart in charts" :key="chart.title">
+        <h2>{{ chart.title }}</h2>
+        <Chart
+          class="chart"
+          :option="{ color, tooltip: {}, ...chart.option }"
+        />
+      </section>
     </div>
   </div>
 </template>
-<script setup lang="ts">
-import { ref, onMounted } from "vue";
-import { pTitle, pCollapse } from "@Pcomponents";
-import * as echarts from "echarts";
-const i1 = ref<HTMLDivElement | null>(null);
-const i2 = ref<HTMLDivElement | null>(null);
-const i3 = ref<HTMLDivElement | null>(null);
-const i4 = ref<HTMLDivElement | null>(null);
 
-onMounted(() => {
-  initI1();
-  initI2();
-  initI3();
-  initI4();
-});
-const initI1 = () => {
-  const myChart = echarts.init(i1.value);
-  const option = {
-    xAxis: {
-      type: "category",
-      data: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-    },
-    yAxis: {
-      type: "value",
-    },
-    series: [
-      {
-        data: [120, 200, 150, 80, 70, 110, 130],
-        type: "bar",
-      },
-    ],
-  };
-  myChart.setOption(option);
-};
-
-const initI2 = () => {
-  const myChart = echarts.init(i2.value);
-  const option = {
-    xAxis: {
-      type: "category",
-      data: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-    },
-    yAxis: {
-      type: "value",
-    },
-    series: [
-      {
-        data: [120, 200, 150, 80, 70, 110, 130],
-        type: "line",
-      },
-    ],
-  };
-  myChart.setOption(option);
-};
-
-const initI3 = () => {
-  const myChart = echarts.init(i3.value);
-  const option = {
-    series: [
-      {
-        type: "pie",
-        data: [
-          { value: 1048, name: "Search Engine" },
-          { value: 735, name: "Direct" },
-          { value: 580, name: "Email" },
-          { value: 484, name: "Union Ads" },
-          { value: 300, name: "Video Ads" },
-        ],
-      },
-    ],
-  };
-  myChart.setOption(option);
-};
-
-const initI4 = () => {
-  const myChart = echarts.init(i4.value);
-  const option = {
-    series: [
-      {
-        type: "pie",
-        radius: ["40%", "70%"],
-        data: [
-          { value: 1048, name: "Search Engine" },
-          { value: 735, name: "Direct" },
-          { value: 580, name: "Email" },
-          { value: 484, name: "Union Ads" },
-          { value: 300, name: "Video Ads" },
-        ],
-      },
-    ],
-  };
-  myChart.setOption(option);
-};
-</script>
-<style lang="scss" scoped>
-.page {
-  width: 100%;
-  padding: 0 10px 10px;
-  background-color: var(--c-bg);
-  .content {
-    width: 100%;
-    display: flex;
-    flex-wrap: wrap;
-    padding-top: 10px;
-    .item {
-      width: 380px;
-      height: 300px;
-      border: 1px solid var(--c-border);
-      margin-right: 10px;
-      margin-bottom: 10px;
-      padding: 0 10px;
-      .itemBox {
-        width: 100%;
-        height: 238px;
-      }
-    }
+<style scoped>
+.charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+@media (max-width: 800px) {
+  .charts {
+    grid-template-columns: 1fr;
   }
+}
+section {
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+h2 {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+}
+.chart {
+  height: clamp(220px, 30vh, 340px);
 }
 </style>

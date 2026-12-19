@@ -1,0 +1,21 @@
+[
+  { "key": "system_user", "name": "用户管理", "url": "/user", "icon": "User" },
+  {
+    "key": "system_role",
+    "name": "角色管理",
+    "url": "/role",
+    "icon": "Avatar"
+  },
+  {
+    "key": "system_permission",
+    "name": "权限管理",
+    "url": "/permission",
+    "icon": "Menu"
+  },
+  {
+    "key": "system_notice",
+    "name": "通知管理",
+    "url": "/notice",
+    "icon": "Bell"
+  }
+]

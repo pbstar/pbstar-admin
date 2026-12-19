@@ -1,96 +1,36 @@
 <!doctype html>
-<html>
+<html lang="zh-CN">
   <head></head>
   <body>
     <div id="<%= mountId %>">
       <style>
-        /* Loading 样式 */
-        .p-loading-mask {
+        .boot {
           position: fixed;
-          top: 0;
-          left: 0;
-          width: 100vw;
-          height: 100vh;
+          inset: 0;
+          display: grid;
+          place-content: center;
+          justify-items: center;
+          gap: 8px;
           background: #fff;
-          user-select: none;
-          z-index: 9000;
-          overflow: hidden;
-          display: flex;
-          align-items: center;
-          justify-content: center;
+          color: #64748b;
+          font: 14px sans-serif;
         }
-
-        .p-loading-wrapper {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
+        .boot::before {
+          content: "";
+          width: 20px;
+          height: 20px;
+          border: 2px solid #dbe7fd;
+          border-top-color: #2563eb;
+          border-radius: 50%;
+          animation: rotate 0.8s linear infinite;
         }
-
-        .p-loading-dot {
-          animation: p-loading-rotate 1.2s infinite linear;
-          transform: rotate(45deg);
-          position: relative;
-          display: inline-block;
-          font-size: 64px;
-          width: 64px;
-          height: 64px;
-          box-sizing: border-box;
-        }
-
-        .p-loading-dot i {
-          width: 22px;
-          height: 22px;
-          position: absolute;
-          display: block;
-          background-color: #0376fa;
-          border-radius: 100%;
-          transform: scale(0.75);
-          transform-origin: 50% 50%;
-          opacity: 0.3;
-          animation: p-loading-spin 1s infinite linear alternate;
-        }
-
-        .p-loading-dot i:nth-child(1) {
-          top: 0;
-          left: 0;
-        }
-
-        .p-loading-dot i:nth-child(2) {
-          top: 0;
-          right: 0;
-          animation-delay: 0.4s;
-        }
-
-        .p-loading-dot i:nth-child(3) {
-          right: 0;
-          bottom: 0;
-          animation-delay: 0.8s;
-        }
-
-        .p-loading-dot i:nth-child(4) {
-          bottom: 0;
-          left: 0;
-          animation-delay: 1.2s;
-        }
-
-        @keyframes p-loading-rotate {
+        @keyframes rotate {
           to {
-            transform: rotate(405deg);
-          }
-        }
-
-        @keyframes p-loading-spin {
-          to {
-            opacity: 1;
+            transform: rotate(360deg);
           }
         }
       </style>
-      <div class="p-loading-mask">
-        <div class="p-loading-wrapper">
-          <span class="p-loading-dot"><i></i><i></i><i></i><i></i></span>
-        </div>
-      </div>
+      <div class="boot" role="status">加载中...</div>
     </div>
   </body>
 </html>

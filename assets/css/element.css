@@ -1,52 +1,46 @@
-/* Element Plus 主题变量 */
 :root {
-  --el-color-primary: var(--c-bg-theme);
+  --el-color-primary: var(--primary);
+  --el-color-primary-light-3: #5285f2;
+  --el-color-primary-light-7: #bfd4ff;
+  --el-color-primary-light-9: #eff5ff;
+  --el-color-danger: #dc4146;
+  --el-border-radius-base: var(--radius-sm);
+  --el-border-color: #d8dfe9;
+  --el-text-color-primary: var(--text);
+  --el-text-color-regular: var(--text-body);
+  --el-text-color-secondary: var(--text-secondary);
+  --el-text-color-placeholder: var(--text-placeholder);
 }
 
-/* 表单元素高度统一 */
-.el-button:not(.is-link) {
-  height: 30px;
-  line-height: 30px;
+.el-pagination .el-pager li {
+  border-radius: var(--radius-sm);
 }
-
-.el-select__wrapper {
-  min-height: 30px;
+.el-pagination .el-pager li.is-active {
+  background: var(--primary-bg);
 }
-
-.el-input__wrapper {
-  padding-top: 0px;
-  padding-bottom: 0px;
-  height: 30px;
-}
-
-/* 小号按钮 */
-.el-button--small:not(.is-link) {
-  height: 24px;
-  line-height: 24px;
-}
-
-/* 日期选择器宽度 */
-.el-date-editor.el-input,
-.el-date-editor.el-input__wrapper {
-  width: 100%;
-}
-
-/* 表格样式 */
-.el-table .el-table__cell {
-  padding: 6px 0;
-}
-
-.el-table th.el-table__cell {
-  padding: 7px 0;
-}
-
-/* 单选/复选框间距 */
 .el-radio,
 .el-checkbox {
   margin-right: 20px;
 }
 
-/* 标签页内边距 */
-.el-tabs__item {
-  padding: 0 10px;
+.p-drawer > .el-drawer__header,
+.p-dialog > .el-dialog__header {
+  margin: 0;
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--border);
+}
+.p-drawer > .el-drawer__header h2,
+.p-dialog > .el-dialog__header .el-dialog__title {
+  color: var(--text);
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+}
+.p-drawer > .el-drawer__body,
+.p-dialog > .el-dialog__body {
+  padding: var(--space-5);
+}
+.p-drawer > .el-drawer__footer,
+.p-dialog > .el-dialog__footer {
+  padding: 14px var(--space-5);
+  border-top: 1px solid var(--border);
 }

@@ -1,114 +1,109 @@
-<template>
-  <div class="page">
-    <p-title :list="['个人资料']"></p-title>
-    <div class="content">
-      <div class="info">
-        <div class="form">
-          <p-item class="item" label="姓名" isRequired>
-            <el-input v-model="detailInfo.name" placeholder="请输入姓名" />
-          </p-item>
-          <p-item class="item" label="头像">
-            <el-input
-              v-model="detailInfo.avatar"
-              placeholder="请输入头像地址"
-            />
-          </p-item>
-          <p-item class="item" label="账号" isRequired>
-            <el-input v-model="detailInfo.username" placeholder="请输入账号" />
-          </p-item>
-          <p-item class="item" label="密码">
-            <el-input
-              v-model="detailInfo.password"
-              placeholder="如需修改密码，请输入新密码"
-            />
-          </p-item>
-        </div>
-      </div>
-      <div class="btn">
-        <el-button
-          type="primary"
-          :loading="saving"
-          :disabled="saving"
-          @click="toSave"
-        >
-          保存
-        </el-button>
-      </div>
-    </div>
-  </div>
-</template>
 <script setup lang="ts">
-import { ref, watch } from "vue";
-import { ElMessage } from "element-plus";
+import { ElAvatar, ElButton, ElInput, ElMessage } from "element-plus";
+import { User } from "@element-plus/icons-vue";
+import { ref } from "vue";
+import { useRouter } from "vue-router";
 import { updateMyInfo } from "@/api";
-import type { UpdateMyInfoPayload } from "@/api";
-import useSharedStore from "@Passets/stores/shared";
-import { pTitle, pItem } from "@Pcomponents";
-import { logout } from "@/utils/auth";
+import { PTitle, PItem } from "@Pcomponents";
+import { logout, userInfo } from "@/session";
+import defaultAvatar from "@/assets/imgs/user.png";
 
-const sharedStore = useSharedStore();
-const detailInfo = ref<UpdateMyInfoPayload>({ name: "", avatar: "", username: "", password: "" });
+const router = useRouter();
+const { name = "", avatar = "", username = "" } = userInfo.value ?? {};
+const form = ref({ name, avatar, username, password: "" });
 const saving = ref(false);
 
-const toSave = () => {
-  // 防重复点击：保存中直接忽略后续点击
+async function save() {
   if (saving.value) return;
+  if (!form.value.name.trim() || !form.value.username.trim())
+    return ElMessage.warning("请填写姓名和账号");
   saving.value = true;
-  updateMyInfo(detailInfo.value)
-    .then((res) => {
-      if (res && res.code === 200) {
-        ElMessage.success("修改成功，请重新登录");
-        logout();
-      } else {
-        ElMessage.error(res?.msg || "操作异常");
-      }
-    })
-    .finally(() => {
-      saving.value = false;
-    });
-};
-watch(
-  () => sharedStore.userInfo,
-  (newVal) => {
-    if (newVal) {
-      detailInfo.value = {
-        name: newVal.name ?? "",
-        avatar: newVal.avatar ?? "",
-        username: newVal.username ?? "",
-        password: "",
-      };
-    }
-  },
-  { deep: true, immediate: true },
-);
+  const res = await updateMyInfo(form.value).catch(() => null);
+  saving.value = false;
+  if (!res) return;
+  if (res.code !== 200) return ElMessage.error(res.msg || "修改失败");
+  ElMessage.success("修改成功，请重新登录");
+  await logout(router);
+}
 </script>
-<style lang="scss" scoped>
-.page {
-  width: 100%;
-  padding: 0 10px 10px;
-  background-color: var(--c-bg);
-  .content {
-    width: 100%;
-    padding: 20px 0;
-    .info {
-      width: 360px;
-      max-width: 100%;
-      .form {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
 
-        .item {
-          width: 100%;
-        }
-      }
-    }
-    .btn {
-      width: 270px;
-      margin-top: 10px;
-      display: flex;
-      justify-content: center;
-    }
-  }
+<template>
+  <div class="p-page">
+    <p-title title="个人资料" :icon="User" />
+    <form class="p-form-fields" @submit.prevent="save">
+      <div class="identity">
+        <el-avatar :size="56" :src="avatar || defaultAvatar">{{
+          name.slice(0, 1)
+        }}</el-avatar>
+        <div>
+          <strong>{{ name }}</strong>
+          <p>{{ username }}</p>
+        </div>
+      </div>
+      <div class="names">
+        <p-item label="姓名" required
+          ><el-input v-model="form.name" autocomplete="name"
+        /></p-item>
+        <p-item label="账号" required
+          ><el-input v-model="form.username" autocomplete="username"
+        /></p-item>
+      </div>
+      <p-item label="头像地址">
+        <el-input
+          v-model="form.avatar"
+          clearable
+          placeholder="请输入头像地址"
+        />
+      </p-item>
+      <p-item label="新密码">
+        <el-input
+          v-model="form.password"
+          type="password"
+          autocomplete="new-password"
+          show-password
+          placeholder="留空则保留当前密码"
+        />
+      </p-item>
+      <div class="actions">
+        <el-button type="primary" native-type="submit" :loading="saving"
+          >保存修改</el-button
+        >
+        <span>保存后需要重新登录</span>
+      </div>
+    </form>
+  </div>
+</template>
+
+<style scoped>
+form {
+  width: min(100%, 640px);
+}
+.identity,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.identity {
+  padding: var(--space-4);
+  background: var(--background);
+  border-radius: var(--radius-md);
+}
+.identity div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.identity p {
+  margin-top: var(--space-1);
+}
+.names {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--space-4);
+}
+p,
+span {
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
 }
 </style>

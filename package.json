@@ -1,40 +1,29 @@
 {
   "name": "pbstar-admin",
-  "version": "0.5.2",
-  "description": "",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "create": "pnpm run -filter develop create",
-    "dev": "pnpm run -filter develop dev",
-    "add": "pnpm run -filter develop add",
-    "remove": "pnpm run -filter develop remove",
-    "build": "pnpm run -filter develop build",
-    "check": "pnpm run -filter develop check"
+    "create": "pnpm --silent --filter develop run create",
+    "dev": "pnpm --silent --filter develop run dev",
+    "add": "pnpm --silent --filter develop run add",
+    "remove": "pnpm --silent --filter develop run remove",
+    "build": "pnpm --silent --filter develop run build",
+    "check": "pnpm --silent --filter develop run check",
+    "format": "pnpm --silent --filter develop run format"
   },
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.2",
-    "axios": "^1.19.0",
-    "dayjs": "^1.11.21",
     "element-plus": "^2.14.4",
-    "es-toolkit": "^1.50.0",
-    "pinia": "^4.0.2",
-    "vue": "^3.5.41",
-    "vue-router": "^5.2.0"
+    "vue": "^3.5.41"
   },
   "devDependencies": {
-    "@rsbuild/core": "^2.2.1",
-    "@rsbuild/plugin-sass": "^2.0.1",
-    "@rsbuild/plugin-vue": "^2.0.1",
-    "@types/fs-extra": "^11.0.4",
-    "@types/node": "^22.20.1",
-    "jszip": "^3.10.1",
-    "tsx": "^4.23.12",
-    "typescript": "^5.9.3",
-    "vue-tsc": "^3.3.9"
+    "@rsbuild/core": "^2.3.10",
+    "@rsbuild/plugin-sass": "^2.1.0",
+    "@rsbuild/plugin-vue": "^2.0.1"
   },
   "engines": {
-    "node": ">=20.19.0",
+    "node": "^20.19.0 || >=22.12.0",
     "pnpm": ">=9.15.0"
   },
   "packageManager": "pnpm@9.15.0",
