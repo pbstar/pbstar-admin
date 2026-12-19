@@ -1,4 +1,4 @@
-import registry from "../../apps/apps.json" with { type: "json" };
+import registry from "@Papps/apps.json" with { type: "json" };
 
 export interface MenuItem {
   key?: string;
