@@ -14,19 +14,14 @@
   },
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.2",
-    "axios": "^1.19.0",
     "element-plus": "^2.14.4",
-    "pinia": "^4.0.2",
-    "vue": "^3.5.41",
-    "vue-router": "^5.2.0"
+    "vue": "^3.5.41"
   },
   "devDependencies": {
     "@rsbuild/core": "^2.3.10",
     "@rsbuild/plugin-sass": "^2.1.0",
     "@rsbuild/plugin-vue": "^2.0.1",
     "@types/node": "^22.20.1",
-    "dayjs": "^1.11.21",
-    "jszip": "^3.10.1",
     "prettier": "^3.10.3",
     "prettier-plugin-markdown-compact-tables": "^1.0.1",
     "tsx": "^4.23.12",

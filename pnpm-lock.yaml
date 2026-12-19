@@ -11,21 +11,12 @@ importers:
       '@element-plus/icons-vue':
         specifier: ^2.3.2
         version: 2.3.2(vue@3.5.41(typescript@5.9.3))
-      axios:
-        specifier: ^1.19.0
-        version: 1.19.0
       element-plus:
         specifier: ^2.14.4
         version: 2.14.4(vue@3.5.41(typescript@5.9.3))
-      pinia:
-        specifier: ^4.0.2
-        version: 4.0.2(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.41(typescript@5.9.3))
       vue:
         specifier: ^3.5.41
         version: 3.5.41(typescript@5.9.3)
-      vue-router:
-        specifier: ^5.2.0
-        version: 5.2.0(@rspack/core@2.3.7(@swc/helpers@0.5.24))(@vue/compiler-sfc@3.5.41)(esbuild@0.28.2)(pinia@4.0.2(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.41(typescript@5.9.3)))(vue@3.5.41(typescript@5.9.3))
     devDependencies:
       '@rsbuild/core':
         specifier: ^2.3.10
@@ -35,16 +26,10 @@ importers:
         version: 2.1.0(@rsbuild/core@2.3.10(core-js@3.47.0))
       '@rsbuild/plugin-vue':
         specifier: ^2.0.1
-        version: 2.0.1(@rsbuild/core@2.3.10(core-js@3.47.0))(@rspack/core@2.3.7(@swc/helpers@0.5.24))(@vue/compiler-sfc@3.5.41)(vue@3.5.41(typescript@5.9.3))
+        version: 2.0.1(@rsbuild/core@2.3.10(core-js@3.47.0))(@rspack/core@2.3.7(@swc/helpers@0.5.24))(vue@3.5.41(typescript@5.9.3))
       '@types/node':
         specifier: ^22.20.1
         version: 22.20.1
-      dayjs:
-        specifier: ^1.11.21
-        version: 1.11.21
-      jszip:
-        specifier: ^3.10.1
-        version: 3.10.1
       prettier:
         specifier: ^3.10.3
         version: 3.10.3
@@ -83,7 +68,11 @@ importers:
 
   apps/system: {}
 
-  assets: {}
+  assets:
+    dependencies:
+      axios:
+        specifier: ^1.19.0
+        version: 1.19.0
 
   components: {}
 
@@ -98,9 +87,21 @@ importers:
       commander:
         specifier: ^14.0.3
         version: 14.0.3
+      dayjs:
+        specifier: ^1.11.21
+        version: 1.11.21
+      jszip:
+        specifier: ^3.10.1
+        version: 3.10.1
 
   main:
     dependencies:
+      pinia:
+        specifier: ^4.0.2
+        version: 4.0.2(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.41(typescript@5.9.3))
+      vue-router:
+        specifier: ^5.2.0
+        version: 5.2.0(@rspack/core@2.3.7(@swc/helpers@0.5.24))(@vue/compiler-sfc@3.5.41)(esbuild@0.28.2)(pinia@4.0.2(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.41(typescript@5.9.3)))(vue@3.5.41(typescript@5.9.3))
       wujie:
         specifier: ^2.1.0
         version: 2.1.0
@@ -2783,9 +2784,9 @@ snapshots:
     optionalDependencies:
       '@rsbuild/core': 2.3.10(core-js@3.47.0)
 
-  '@rsbuild/plugin-vue@2.0.1(@rsbuild/core@2.3.10(core-js@3.47.0))(@rspack/core@2.3.7(@swc/helpers@0.5.24))(@vue/compiler-sfc@3.5.41)(vue@3.5.41(typescript@5.9.3))':
+  '@rsbuild/plugin-vue@2.0.1(@rsbuild/core@2.3.10(core-js@3.47.0))(@rspack/core@2.3.7(@swc/helpers@0.5.24))(vue@3.5.41(typescript@5.9.3))':
     dependencies:
-      rspack-vue-loader: 17.6.2(@rspack/core@2.3.7(@swc/helpers@0.5.24))(@vue/compiler-sfc@3.5.41)(vue@3.5.41(typescript@5.9.3))
+      rspack-vue-loader: 17.6.2(@rspack/core@2.3.7(@swc/helpers@0.5.24))(vue@3.5.41(typescript@5.9.3))
     optionalDependencies:
       '@rsbuild/core': 2.3.10(core-js@3.47.0)
     transitivePeerDependencies:
@@ -3801,13 +3802,12 @@ snapshots:
 
   reduce-configs@2.0.1: {}
 
-  rspack-vue-loader@17.6.2(@rspack/core@2.3.7(@swc/helpers@0.5.24))(@vue/compiler-sfc@3.5.41)(vue@3.5.41(typescript@5.9.3)):
+  rspack-vue-loader@17.6.2(@rspack/core@2.3.7(@swc/helpers@0.5.24))(vue@3.5.41(typescript@5.9.3)):
     dependencies:
       '@rspack/lite-tapable': 1.1.0
       chalk: 4.1.2
     optionalDependencies:
       '@rspack/core': 2.3.7(@swc/helpers@0.5.24)
-      '@vue/compiler-sfc': 3.5.41
       vue: 3.5.41(typescript@5.9.3)
 
   rxjs@7.8.2:
