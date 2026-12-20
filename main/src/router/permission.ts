@@ -1,21 +1,36 @@
 import type { Router } from "vue-router";
-import { isPublicPath } from "@/utils/auth";
+import { ElMessage } from "element-plus";
+import { restoreSession, userInfo } from "@/session";
+import { sessionToken } from "@Passets/request/session";
+import { resolvePage } from "@/navigation/apps";
 
-/**
- * 注册全局路由守卫（仅执行一次）
- * 统一处理登录态与白名单判断，避免在组件内重复注册累积
- * @param router vue-router 实例
- */
 export function setupRouterGuards(router: Router) {
-  router.beforeEach((to) => {
-    // 免登录或白名单直接放行
-    if (isPublicPath(to.path)) {
+  router.beforeEach(async (to) => {
+    if (["/login", "/403"].includes(to.path)) return true;
+    const token = sessionToken();
+    if (!token) return "/login";
+    if (!to.matched.some((record) => record.name === "admin")) return true;
+    if (!userInfo.value) {
+      const status = await restoreSession(token);
+      if (status === "stale") return sessionToken() ? false : "/login";
+      if (status === "unavailable") {
+        to.meta.loadError = "暂时无法恢复登录，请检查网络后重试";
+        return true;
+      }
+    }
+    const key = to.meta.appKey;
+    if (typeof key !== "string") return true;
+    const page = resolvePage(key, to.query);
+    if (page === "unavailable") {
+      to.meta.loadError = "应用菜单暂不可用";
       return true;
     }
-    // 未登录跳转登录页
-    if (!localStorage.getItem("p_token")) {
-      return { path: "/login" };
+    if (page === "unknown") return "/404";
+    if (page === "forbidden") {
+      ElMessage.error("无权限访问");
+      return "/403";
     }
-    return true;
+    to.meta.pageTitle = page.name;
+    to.meta.activeMenu = page.activeMenu ?? page.url;
   });
 }

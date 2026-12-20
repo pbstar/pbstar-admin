@@ -1,9 +1,9 @@
 {
-  "extends": "../tsconfig.base.json",
+  "extends": "../tsconfig.json",
   "compilerOptions": {
     "lib": ["ES2023"],
     "types": ["node"]
   },
-  "include": ["cli/**/*", "plugins/**/*"],
+  "include": ["cli/**/*", "plugins/**/*", "../rsbuild.config.ts"],
   "exclude": ["cli/template"]
 }

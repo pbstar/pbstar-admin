@@ -1,80 +1,72 @@
-import { execSync } from "child_process";
-import { join, dirname } from "path";
-import { fileURLToPath } from "url";
+import { execFileSync } from "node:child_process";
 import { input, select } from "@inquirer/prompts";
 import { program } from "commander";
-import chalk from "chalk";
-import apps from "../../apps/apps.json" with { type: "json" };
-import { banner, divider, ok, fail } from "./ui";
+import apps from "@Papps/apps.json" with { type: "json" };
+import { availableApps, root } from "./registry";
+import { accent, banner, fail, info, ok, theme } from "./ui";
 
-// 仓库根目录：由 import.meta.url 推导，避免依赖进程 cwd
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../");
-
-const projects = [
-  "全局工程",
-  "assets",
-  "components",
-  "develop",
-  "main",
-  ...apps.map((item) => item.appKey),
-];
-
-const handleDep = async (mode: "add" | "remove") => {
-  const isAdd = mode === "add";
-  banner(isAdd ? "📦 添加依赖包" : "🗑 移除依赖包");
-  try {
-    const currentValue = await select({
-      message: isAdd
-        ? "请选择要添加依赖包的工程"
-        : "请选择要移除依赖包的工程",
-      choices: projects.map((value) => ({ value, name: value })),
+async function handleDep(mode: "add" | "remove") {
+  const title = mode === "add" ? "添加依赖" : "移除依赖";
+  banner(title);
+  const project = await selectProject();
+  const names = await input({ theme, message: "依赖名称" });
+  const packages = names.trim().split(/\s+/);
+  if (packages.some((name) => !name || name.startsWith("-")))
+    throw Error("请输入有效的依赖名称");
+  const args = project === "." ? ["-w", mode] : ["--filter", project, mode];
+  if (mode === "add") {
+    const type = await select({
+      theme,
+      message: "依赖类型",
+      choices: ["dependencies", "devDependencies"],
     });
-    const packageName = await input({
-      message: isAdd
-        ? "请输入要添加的依赖包名称"
-        : "请输入要移除的依赖包名称",
-    });
-    let packageType = "";
-    if (isAdd) {
-      packageType = await select({
-        message: "请选择要添加的依赖包类型",
-        choices: [
-          { value: "dependencies", name: "dependencies" },
-          { value: "devDependencies", name: "devDependencies" },
-        ],
-      });
-    }
-    if (!packageName) {
-      fail("依赖包名称不能为空");
-      process.exit(1);
-    }
-    let command = `pnpm ${isAdd ? "add" : "remove"} ${packageName}`;
-    if (currentValue !== "全局工程") {
-      command += ` --filter ${currentValue}`;
-    } else {
-      command += " -w";
-    }
-    if (isAdd && packageType === "devDependencies") {
-      command += " -D";
-    }
-    divider();
-    ok(`执行：${chalk.cyan(command)}`);
-    execSync(command, { stdio: "inherit", cwd: ROOT });
-  } catch (err) {
-    fail("操作失败：");
-    console.error(err);
-    process.exit(1);
+    if (type === "devDependencies") args.push("-D");
   }
-};
+  runPnpm([...args, ...packages]);
+  ok(`${title}完成`);
+}
 
-program
-  .version("1.0.0")
-  .description("管理依赖包")
-  .command("add")
-  .description("添加依赖包")
-  .action(() => handleDep("add"))
-  .command("remove")
-  .description("移除依赖包")
-  .action(() => handleDep("remove"));
+function selectProject() {
+  return select({
+    theme,
+    message: "目标工程",
+    choices: [
+      { name: "全局工程", value: "." },
+      "assets",
+      "components",
+      "develop",
+      "main",
+      ...availableApps(apps).map(({ appKey }) => ({
+        name: appKey,
+        value: `./apps/${appKey}`,
+      })),
+    ],
+  });
+}
 
-program.parse(process.argv);
+// 使用 pnpm 的 JS 入口，避免 Windows 经 cmd.exe 转义包名。
+function runPnpm(args: string[]) {
+  const pnpm = process.env.npm_execpath;
+  if (!pnpm) throw Error("请通过 pnpm run 启动依赖管理命令");
+  info(accent(["pnpm", ...args].join(" ")));
+  const jsEntry = /\.(?:cjs|mjs|js)$/i.test(pnpm);
+  execFileSync(
+    jsEntry ? process.execPath : pnpm,
+    jsEntry ? [pnpm, ...args] : args,
+    {
+      stdio: "inherit",
+      cwd: root,
+    },
+  );
+}
+
+for (const mode of ["add", "remove"] as const) {
+  program
+    .command(mode)
+    .description(mode === "add" ? "添加依赖包" : "移除依赖包")
+    .action(() => handleDep(mode));
+}
+program.parseAsync().catch((error) => {
+  fail(error.message);
+  process.exitCode = 1;
+});

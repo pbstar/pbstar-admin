@@ -3,8 +3,8 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "scripts": {},
   "dependencies": {
+    "vue-router": "^5.2.0",
     "wujie": "^2.1.0"
   }
 }

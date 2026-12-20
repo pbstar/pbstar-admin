@@ -1,61 +1,78 @@
-/* 基础样式 */
-@import "./color.css";
+@import "./variables.css";
 @import "./element.css";
 
-/* 全局布局 */
 html,
 body,
 #root {
   width: 100%;
   height: 100%;
 }
-
-body {
-  position: relative;
-}
-
 #root {
-  overflow-y: auto;
+  overflow: auto;
 }
-
-/* 全局重置 */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
-  padding: 0;
   margin: 0;
+  padding: 0;
 }
-
-/* 字体设置 */
-*:not(.iconfont),
-*:not(.iconfont)::before,
-*:not(.iconfont)::after {
-  font-family:
-    PingFangSC,
-    PingFang SC,
-    Microsoft YaHei,
-    sans-serif;
+body,
+button,
+input,
+textarea,
+select {
+  font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
 }
-/* 在字体加载时先显示备用字体 */
-.iconfont,
-.iconfont::before,
-.iconfont::after {
-  font-display: swap;
+body {
+  /* 子应用页面挂载在 Shadow DOM 中，Popper 需要以 body 为定位基准才能对齐触发元素。 */
+  position: relative;
+  color: var(--text);
 }
-
-/* 滚动条样式 */
-div::-webkit-scrollbar {
+:where(button, a):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+::-webkit-scrollbar {
   width: 6px;
-  height: 4px;
+  height: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: #c4cdd9;
+  border-radius: var(--radius-sm);
 }
 
-div::-webkit-scrollbar-thumb {
-  border-radius: 2px;
-  background: var(--c-scrollbar-thumb);
+.p-page,
+.p-list-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: 20px;
+  min-width: 0;
+  background: var(--surface);
 }
-
-div::-webkit-scrollbar-track {
-  border-radius: 2px;
-  background: var(--c-scrollbar-track);
+.p-page {
+  min-height: 100%;
+}
+.p-list-page {
+  container: list-page / inline-size;
+  height: 100%;
+  padding-bottom: var(--space-4);
+}
+.p-list-page > .el-pagination {
+  flex: none;
+  justify-content: flex-end;
+  font-variant-numeric: tabular-nums;
+}
+.p-list-page .el-pagination__total {
+  margin-right: auto;
+}
+@container list-page (max-width: 850px) {
+  .p-list-page .el-pagination__jump {
+    display: none;
+  }
+}
+.p-form-fields {
+  display: grid;
+  gap: 20px;
 }

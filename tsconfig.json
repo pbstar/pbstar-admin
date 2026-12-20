@@ -1,16 +1,23 @@
 {
-  "extends": "./tsconfig.base.json",
   "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "jsx": "preserve",
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "types": ["@rsbuild/core/types"],
     "paths": {
+      "@/*": ["${configDir}/src/*"],
       "@Pcomponents": ["./components/index.ts"],
-      "@Pcomponents/*": ["./components/*"],
-      "@Passets/*": ["./assets/*"]
+      "@Passets/*": ["./assets/*"],
+      "@Papps/*": ["./apps/*"],
+      "@Pmain/*": ["./main/src/*"]
     }
   },
-  "include": [
-    "assets/**/*",
-    "components/**/*",
-    "components/**/*.vue",
-    "env.d.ts"
-  ]
+  "include": ["assets", "components", "env.d.ts"]
 }
