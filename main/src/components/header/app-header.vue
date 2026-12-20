@@ -17,7 +17,8 @@ import NotificationBell from "./notification-bell.vue";
 const router = useRouter();
 const title = import.meta.env.PUBLIC_TITLE;
 async function signOut() {
-  if ((await requestLogout()).code === 200) void logout(router);
+  const res = await requestLogout().catch(() => null);
+  if (res?.code === 200) await logout(router);
 }
 </script>
 
@@ -32,7 +33,7 @@ async function signOut() {
       <NotificationBell />
       <el-dropdown trigger="click">
         <button
-          class="header-action userBox"
+          class="header-action user-box"
           type="button"
           aria-label="账户菜单"
         >
@@ -104,19 +105,19 @@ async function signOut() {
   color: var(--primary-text);
   background: var(--primary-bg);
 }
-.userBox span {
+.user-box span {
   max-width: 10em;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.userBox img {
+.user-box img {
   object-fit: cover;
   border-radius: 50%;
 }
 @media (max-width: 620px) {
   .brand span,
-  .userBox span {
+  .user-box span {
     display: none;
   }
   .topbar,

@@ -87,7 +87,7 @@ onUnmounted(() => {
     <template #reference>
       <button
         type="button"
-        class="bellBox header-action"
+        class="bell-box header-action"
         :aria-label="'通知，' + unreadCount + ' 条未读'"
       >
         <el-badge :value="unreadCount" :hidden="!unreadCount" :max="99">
@@ -135,7 +135,7 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-.bellBox {
+.bell-box {
   isolation: isolate;
 }
 .head {

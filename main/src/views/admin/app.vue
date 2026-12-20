@@ -15,6 +15,9 @@ const failed = ref(false);
 const generation = ref(0);
 // Wujie 会清理与实例同名的查询参数，实例名不能占用宿主的应用路由键。
 const instanceName = (key: string) => `micro-${key}`;
+// Mermaid 依赖原生脚本作用域，交给 iframe 直接加载。
+const mermaidScript =
+  /^https:\/\/unpkg\.com\/mermaid@[\d.]+\/dist\/mermaid\.min\.js$/;
 const cached = new Set<string>();
 let key = "";
 let navigate: NavigatePage | undefined;
@@ -76,23 +79,20 @@ async function syncRoute() {
   loading.value = true;
   await nextTick();
   if (!container.value || generation.value !== id) return;
+  await mountApp(appUrl, container.value, id);
+}
+
+function mountApp(appUrl: string, el: HTMLElement, id: number) {
   const onError = (error: unknown) => {
     if (id === generation.value && !failed.value) fail(error);
   };
-  await startApp({
+  return startApp({
     name: instanceName(key),
     url: appUrl,
-    el: container.value,
+    el,
     // 用户正在等待页面，连续重排时浏览器可能一直不调度空闲回调。
     fiber: false,
-    // Mermaid 的全局构建依赖原生脚本作用域，交给 iframe 直接加载。
-    plugins: [
-      {
-        jsIgnores: [
-          /^https:\/\/unpkg\.com\/mermaid@[\d.]+\/dist\/mermaid\.min\.js$/,
-        ],
-      },
-    ],
+    plugins: [{ jsIgnores: [mermaidScript] }],
     props: mountProps(id),
     loadError(url, error) {
       // 编辑器的可选 CDN 资源离线时，仍允许编辑和预览普通 Markdown。

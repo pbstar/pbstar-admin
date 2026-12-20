@@ -37,12 +37,14 @@ async function submit() {
   if (message) return ElMessage.error(message);
   submitting.value = true;
   try {
-    const { code, data, msg } = await login({
+    const res = await login({
       username: form.username,
       password: form.password,
-    });
-    if (code !== 200 || !data) return ElMessage.error(msg || "登录失败");
-    startSession(data);
+    }).catch(() => null);
+    if (!res) return;
+    if (res.code !== 200 || !res.data)
+      return ElMessage.error(res.msg || "登录失败");
+    startSession(res.data);
     await router.push("/");
     ElMessage.success("登录成功");
   } finally {

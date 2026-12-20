@@ -22,17 +22,9 @@ export function can(key: string) {
   );
 }
 
-function saveUser({
-  token,
-  id,
-  name,
-  avatar,
-  username,
-  role,
-  permissions,
-}: LoginResult) {
+function saveUser({ token, ...user }: LoginResult) {
   localStorage.setItem("p_token", token);
-  userInfo.value = { id, name, avatar, username, role, permissions };
+  userInfo.value = user;
 }
 
 export function startSession(user: LoginResult) {

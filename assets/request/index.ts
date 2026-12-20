@@ -1,6 +1,5 @@
 import { sessionToken, sessionVersion, isCurrentSession } from "./session";
-import axios from "axios";
-import type { AxiosRequestConfig } from "axios";
+import axios, { type AxiosRequestConfig } from "axios";
 import { ElMessage } from "element-plus";
 
 export interface Res<T = unknown> {
