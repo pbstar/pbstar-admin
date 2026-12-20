@@ -32,7 +32,6 @@ import { accent, banner, fail, info, ok, theme } from "./ui";
 
 const appsDir = join(root, "apps");
 const manifest = join(appsDir, "apps.json");
-const required = (value: string) => Boolean(value.trim()) || "不能为空";
 
 async function readRepository() {
   const external = await select({
@@ -64,15 +63,7 @@ async function readOptions() {
       theme,
       message: "应用名称",
       default: appKey,
-      validate: required,
-    })
-  ).trim();
-  const group = (
-    await input({
-      theme,
-      message: "应用分组",
-      default: "内置应用",
-      validate: required,
+      validate: (value) => Boolean(value.trim()) || "不能为空",
     })
   ).trim();
   const icon = await select({
@@ -81,7 +72,7 @@ async function readOptions() {
     default: "Menu",
     choices: [...navIcons.keys()],
   });
-  return { appKey, name, group, icon };
+  return { appKey, name, icon };
 }
 
 function createApp(

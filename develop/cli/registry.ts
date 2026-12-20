@@ -26,7 +26,7 @@ export const validKey = (key: string) =>
 export function validateRegistry(apps: AppRecord[]) {
   const keys = new Set<string>();
   const ports = new Set<number>();
-  for (const { appKey, devPort, name, icon, group, proUrl } of apps) {
+  for (const { appKey, devPort, name, icon, proUrl } of apps) {
     if (!validKey(appKey) || keys.has(appKey))
       throw Error(`应用标识无效或重复：${appKey}`);
     if (
@@ -38,7 +38,7 @@ export function validateRegistry(apps: AppRecord[]) {
       throw Error(`${appKey} 的端口无效或重复：${devPort}`);
     }
     if (
-      ![name, icon, group].every((v) => typeof v === "string" && v.trim()) ||
+      ![name, icon].every((v) => typeof v === "string" && v.trim()) ||
       typeof proUrl !== "string"
     ) {
       throw Error(`${appKey} 的应用登记信息不完整`);
