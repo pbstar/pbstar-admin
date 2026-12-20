@@ -1,10 +1,10 @@
 {
   "extends": "../tsconfig.json",
   "include": [
-    "${configDir}/src/**/*",
+    "${configDir}/src",
     "main.ts",
     "../env.d.ts",
-    "../components/**/*",
-    "../assets/**/*"
+    "../components",
+    "../assets"
   ]
 }

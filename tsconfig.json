@@ -19,10 +19,5 @@
       "@Pmain/*": ["./main/src/*"]
     }
   },
-  "include": [
-    "assets/**/*",
-    "components/**/*",
-    "components/**/*.vue",
-    "env.d.ts"
-  ]
+  "include": ["assets", "components", "env.d.ts"]
 }
