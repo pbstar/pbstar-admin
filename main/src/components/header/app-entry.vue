@@ -22,19 +22,14 @@ defineProps<{ app: AppItem; current?: boolean; compact?: boolean }>();
     </span>
     <span class="entry-text">
       <span class="entry-name">{{ app.name }}</span>
-      <small v-if="!compact">{{
+      <small>{{
         app.navs
           .slice(0, 2)
           .map((nav) => nav.name)
           .join(" · ")
       }}</small>
     </span>
-    <el-icon
-      v-if="current || !compact"
-      class="indicator"
-      aria-hidden="true"
-      size="14"
-    >
+    <el-icon class="indicator" aria-hidden="true" size="14">
       <Select v-if="current" /><Right v-else />
     </el-icon>
   </RouterLink>
@@ -44,7 +39,6 @@ defineProps<{ app: AppItem; current?: boolean; compact?: boolean }>();
 .app-entry {
   --icon-ink: #3661ca;
   display: flex;
-  position: relative;
   align-items: center;
   gap: var(--space-3);
   min-width: 0;
@@ -65,13 +59,9 @@ defineProps<{ app: AppItem; current?: boolean; compact?: boolean }>();
 .app-entry[data-app="out-app"] {
   --icon-ink: #8756a0;
 }
-.app-entry:is(:any-link:hover, :focus-visible) {
+.app-entry:is(:hover, :focus-visible) {
   border-color: var(--primary-light);
   background: var(--primary-bg);
-}
-.app-entry:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: -2px;
 }
 .app-icon {
   display: grid;
@@ -108,32 +98,33 @@ small {
   color: var(--text-secondary);
 }
 .compact {
-  flex-direction: column;
-  gap: 6px;
-  padding: 12px 4px;
-  border-color: transparent;
-  text-align: center;
-}
-.compact .entry-text {
-  width: 100%;
-}
-.compact .entry-name {
-  font-size: var(--font-size-xs);
-  font-weight: 500;
+  padding: 10px var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
 }
 .compact .app-icon {
   width: 36px;
   height: 36px;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
+}
+.compact .entry-name {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.compact small {
+  margin-top: 2px;
+}
+.compact:hover {
+  background: var(--hover);
 }
 .compact.current {
   background: var(--primary-bg);
   color: var(--primary-text);
 }
 .compact .indicator {
-  position: absolute;
-  top: 5px;
-  right: 5px;
-  color: var(--primary-text);
+  color: inherit;
+}
+.compact:not(.current, :hover, :focus-visible) .indicator {
+  visibility: hidden;
 }
 </style>
