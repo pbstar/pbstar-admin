@@ -45,5 +45,3 @@ cp .env.example .env.development
 - 文件和目录用小写连字符。共享组件放在 `组件名/index.vue`，应用内组件按业务放在 `分类/组件名.vue`。
 - 组件名用大驼峰。模板中写 `<el-button>`、`<p-title>`，其他组件写 `<AppHeader>`、`<Bell>`。
 - 常量用大写下划线，类型用大驼峰，变量、函数和属性用小驼峰。
-
-灵感来源：[vue-vben-admin](https://github.com/vbenjs/vue-vben-admin)、[Geeker-Admin](https://github.com/HalseySpicy/Geeker-Admin)、[gi-demo](https://github.com/lin-97/gi-demo)、[teek-design-vue3](https://github.com/Kele-Bingtang/teek-design-vue3)。
