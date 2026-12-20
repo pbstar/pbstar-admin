@@ -21,6 +21,7 @@ import {
 import { PTable, PSearch, PTitle, PDrawer, PItem } from "@Pcomponents";
 import { noticeTypes } from "@/constants/notice";
 import { can } from "@/permissions";
+import type { PageResult } from "@Passets/request";
 import Detail from "./detail.vue";
 
 const Column = ElTableColumn<NoticeItem>;
@@ -37,8 +38,7 @@ const detailRef = ref<InstanceType<typeof Detail>>();
 const searchValue = ref<NoticeFilters>({});
 const pageNumber = ref(1);
 const pageSize = ref(10);
-const total = ref(0);
-const tableData = shallowRef<NoticeItem[]>([]);
+const page = shallowRef<PageResult<NoticeItem>>({ list: [], total: 0 });
 const loading = ref(false);
 const error = ref("");
 let sequence = 0;
@@ -53,15 +53,8 @@ async function initTable() {
   }).catch(() => null);
   if (id !== sequence) return;
   loading.value = false;
-  if (res?.code !== 200) {
-    tableData.value = [];
-    total.value = 0;
-    error.value = res?.msg || "查询失败";
-    return;
-  }
-  error.value = "";
-  tableData.value = res.data.list;
-  total.value = res.data.total;
+  error.value = res?.code === 200 ? "" : res?.msg || "查询失败";
+  page.value = res?.code === 200 ? res.data : { list: [], total: 0 };
 }
 
 watch([pageNumber, pageSize], initTable, { immediate: true });
@@ -100,7 +93,7 @@ async function handleDelete(row: NoticeItem) {
   if (!res) return;
   if (res.code !== 200) return ElMessage.error(res.msg || "删除失败");
   ElMessage.success("删除成功");
-  if (tableData.value.length === 1 && pageNumber.value > 1) pageNumber.value--;
+  if (page.value.list.length === 1 && pageNumber.value > 1) pageNumber.value--;
   else initTable();
 }
 
@@ -145,7 +138,7 @@ async function handleSave() {
     </p-search>
 
     <p-table
-      :data="tableData"
+      :data="page.list"
       :index-offset="(pageNumber - 1) * pageSize"
       :loading="loading"
       :error="error"
@@ -205,7 +198,7 @@ async function handleSave() {
       v-model:page-size="pageSize"
       :page-sizes="[10, 20, 50, 100]"
       layout="total, sizes, prev, pager, next, jumper"
-      :total="total"
+      :total="page.total"
     />
 
     <p-drawer v-model="isDetail" :title="detailTitles[detailType]">

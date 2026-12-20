@@ -22,11 +22,13 @@ const detailInfo = ref<NoticePayload>({
   receiverIds: [],
 });
 const userList = ref<UserOption[]>([]);
-const receiverNames = computed(() =>
-  detailInfo.value.receiverIds
-    .map((id) => userList.value.find((user) => user.id === id)?.name ?? id)
-    .join("、"),
-);
+const receiverNames = computed(() => {
+  if (!view.value) return;
+  const names = new Map(userList.value.map(({ id, name }) => [id, name]));
+  return detailInfo.value.receiverIds
+    .map((id) => names.get(id) ?? id)
+    .join("、");
+});
 
 const ready = ref(false);
 const error = ref("");
@@ -89,14 +91,9 @@ defineExpose({ ready, getFormValue: () => detailInfo.value });
         collapse-tags-tooltip
         :max-collapse-tags="3"
         placeholder="请选择接收人"
-      >
-        <el-option
-          v-for="item in userList"
-          :key="item.id"
-          :label="item.name"
-          :value="item.id"
-        />
-      </el-select>
+        :options="userList"
+        :props="{ label: 'name', value: 'id' }"
+      />
     </p-item>
     <p-item label="通知内容" :view="view" :text="detailInfo.content">
       <el-input

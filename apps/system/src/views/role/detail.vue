@@ -20,17 +20,18 @@ const props = defineProps<{ type: "add" | "edit" | "view"; id: number }>();
 const detailInfo = ref<RoleForm>({ id: 0, name: "", key: "", permissions: [] });
 const view = computed(() => props.type === "view");
 const options = ref<PermissionItem[]>([]);
-const permissionTree = computed(() => buildTree(options.value));
+const permissionLabels = computed(
+  () => new Map(options.value.map((item) => [item.key, item.name])),
+);
 const permissionNames = computed(() => {
   if (props.id === 1) return "全部权限";
-  const labels = new Map(options.value.map((item) => [item.key, item.name]));
   return detailInfo.value.permissions
-    .map((key) => labels.get(key) ?? key)
+    .map((key) => permissionLabels.value.get(key) ?? key)
     .join("、");
 });
 
-function buildTree(permissions: PermissionItem[]) {
-  const groups = permissionRows(permissions).filter(
+const permissionTree = computed(() => {
+  const groups = permissionRows(options.value).filter(
     (item) => item.type === "group",
   );
   return apps.map((app) => ({
@@ -49,7 +50,7 @@ function buildTree(permissions: PermissionItem[]) {
         })),
       })),
   }));
-}
+});
 
 const ready = ref(false);
 const error = ref("");
@@ -80,11 +81,12 @@ async function load() {
 onBeforeMount(load);
 function getFormValue(): RolePayload {
   const info = detailInfo.value;
-  const keys = new Set(options.value.map((item) => item.key));
   const permissions =
     props.id === 1
       ? "all"
-      : info.permissions.filter((key) => keys.has(key)).join(",");
+      : info.permissions
+          .filter((key) => permissionLabels.value.has(key))
+          .join(",");
   return { ...info, permissions };
 }
 defineExpose({ ready, getFormValue });

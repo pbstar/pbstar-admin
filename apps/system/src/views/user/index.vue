@@ -5,13 +5,12 @@ import {
   ElInput,
   ElMessage,
   ElMessageBox,
-  ElOption,
   ElPagination,
   ElSelect,
   ElTableColumn,
 } from "element-plus";
 import { Plus, User } from "@element-plus/icons-vue";
-import { onBeforeUnmount, ref, shallowRef, watch } from "vue";
+import { computed, onBeforeUnmount, ref, shallowRef, watch } from "vue";
 import {
   getUserList,
   createUser,
@@ -23,10 +22,14 @@ import {
 import { getAllRoles, type RoleOption } from "@/api/role";
 import { PTable, PSearch, PTitle, PDrawer, PItem } from "@Pcomponents";
 import { can } from "@/permissions";
+import type { PageResult } from "@Passets/request";
 import Detail from "./detail.vue";
 
 const Column = ElTableColumn<UserItem>;
-const roles = ref<RoleOption[]>([]);
+const roles = shallowRef<RoleOption[]>([]);
+const roleNames = computed(
+  () => new Map(roles.value.map((role) => [role.role_key, role.name])),
+);
 const actionCount = ["user_view", "user_edit", "user_delete"].filter(
   can,
 ).length;
@@ -40,8 +43,7 @@ const detailRef = ref<InstanceType<typeof Detail>>();
 const searchValue = ref<UserFilters>({});
 const pageNumber = ref(1);
 const pageSize = ref(10);
-const total = ref(0);
-const tableData = shallowRef<UserItem[]>([]);
+const page = shallowRef<PageResult<UserItem>>({ list: [], total: 0 });
 const loading = ref(false);
 const error = ref("");
 let sequence = 0;
@@ -60,15 +62,13 @@ async function initTable() {
   if (id !== sequence) return;
   loading.value = false;
   if (res?.code !== 200 || (options && options.code !== 200)) {
-    tableData.value = [];
-    total.value = 0;
+    page.value = { list: [], total: 0 };
     error.value = res?.code === 200 ? "加载角色失败" : res?.msg || "查询失败";
     return;
   }
   if (options) roles.value = options.data;
   error.value = "";
-  tableData.value = res.data.list;
-  total.value = res.data.total;
+  page.value = res.data;
 }
 
 watch([pageNumber, pageSize], initTable, { immediate: true });
@@ -107,7 +107,7 @@ async function handleDelete(row: UserItem) {
   if (!res) return;
   if (res.code !== 200) return ElMessage.error(res.msg || "删除失败");
   ElMessage.success("删除成功");
-  if (tableData.value.length === 1 && pageNumber.value > 1) pageNumber.value--;
+  if (page.value.list.length === 1 && pageNumber.value > 1) pageNumber.value--;
   else initTable();
 }
 
@@ -165,19 +165,14 @@ async function handleSave() {
           v-model="searchValue.role"
           placeholder="请选择角色"
           clearable
-        >
-          <el-option
-            v-for="item in roles"
-            :key="item.role_key"
-            :label="item.name"
-            :value="item.role_key"
-          />
-        </el-select>
+          :options="roles"
+          :props="{ label: 'name', value: 'role_key' }"
+        />
       </p-item>
     </p-search>
 
     <p-table
-      :data="tableData"
+      :data="page.list"
       :index-offset="(pageNumber - 1) * pageSize"
       :loading="loading"
       :error="error"
@@ -193,7 +188,7 @@ async function handleSave() {
       <Column prop="username" label="账号" />
       <Column prop="role" label="角色">
         <template #default="{ row }">{{
-          roles.find((role) => role.role_key === row.role)?.name ?? row.role
+          roleNames.get(row.role) ?? row.role
         }}</template>
       </Column>
       <Column
@@ -233,7 +228,7 @@ async function handleSave() {
       v-model:page-size="pageSize"
       :page-sizes="[10, 20, 50, 100]"
       layout="total, sizes, prev, pager, next, jumper"
-      :total="total"
+      :total="page.total"
     />
 
     <p-drawer v-model="isDetail" :title="detailTitles[detailType]">

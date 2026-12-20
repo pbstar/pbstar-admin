@@ -4,7 +4,6 @@ import {
   ElEmpty,
   ElInput,
   ElInputNumber,
-  ElOption,
   ElSelect,
   vLoading,
 } from "element-plus";
@@ -12,7 +11,7 @@ import { computed, ref, onBeforeMount } from "vue";
 import { getPersonDetail, type PersonPayload } from "@/api/person";
 import { PItem } from "@Pcomponents";
 import {
-  booleanOptions,
+  healthOptions,
   ethnicOptions,
   sexOptions,
   getOptionLabel,
@@ -67,14 +66,11 @@ defineExpose({ ready, getFormValue: () => detailInfo.value });
       :view="view"
       :text="getOptionLabel(sexOptions, detailInfo.sex)"
     >
-      <el-select v-model="detailInfo.sex" placeholder="请选择性别">
-        <el-option
-          v-for="item in sexOptions"
-          :key="item.value"
-          :label="item.label"
-          :value="item.value"
-        />
-      </el-select>
+      <el-select
+        v-model="detailInfo.sex"
+        placeholder="请选择性别"
+        :options="sexOptions"
+      />
     </p-item>
     <p-item label="民族" :view="view" :text="detailInfo.ethnic">
       <el-select
@@ -82,29 +78,20 @@ defineExpose({ ready, getFormValue: () => detailInfo.value });
         filterable
         clearable
         placeholder="请选择民族"
-      >
-        <el-option
-          v-for="item in ethnicOptions"
-          :key="item.value"
-          :label="item.label"
-          :value="item.value"
-        />
-      </el-select>
+        :options="ethnicOptions"
+      />
     </p-item>
     <p-item
       label="是否健康"
       required
       :view="view"
-      :text="getOptionLabel(booleanOptions, detailInfo.isHealthy)"
+      :text="getOptionLabel(healthOptions, detailInfo.isHealthy)"
     >
-      <el-select v-model="detailInfo.isHealthy" placeholder="请选择">
-        <el-option
-          v-for="item in booleanOptions"
-          :key="item.value"
-          :label="item.label"
-          :value="item.value"
-        />
-      </el-select>
+      <el-select
+        v-model="detailInfo.isHealthy"
+        placeholder="请选择"
+        :options="healthOptions"
+      />
     </p-item>
   </div>
 </template>

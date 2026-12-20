@@ -9,10 +9,9 @@ export interface RoleItem {
 
 export type RoleOption = { id: number; name: string; role_key: string };
 export type RoleFilters = { name?: string; key?: string };
-export type RoleListParams = RoleFilters & PageParams;
 export type RolePayload = Omit<RoleItem, "id"> & { id?: number };
 
-export const getRoleList = (data: RoleListParams) =>
+export const getRoleList = (data: RoleFilters & PageParams) =>
   request.post<PageResult<RoleItem>>("/system/role/getList", data);
 
 export const getAllRoles = () =>

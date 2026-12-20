@@ -3,8 +3,7 @@ interface OptionItem {
   value: string;
 }
 
-// 是否健康
-export const booleanOptions: OptionItem[] = [
+export const healthOptions: OptionItem[] = [
   { label: "是", value: "1" },
   { label: "否", value: "0" },
 ];
@@ -14,7 +13,6 @@ export const sexOptions: OptionItem[] = [
   { label: "女", value: "2" },
 ];
 
-// 民族（56个）
 export const ethnicOptions: OptionItem[] = [
   "汉族",
   "蒙古族",

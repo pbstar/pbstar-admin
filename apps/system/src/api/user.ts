@@ -10,7 +10,6 @@ export interface UserItem {
 
 export type UserOption = Pick<UserItem, "id" | "name">;
 export type UserFilters = { name?: string; username?: string; role?: string };
-export type UserListParams = UserFilters & PageParams;
 
 // 密码只在新增或重置时提交，用户详情不会返回密码。
 export type UserPayload = Omit<UserItem, "id"> & {
@@ -18,7 +17,7 @@ export type UserPayload = Omit<UserItem, "id"> & {
   password?: string;
 };
 
-export const getUserList = (data: UserListParams) =>
+export const getUserList = (data: UserFilters & PageParams) =>
   request.post<PageResult<UserItem>>("/system/user/getList", data);
 
 export const getAllUsers = () =>

@@ -19,6 +19,7 @@ import {
 } from "@/api/role";
 import { PTable, PSearch, PTitle, PDrawer, PItem } from "@Pcomponents";
 import { can } from "@/permissions";
+import type { PageResult } from "@Passets/request";
 import Detail from "./detail.vue";
 
 const Column = ElTableColumn<RoleItem>;
@@ -33,8 +34,7 @@ const detailRef = ref<InstanceType<typeof Detail>>();
 const searchValue = ref<RoleFilters>({});
 const pageNumber = ref(1);
 const pageSize = ref(10);
-const total = ref(0);
-const tableData = shallowRef<RoleItem[]>([]);
+const page = shallowRef<PageResult<RoleItem>>({ list: [], total: 0 });
 const loading = ref(false);
 const error = ref("");
 let sequence = 0;
@@ -49,15 +49,8 @@ async function initTable() {
   }).catch(() => null);
   if (id !== sequence) return;
   loading.value = false;
-  if (res?.code !== 200) {
-    tableData.value = [];
-    total.value = 0;
-    error.value = res?.msg || "查询失败";
-    return;
-  }
-  error.value = "";
-  tableData.value = res.data.list;
-  total.value = res.data.total;
+  error.value = res?.code === 200 ? "" : res?.msg || "查询失败";
+  page.value = res?.code === 200 ? res.data : { list: [], total: 0 };
 }
 
 watch([pageNumber, pageSize], initTable, { immediate: true });
@@ -73,6 +66,11 @@ function toSearch() {
 function toReset() {
   searchValue.value = {};
   toSearch();
+}
+
+function permissionSummary(permissions: string) {
+  if (permissions === "all") return "全部权限";
+  return `${permissions.split(",").filter(Boolean).length} 项权限`;
 }
 
 function openDetail(mode: typeof detailType.value, id = 0) {
@@ -96,7 +94,7 @@ async function handleDelete(row: RoleItem) {
   if (!res) return;
   if (res.code !== 200) return ElMessage.error(res.msg || "删除失败");
   ElMessage.success("删除成功");
-  if (tableData.value.length === 1 && pageNumber.value > 1) pageNumber.value--;
+  if (page.value.list.length === 1 && pageNumber.value > 1) pageNumber.value--;
   else initTable();
 }
 
@@ -148,7 +146,7 @@ async function handleSave() {
     </p-search>
 
     <p-table
-      :data="tableData"
+      :data="page.list"
       :index-offset="(pageNumber - 1) * pageSize"
       :loading="loading"
       :error="error"
@@ -158,12 +156,7 @@ async function handleSave() {
       <Column prop="key" label="角色标识" />
       <Column prop="permissions" label="权限">
         <template #default="{ row }">
-          {{
-            row.permissions === "all"
-              ? "全部权限"
-              : (row.permissions ? row.permissions.split(",").length : 0) +
-                " 项权限"
-          }}
+          {{ permissionSummary(row.permissions) }}
         </template>
       </Column>
       <Column label="操作" fixed="right" :width="24 + 38 * actionCount">
@@ -194,7 +187,7 @@ async function handleSave() {
       v-model:page-size="pageSize"
       :page-sizes="[10, 20, 50, 100]"
       layout="total, sizes, prev, pager, next, jumper"
-      :total="total"
+      :total="page.total"
     />
 
     <p-drawer v-model="isDetail" :title="detailTitles[detailType]">

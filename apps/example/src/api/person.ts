@@ -10,10 +10,9 @@ export interface PersonItem {
 }
 
 export type PersonFilters = Partial<Omit<PersonItem, "id">>;
-export type PersonListParams = PersonFilters & PageParams;
 export type PersonPayload = Omit<PersonItem, "id"> & { id?: number };
 
-export const getPersonList = (data: PersonListParams) =>
+export const getPersonList = (data: PersonFilters & PageParams) =>
   request.post<PageResult<PersonItem>>("/example/person/getList", data);
 
 export const getPersonDetail = (data: { id: number }) =>

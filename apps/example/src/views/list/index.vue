@@ -6,7 +6,6 @@ import {
   ElInputNumber,
   ElMessage,
   ElMessageBox,
-  ElOption,
   ElPagination,
   ElSelect,
   ElTableColumn,
@@ -23,7 +22,8 @@ import {
   type PersonFilters,
 } from "@/api/person";
 import { PTable, PSearch, PTitle, PDrawer, PDialog, PItem } from "@Pcomponents";
-import { booleanOptions, sexOptions, getOptionLabel } from "@/constants/person";
+import { healthOptions, sexOptions, getOptionLabel } from "@/constants/person";
+import type { PageResult } from "@Passets/request";
 import Detail from "./detail.vue";
 
 const Column = ElTableColumn<PersonItem>;
@@ -39,8 +39,7 @@ const detailRef = ref<InstanceType<typeof Detail>>();
 const searchValue = ref<PersonFilters>({});
 const pageNumber = ref(1);
 const pageSize = ref(10);
-const total = ref(0);
-const tableData = shallowRef<PersonItem[]>([]);
+const page = shallowRef<PageResult<PersonItem>>({ list: [], total: 0 });
 const loading = ref(false);
 const error = ref("");
 let sequence = 0;
@@ -55,15 +54,8 @@ async function initTable() {
   }).catch(() => null);
   if (id !== sequence) return;
   loading.value = false;
-  if (res?.code !== 200) {
-    tableData.value = [];
-    total.value = 0;
-    error.value = res?.msg || "查询失败";
-    return;
-  }
-  error.value = "";
-  tableData.value = res.data.list;
-  total.value = res.data.total;
+  error.value = res?.code === 200 ? "" : res?.msg || "查询失败";
+  page.value = res?.code === 200 ? res.data : { list: [], total: 0 };
 }
 
 watch([pageNumber, pageSize], initTable, { immediate: true });
@@ -102,7 +94,7 @@ async function handleDelete(row: PersonItem) {
   if (!res) return;
   if (res.code !== 200) return ElMessage.error(res.msg || "删除失败");
   ElMessage.success("删除成功");
-  if (tableData.value.length === 1 && pageNumber.value > 1) pageNumber.value--;
+  if (page.value.list.length === 1 && pageNumber.value > 1) pageNumber.value--;
   else initTable();
 }
 
@@ -152,32 +144,24 @@ async function handleSave() {
         />
       </p-item>
       <p-item label="性别">
-        <el-select v-model="searchValue.sex" placeholder="请选择性别" clearable>
-          <el-option
-            v-for="item in sexOptions"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          />
-        </el-select>
+        <el-select
+          v-model="searchValue.sex"
+          placeholder="请选择性别"
+          clearable
+          :options="sexOptions"
+        />
       </p-item>
       <p-item label="是否健康">
         <el-select
           v-model="searchValue.isHealthy"
           placeholder="请选择"
           clearable
-        >
-          <el-option
-            v-for="item in booleanOptions"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          />
-        </el-select>
+          :options="healthOptions"
+        />
       </p-item>
     </p-search>
     <p-table
-      :data="tableData"
+      :data="page.list"
       :index-offset="(pageNumber - 1) * pageSize"
       :loading="loading"
       :error="error"
@@ -200,7 +184,7 @@ async function handleSave() {
       <Column prop="isHealthy" label="是否健康">
         <template #default="{ row }">
           <span class="health" :class="{ healthy: row.isHealthy === '1' }">
-            {{ getOptionLabel(booleanOptions, row.isHealthy) }}
+            {{ getOptionLabel(healthOptions, row.isHealthy) }}
           </span>
         </template>
       </Column>
@@ -232,15 +216,15 @@ async function handleSave() {
       v-model:page-size="pageSize"
       :page-sizes="[10, 20, 50, 100]"
       layout="total, sizes, prev, pager, next, jumper"
-      :total="total"
+      :total="page.total"
     />
     <p-dialog v-model="showSummary" title="本页用户详情">
       <p>
-        共 {{ total }} 人，当前第 {{ pageNumber }} 页，显示
-        {{ tableData.length }} 人。
+        共 {{ page.total }} 人，当前第 {{ pageNumber }} 页，显示
+        {{ page.list.length }} 人。
       </p>
-      <div v-if="tableData.length" class="names">
-        <el-tag v-for="person in tableData" :key="person.id">{{
+      <div v-if="page.list.length" class="names">
+        <el-tag v-for="person in page.list" :key="person.id">{{
           person.name
         }}</el-tag>
       </div>

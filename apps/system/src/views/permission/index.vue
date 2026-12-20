@@ -118,14 +118,12 @@ async function handleSave() {
     </p-title>
     <p-search @search="initTable" @reset="toReset">
       <p-item label="应用">
-        <el-select v-model="appKey" @change="initTable">
-          <el-option
-            v-for="app in apps"
-            :key="app.appKey"
-            :label="app.name"
-            :value="app.appKey"
-          />
-        </el-select>
+        <el-select
+          v-model="appKey"
+          @change="initTable"
+          :options="apps"
+          :props="{ label: 'name', value: 'appKey' }"
+        />
       </p-item>
       <p-item label="名称">
         <el-input

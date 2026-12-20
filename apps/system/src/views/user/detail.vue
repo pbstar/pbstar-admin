@@ -1,12 +1,5 @@
 <script setup lang="ts">
-import {
-  ElButton,
-  ElEmpty,
-  ElInput,
-  ElOption,
-  ElSelect,
-  vLoading,
-} from "element-plus";
+import { ElButton, ElEmpty, ElInput, ElSelect, vLoading } from "element-plus";
 import { computed, onBeforeMount, ref } from "vue";
 import { getUserDetail, type UserPayload } from "@/api/user";
 import type { RoleOption } from "@/api/role";
@@ -84,14 +77,9 @@ defineExpose({ ready, getFormValue: () => detailInfo.value });
         v-model="detailInfo.role"
         placeholder="请选择角色"
         :disabled="id === 1"
-      >
-        <el-option
-          v-for="item in roles"
-          :key="item.role_key"
-          :label="item.name"
-          :value="item.role_key"
-        />
-      </el-select>
+        :options="roles"
+        :props="{ label: 'name', value: 'role_key' }"
+      />
     </p-item>
   </div>
 </template>

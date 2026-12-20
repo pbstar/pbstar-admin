@@ -4,7 +4,6 @@ import {
   ElEmpty,
   ElInput,
   ElMessage,
-  ElOption,
   ElRadio,
   ElRadioGroup,
   ElSelect,
@@ -103,14 +102,12 @@ defineExpose({ ready, getFormValue });
       :view="view"
       :text="group?.name"
     >
-      <el-select v-model="detailInfo.groupId" placeholder="请选择所属分组">
-        <el-option
-          v-for="item in groups"
-          :key="item.id"
-          :label="item.name"
-          :value="item.id"
-        />
-      </el-select>
+      <el-select
+        v-model="detailInfo.groupId"
+        placeholder="请选择所属分组"
+        :options="groups"
+        :props="{ label: 'name', value: 'id' }"
+      />
     </p-item>
     <p-item label="名称" required :view="view" :text="detailInfo.name">
       <el-input v-model="detailInfo.name" placeholder="请输入名称" />
