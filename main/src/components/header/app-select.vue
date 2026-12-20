@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { ElEmpty, ElIcon, ElPopover } from "element-plus";
 import { ArrowDown } from "@element-plus/icons-vue";
-import { useAppsStore } from "@/navigation/apps";
+import { useCurrentApp, visibleApps } from "@/navigation/apps";
 import { navIcon } from "@/navigation/icons";
 import AppEntry from "./app-entry.vue";
 
-const apps = useAppsStore();
+const currentApp = useCurrentApp();
 </script>
 
 <template>
@@ -27,30 +27,28 @@ const apps = useAppsStore();
         class="apps header-action"
         type="button"
         :aria-label="
-          apps.currentApp
-            ? '切换应用，当前为' + apps.currentApp.name
-            : '切换应用'
+          currentApp ? '切换应用，当前为' + currentApp.name : '切换应用'
         "
       >
         <el-icon size="16"
-          ><component :is="navIcon(apps.currentApp?.icon)"
+          ><component :is="navIcon(currentApp?.icon)"
         /></el-icon>
-        <span class="name">{{ apps.currentApp?.name || "切换应用" }}</span>
+        <span class="name">{{ currentApp?.name || "切换应用" }}</span>
         <el-icon class="chevron" size="12"><ArrowDown /></el-icon>
       </button>
     </template>
     <template #default="{ hide }">
       <nav class="app-list" aria-label="切换应用">
         <AppEntry
-          v-for="app in apps.visibleApps"
+          v-for="app in visibleApps"
           :key="app.appKey"
           compact
           :app="app"
-          :current="app.appKey === apps.currentApp?.appKey"
+          :current="app.appKey === currentApp?.appKey"
           @click="hide"
         />
         <el-empty
-          v-if="!apps.visibleApps.length"
+          v-if="!visibleApps.length"
           description="暂无应用"
           :image-size="48"
         />

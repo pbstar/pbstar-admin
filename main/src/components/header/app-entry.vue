@@ -13,7 +13,7 @@ defineProps<{ app: AppItem; current?: boolean; compact?: boolean }>();
     :class="{ current, compact }"
     :data-app="app.appKey"
     :title="app.name"
-    :to="current ? $route.fullPath : app.navs[0].url"
+    :to="current ? $route.fullPath : app.entry"
   >
     <span class="app-icon" aria-hidden="true">
       <el-icon :size="compact ? 20 : 22"
@@ -22,12 +22,7 @@ defineProps<{ app: AppItem; current?: boolean; compact?: boolean }>();
     </span>
     <span class="entry-text">
       <span class="entry-name">{{ app.name }}</span>
-      <small>{{
-        app.navs
-          .slice(0, 2)
-          .map((nav) => nav.name)
-          .join(" · ")
-      }}</small>
+      <small>{{ app.summary }}</small>
     </span>
     <el-icon class="indicator" aria-hidden="true" size="14">
       <Select v-if="current" /><Right v-else />

@@ -1,20 +1,19 @@
 <script setup lang="ts">
 import { ElEmpty, ElIcon } from "element-plus";
 import { Avatar, DataAnalysis, Grid, User } from "@element-plus/icons-vue";
-import { ref, onMounted } from "vue";
+import { computed, ref, onMounted } from "vue";
 import { PTitle } from "@Pcomponents";
 import { getDashboardStats, type DashboardStats } from "@/api";
-import { useAppsStore } from "@/navigation/apps";
+import { visibleApps } from "@/navigation/apps";
 import { apps as appList } from "@Passets/constants/apps";
 import AppEntry from "@/components/header/app-entry.vue";
 
-const apps = useAppsStore();
 const totals = ref<DashboardStats>();
-const metrics = [
-  { key: "userCount", label: "用户数", icon: User },
-  { key: "appCount", label: "应用数", icon: Grid },
-  { key: "roleCount", label: "角色数", icon: Avatar },
-] as const;
+const metrics = computed(() => [
+  { label: "用户数", value: totals.value?.userCount, icon: User },
+  { label: "应用数", value: appList.length, icon: Grid },
+  { label: "角色数", value: totals.value?.roleCount, icon: Avatar },
+]);
 
 onMounted(async () => {
   const res = await getDashboardStats().catch(() => null);
@@ -26,30 +25,20 @@ onMounted(async () => {
   <div class="p-page">
     <p-title title="数据概览" :icon="DataAnalysis" />
     <dl class="metrics">
-      <div v-for="metric in metrics" :key="metric.key" class="metric">
+      <div v-for="metric in metrics" :key="metric.label" class="metric">
         <dt>
           <el-icon size="16"><component :is="metric.icon" /></el-icon
           >{{ metric.label }}
         </dt>
-        <dd>
-          {{
-            metric.key === "appCount"
-              ? appList.length
-              : (totals?.[metric.key] ?? "—")
-          }}
-        </dd>
+        <dd>{{ metric.value ?? "—" }}</dd>
       </div>
     </dl>
     <section aria-labelledby="my-apps">
       <h2 id="my-apps">我的应用</h2>
       <div class="app-grid">
-        <AppEntry
-          v-for="app in apps.visibleApps"
-          :key="app.appKey"
-          :app="app"
-        />
+        <AppEntry v-for="app in visibleApps" :key="app.appKey" :app="app" />
       </div>
-      <el-empty v-if="!apps.visibleApps.length" description="暂无应用" />
+      <el-empty v-if="!visibleApps.length" description="暂无应用" />
     </section>
   </div>
 </template>

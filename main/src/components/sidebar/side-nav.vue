@@ -2,14 +2,14 @@
 import { ElIcon, ElMenu } from "element-plus";
 import { Expand, Fold } from "@element-plus/icons-vue";
 import { computed, ref } from "vue";
-import { useAppsStore } from "@/navigation/apps";
+import { useCurrentApp } from "@/navigation/apps";
 import { HOME_PATH } from "@/navigation/menus";
 import MenuTree from "./menu-tree.vue";
 
-const apps = useAppsStore();
+const currentApp = useCurrentApp();
 const collapsed = ref(false);
 const home = { id: "home", name: "首页", url: HOME_PATH, icon: "House" };
-const items = computed(() => apps.currentApp?.navsTree ?? [home]);
+const items = computed(() => currentApp.value?.tree ?? [home]);
 </script>
 
 <template>
@@ -24,7 +24,7 @@ const items = computed(() => apps.currentApp?.navsTree ?? [home]);
     </el-menu>
     <button
       type="button"
-      class="collapseBtn"
+      class="collapse-btn"
       :aria-label="collapsed ? '展开侧栏' : '收起侧栏'"
       :aria-expanded="!collapsed"
       @click="collapsed = !collapsed"
@@ -80,7 +80,7 @@ const items = computed(() => apps.currentApp?.navsTree ?? [home]);
 .sidebar.collapsed :deep(.el-icon) {
   margin: 0;
 }
-.collapseBtn {
+.collapse-btn {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -91,11 +91,11 @@ const items = computed(() => apps.currentApp?.navsTree ?? [home]);
   border-top: 1px solid var(--border);
   cursor: pointer;
 }
-.collapsed .collapseBtn {
+.collapsed .collapse-btn {
   padding-inline: 0;
   justify-content: center;
 }
-.collapseBtn:hover {
+.collapse-btn:hover {
   color: var(--primary-text);
   background: var(--hover);
 }
