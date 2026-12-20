@@ -1,18 +1,55 @@
 <script setup lang="ts">
-import { ElIcon } from "element-plus";
-import { Close, House } from "@element-plus/icons-vue";
-import { nextTick, ref, watch } from "vue";
+import {
+  ElDropdown,
+  ElDropdownItem,
+  ElDropdownMenu,
+  ElIcon,
+} from "element-plus";
+import { Close, House, MoreFilled } from "@element-plus/icons-vue";
+import { onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { HOME_PATH } from "@/navigation/menus";
 
 const route = useRoute();
 const router = useRouter();
 const tabs = ref<{ name: string; path: string }[]>([]);
+const moreTabs = shallowRef<typeof tabs.value>([]);
 const strip = ref<HTMLElement>();
+const observer = new ResizeObserver(fitTabs);
+onMounted(() => observer.observe(strip.value!));
+onBeforeUnmount(() => observer.disconnect());
+watch([() => route.fullPath, () => tabs.value.length], fitTabs, {
+  flush: "post",
+});
+
+function fitTabs() {
+  const bar = strip.value!;
+  const style = getComputedStyle(bar);
+  const gap = parseFloat(style.columnGap);
+  const moreWidth = parseFloat(style.getPropertyValue("--more-size"));
+  const widths = Array.from(
+    bar.querySelectorAll(":scope > .tab"),
+    (tab) => tab.getBoundingClientRect().width + gap,
+  );
+  let space = bar.getBoundingClientRect().width + gap;
+  if (widths.reduce((sum, width) => sum + width, 0) <= space) {
+    moreTabs.value = [];
+    return;
+  }
+
+  // 先给当前页签和更多按钮留足空间，再按打开顺序放入完整页签。
+  const active = tabs.value.findIndex((tab) => tab.path === route.fullPath);
+  space -= (widths[active] ?? 0) + moreWidth + gap;
+  moreTabs.value = tabs.value.filter((_, index) => {
+    if (index === active) return false;
+    space -= widths[index];
+    return space < 0;
+  });
+}
 
 watch(
   () => route.fullPath,
-  async (path) => {
+  (path) => {
     const name = route.meta.pageTitle;
     if (
       typeof name === "string" &&
@@ -20,10 +57,6 @@ watch(
     ) {
       tabs.value.push({ name, path });
     }
-    await nextTick();
-    strip.value
-      ?.querySelector('[aria-current="page"]')
-      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
   },
   { immediate: true },
 );
@@ -50,16 +83,19 @@ function close(path: string) {
         v-for="tab in tabs"
         :key="tab.path"
         class="tab"
-        :class="{ active: tab.path === $route.fullPath }"
+        :class="{
+          active: tab.path === $route.fullPath,
+          folded: moreTabs.includes(tab),
+        }"
       >
         <RouterLink v-slot="{ href, navigate }" :to="tab.path" custom>
           <a
             :href="href"
+            :title="tab.name"
             :aria-current="tab.path === $route.fullPath ? 'page' : undefined"
             @click="navigate"
+            >{{ tab.name }}</a
           >
-            <span :title="tab.name">{{ tab.name }}</span>
-          </a>
         </RouterLink>
         <button
           type="button"
@@ -70,6 +106,33 @@ function close(path: string) {
           <el-icon size="12"><Close /></el-icon>
         </button>
       </div>
+      <el-dropdown
+        v-if="moreTabs.length"
+        class="overflow-menu"
+        trigger="click"
+        placement="bottom-end"
+        :max-height="320"
+        @command="router.push($event)"
+      >
+        <button
+          type="button"
+          class="more tab"
+          aria-label="更多页签"
+          title="更多页签"
+        >
+          <el-icon size="16"><MoreFilled /></el-icon>
+        </button>
+        <template #dropdown>
+          <el-dropdown-menu>
+            <el-dropdown-item
+              v-for="tab in moreTabs"
+              :key="tab.path"
+              :command="tab.path"
+              >{{ tab.name }}</el-dropdown-item
+            >
+          </el-dropdown-menu>
+        </template>
+      </el-dropdown>
     </div>
   </nav>
 </template>
@@ -80,66 +143,96 @@ function close(path: string) {
 .tab {
   display: flex;
   align-items: center;
+  min-width: 0;
 }
 .page-tabs,
 .tab-strip {
   gap: var(--space-1);
-  min-width: 0;
 }
 .tab-strip {
-  overflow-x: auto;
-  scrollbar-width: thin;
+  --more-size: 32px;
+  position: relative;
+  flex: 1;
+  overflow: clip;
+}
+.tab-strip > .active {
+  max-width: 100%;
+  height: auto;
+}
+.tab-strip:has(.overflow-menu) > .active {
+  max-width: calc(100% - var(--more-size) - var(--space-1));
+}
+/* 收起的页签脱离布局，保留自然宽度供尺寸变化时重新测量。 */
+.folded {
+  position: absolute;
+  left: 0;
+  visibility: hidden;
+}
+.overflow-menu {
+  flex: none;
+  margin-left: auto;
 }
 .tab {
   flex: none;
-  transition: background-color 0.15s;
+  width: max-content;
   height: 32px;
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-secondary);
   font-size: var(--font-size-sm);
-}
-.tab.active {
-  color: var(--primary-text);
-  background: var(--surface);
-  box-shadow: inset 0 -2px var(--primary);
+  transition:
+    background-color 0.15s,
+    color 0.15s;
 }
 .tab:hover {
-  color: var(--primary-text);
+  color: var(--text);
   background: var(--surface);
+}
+.tab.active,
+.more[aria-expanded="true"],
+.close:is(:hover, :focus-visible) {
+  color: var(--primary-text);
+  background: var(--primary-bg);
+}
+.tab.active {
+  font-weight: 600;
 }
 .tab a,
 .home {
-  display: flex;
-  align-items: center;
   gap: 6px;
   padding: 0 var(--space-3);
   text-decoration: none;
 }
 .tab a {
-  height: 100%;
+  line-height: 32px;
   color: inherit;
-  padding-right: var(--space-1);
+  padding-right: 6px;
+  overflow-wrap: anywhere;
 }
-.tab a span {
-  max-width: 14em;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.close {
+.page-tabs button {
   display: grid;
   place-items: center;
+  border: 0;
+  cursor: pointer;
+}
+.more {
+  width: var(--more-size);
+}
+.close {
+  flex: none;
   width: 22px;
   height: 22px;
   margin-right: var(--space-1);
-  border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
   color: inherit;
-  cursor: pointer;
 }
-.close:is(:hover, :focus-visible) {
-  background: var(--primary-bg);
+@media (max-width: 620px) {
+  .home span {
+    display: none;
+  }
+  .home {
+    padding: 0 var(--space-2);
+  }
 }
 </style>
