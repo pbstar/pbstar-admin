@@ -1,27 +1,21 @@
-# 共享请求和样式 assets
+# 共享请求与样式
 
-主应用和子应用都用 `@Passets` 引用公共请求配置和样式。业务接口和类型放在各应用的 `src/api`。
+各应用通过 `@Passets` 引入公共资源。业务接口和类型放在各应用的 `src/api`。
 
-## 从业务接口到网络请求
+## 请求
 
-[通知接口](../apps/system/src/api/notice.ts) 调用 [request](request/index.ts)。请求层自动加 `/api` 前缀并传入当前 token。下面的 `NoticeItem` 在同一文件中声明。
+[请求层](request/index.ts)添加 `/api` 前缀和当前 token，返回 `{ code, msg, data }`。参见[通知接口](../apps/system/src/api/notice.ts)。
 
-```ts
-import request from "@Passets/request";
+- GET 使用 `request.get(url, { params })`，POST 使用 `request.post(url, data)`。
+- 分页参数用 `PageParams`，响应数据用 `PageResult<T>`。页面负责查询和翻页。
+- 网络错误默认提示。[未读数轮询](../main/src/api/notice.ts)通过 `{ silent: true }` 静默请求。
+- 收到 HTTP 或业务 401 时，[会话版本](request/session.ts)确保只有当前会话的请求能触发[退出登录](../main/src/session/index.ts)。
 
-export const getNoticeDetail = (data: { id: number }) =>
-  request.get<NoticeItem>("/system/notice/getDetail", { params: data });
-```
+## 公共配置
 
-- GET 的查询参数放在 `params`，POST 的第二个参数直接传请求体。返回值是 `{ code, msg, data }`。分页参数使用 `PageParams`，分页数据使用 `PageResult<T>`，翻页和查询由页面处理。
-- 请求层处理网络错误和登录失效。后台轮询可用 `{ silent: true }` 关闭请求错误提示，参见[未读数接口](../main/src/api/notice.ts)。
-- [session.ts](request/session.ts) 记录登录版本。收到 HTTP 或业务 401 时，只有当前登录发出的请求能触发[主应用退出](../main/src/session/index.ts)。
-
-## 公共配置改在哪里
-
-| 修改目标 | 文件 |
+| 文件 | 内容 |
 | --- | --- |
-| 颜色、字号、间距及表头背景变量 `--table-header` | [variables.css](css/variables.css) |
-| 全局布局、列表滚动区域、窄屏分页和表单排列 | [base.css](css/base.css) |
-| Element Plus 主题、分页、抽屉和弹窗的共用样式 | [element.css](css/element.css) |
-| 应用列表和菜单类型 | [constants/apps.ts](constants/apps.ts) 从 [apps.json](../apps/apps.json) 读取应用信息 |
+| [variables.css](css/variables.css) | 颜色、字号、间距和表头背景 `--table-header` |
+| [base.css](css/base.css) | 页面布局、列表滚动、窄屏分页和表单排列 |
+| [element.css](css/element.css) | Element Plus 主题、分页、抽屉和弹窗样式 |
+| [constants/apps.ts](constants/apps.ts) | [应用清单](../apps/apps.json)和菜单类型 |

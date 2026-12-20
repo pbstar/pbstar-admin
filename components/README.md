@@ -1,10 +1,10 @@
 # 共享组件
 
-从 [@Pcomponents](index.ts) 导入需要的组件。组件按 `组件名/index.vue` 存放在小写连字符目录中，JS 导入名用大驼峰（如 `PTitle`），模板标签用小写连字符（如 `<p-title>`）。列表参考[通知管理](../apps/system/src/views/notice/index.vue)，表单参考[通知详情](../apps/system/src/views/notice/detail.vue)。
+从 [@Pcomponents](index.ts) 按需导入，例如 `import { PTitle } from "@Pcomponents"`。参见[通知列表](../apps/system/src/views/notice/index.vue)和[通知表单](../apps/system/src/views/notice/detail.vue)。
 
 | 组件 | 用法 |
 | --- | --- |
-| [p-title](p-title/index.vue) | 传 `title`，可用 `:icon="Bell"` 传入图标组件，默认插槽放操作按钮。 |
+| [p-title](p-title/index.vue) | 传 `title` 和可选的 `icon`，默认插槽放操作按钮。 |
 | [p-search](p-search/index.vue) | 插槽放筛选项，点击搜索或回车发出 `search`，点击重置发出 `reset`。条件和页码由页面更新。 |
 | [p-table](p-table/index.vue) | 传 `data`、`loading`、`error`，监听 `retry`。默认带序号，插槽直接写 Element Plus 列。 |
 | [p-drawer](p-drawer/index.vue) | 右侧抽屉，支持切换全屏，适合较长的表单。 |
@@ -29,5 +29,5 @@
 ## 布局和数据
 
 - 普通页面使用 `p-page`。列表用 `p-list-page` 占满父容器，让表格单独滚动。分页器直接放在表格后，`index-offset` 传 `(pageNumber - 1) * pageSize`。
-- 页面里的 `const Column = ElTableColumn<NoticeItem>` 给原生列指定行类型，插槽能直接得到带类型的 `row`。查询、分页、校验和增删改查都在业务文件中。
+- `const Column = ElTableColumn<NoticeItem>` 给原生列指定行类型，插槽能直接得到带类型的 `row`。查询、分页、校验和增删改查都在业务文件中。
 - 表单容器用 `p-form-fields` 将标签放在控件上方。特殊控件和布局可直接使用 Element Plus，参见[角色权限树](../apps/system/src/views/role/detail.vue)。

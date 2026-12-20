@@ -1,23 +1,17 @@
-# 开发工具 develop
+# 开发工具
 
-在主仓库根目录运行命令。[根脚本](../package.json) 将开发、构建、检查等操作交给这里的 CLI。
+在主仓库根目录运行 [pnpm 脚本](../package.json)。
 
-| 要做什么 | 入口 | 重点看哪里 |
-| --- | --- | --- |
-| 启动或构建应用 | [serve.ts](cli/serve.ts) | 选择应用和端口，再由 [Rsbuild 配置](../rsbuild.config.ts) 决定入口、别名和代理。 |
-| 新建应用 | [create.ts](cli/create.ts) | [模板](cli/template)、[模板复制](cli/copy-template.ts)和[外部仓库检查与配置](cli/register-external.ts) |
-| 检查项目 | [check.ts](cli/check.ts) | [应用登记](cli/registry.ts)、[菜单和页面](cli/menus.ts)，再检查各工程与临时生成的模板，并运行 Prettier 格式检查。 |
-| 格式化项目 | [format.ts](cli/format.ts) | 文件范围和插件参数在 [prettier.ts](cli/prettier.ts)，与检查脚本共用。 |
-| 增删工作区依赖 | [dep.ts](cli/dep.ts) | `pnpm run add` 和 `pnpm run remove` 的工程选择与参数处理 |
+| 命令 | 实现 |
+| --- | --- |
+| `dev` / `build` | [选择应用、启动和构建](cli/serve.ts) · [Rsbuild 入口、别名和代理](../rsbuild.config.ts) |
+| `create` | [创建流程](cli/create.ts) · [复制模板](cli/copy-template.ts) · [外部仓库检查](cli/register-external.ts) · [接入步骤](../apps/README.md#创建和发布应用) |
+| `check` | [检查脚本](cli/check.ts)校验[应用清单](cli/registry.ts)和[菜单、页面](cli/menus.ts)，并行检查各工程和生成的[模板](cli/template)，最后检查格式 |
+| `format` | [格式化](cli/format.ts)与检查共用 [Prettier 配置](cli/prettier.ts)，跳过外部仓库和后端数据文件 |
+| `add` / `remove` | [选择工程并管理依赖](cli/dep.ts) |
 
-内外部应用使用同一份[页面模板](cli/template/src/views/list/index.vue)，包含标题和空状态。接入第一个接口时，在生成的应用中创建 `src/api/<业务名>.ts`，页面通过 `@/api/<业务名>` 引入。参见[子应用目录说明](../apps/README.md)。
+## 开发与发布
 
-## 接口代理
-
-主应用和子应用都将 `/api` 转发到 `.env.development` 中的 `PUBLIC_API_BASE_URL`，转发前去掉 `/api`。更换地址后重启前端开发服务。生产部署由网关执行相同的转发规则。
-
-## 排查构建
-
-开发和类型检查会跳过未初始化的[外部应用](../apps/README.md)。`pnpm run build --apps main` 和 `--apps all` 都需要全部应用的菜单、页面和生产入口。缺少子模块时，先运行 `git submodule update --init` 和 `pnpm install`。
-
-构建产物在 `develop/dist/<应用名>`，[归档插件](plugins/dist-zip-plugin.ts) 将 ZIP 写到 `develop/distZip`。
+- 开发服务将 `/api` 转发到 `.env.development` 中的 `PUBLIC_API_BASE_URL`，转发前去掉前缀。修改地址后重启开发服务。生产环境由网关执行相同规则。
+- 开发和类型检查跳过未初始化的外部应用。构建 `main` 或 `all` 需要全部应用的菜单、页面和 `proUrl`。缺少子模块时运行 `git submodule update --init` 和 `pnpm install`。
+- 产物位于 `develop/dist/<应用名>`，[归档插件](plugins/dist-zip-plugin.ts) 将 ZIP 写入 `develop/distZip`。

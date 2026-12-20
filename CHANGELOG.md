@@ -2,18 +2,15 @@
 
 ## v0.6.0（待发布）
 
-- 升级 Rsbuild 至 2.3.10、Sass 插件至 2.1.0。统一主应用标题默认值，开发端口被占用时直接报错。
-- 应用信息统一在 `apps/apps.json` 登记，CLI 从 `.gitmodules` 识别外部应用。单独构建主应用也会检查所有应用的菜单、页面和生产入口。
-- 所有子应用共用 `apps/main.ts`，`src/menus.json` 中的地址直接对应 `src/views` 下的页面。移除独立入口、子路由、广播及共享状态副本。旧子应用需同步迁移。
-- 子应用菜单支持 `hidden` 隐藏页面和 `activeMenu` 指定高亮项。示例应用演示多级菜单、带参数跳转及独立授权的用户详情页。
-- 各应用在 `src/api` 按业务维护接口和类型，页面从 `@/api/<业务名>` 导入。列表和表单共用的选项放在 `src/constants`，目录按需创建。
-- 主应用统一管理会话、权限导航和浏览器历史。支持入口和页面脚本加载失败后原地址重试。网络故障可重试登录恢复，旧会话的 401 不影响新登录。
-- 登录和业务接口由独立的 Node.js 后端提供，数据存入 JSON。前端只通过 HTTP 连接后端，开发环境也需要登录。
-- Element Plus 组件和指令改为在使用处导入，旧页面需补齐导入。共用组件从 `@Pcomponents` 引入，字段用 `required`、`view`、`text`，移除旧的目录入口和换行开关。
-- 更新 Logo、登录页、首页、导航、列表和抽屉。修复快速翻页、权限树请求乱序及重复保存问题。
-- 列表直接编写增删改查和分页。`p-table` 直接接收列。请求统一使用 `request.get(url, config)` 和 `request.post(url, data)`。
-- 原抽屉改名为 `p-drawer`，`p-dialog` 改为居中弹窗。页面传完整标题，在 `#footer` 中自行处理按钮和保存逻辑。见[示例用户列表](apps/example/src/views/list/index.vue)。
-- 图标改用 Element Plus 原生组件，应用和菜单的图标名由[主应用](main/src/navigation/icons.ts)统一解析。
+- 升级 Rsbuild 至 2.3.10、Sass 插件至 2.1.0。端口冲突时直接报错，所有应用编译完成后显示主应用地址。
+- 用 `apps/apps.json` 维护应用清单，移除应用分组。CLI 通过 `.gitmodules` 识别外部应用，内外部应用共用模板。构建主应用时检查全部菜单、页面和生产入口。
+- 子应用共用 `apps/main.ts`，移除独立入口、子路由和广播。旧应用需将页面迁至 `src/views`，菜单写入 `src/menus.json`。支持多级菜单、隐藏页和 `activeMenu` 高亮。
+- 主应用管理会话、权限和浏览器历史，导航改用 Vue 计算属性，移除 Pinia。加载失败可原址重试，旧会话的 401 不影响新登录。
+- 移除 Mock 和免登录。独立 Node.js 演示后端使用 JSON 存储，前端通过 `/api` 访问。
+- 更新 Logo、登录、首页、应用切换和列表。历史页签显示完整标题，溢出项收进更多菜单。修复快速翻页、权限树请求乱序和重复保存问题。
+- 接口和类型放在 `src/api`，共用选项放在 `src/constants`。请求改用 `request.get(url, config)` 和 `request.post(url, data)`。页面直接处理增删改查和分页。
+- Element Plus 组件、指令和图标按需导入，移除 `p-icon`。共享组件从 `@Pcomponents` 导入，`p-item` 使用 `required`、`view`、`text`，`p-table` 直接接收列。
+- 抽屉改名为 `p-drawer`，`p-dialog` 改为居中弹窗。页面传完整标题，通过 `#footer` 设置按钮和保存逻辑。
 
 ### 后续补丁
 
