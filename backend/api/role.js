@@ -28,12 +28,12 @@ function fields(db, input, role) {
     name &&
       key &&
       !db.roles.some((row) => row.id !== role?.id && row.key === key),
-    "角色名称或 Key 为空，或 Key 重复",
+    "角色名称或标识为空，或标识重复",
   );
   if (role?.id === 1) {
     check(
       key === role.key && permissions === "all",
-      "不能修改超级管理员的权限或 Key",
+      "不能修改超级管理员的权限或标识",
     );
   } else {
     const keys = new Set(db.permissions.map((row) => row.key));
@@ -56,7 +56,7 @@ export function update(db, input) {
   const next = fields(db, input, role);
   check(
     role.key === next.key || !db.users.some((row) => row.role === role.key),
-    "已有用户使用该角色，无法修改 Key",
+    "已有用户使用该角色，无法修改标识",
   );
   Object.assign(role, next);
   save(db);
@@ -64,8 +64,9 @@ export function update(db, input) {
 
 export function remove(db, { idList }) {
   db.roles = removeRows(db.roles, idList);
+  const keys = new Set(db.roles.map((role) => role.key));
   check(
-    db.users.every((user) => db.roles.some((role) => role.key === user.role)),
+    db.users.every((user) => keys.has(user.role)),
     "已有用户使用该角色",
   );
   save(db);

@@ -42,14 +42,14 @@ function fields(db, input, item) {
 
   const key = text(input.key ?? item?.key);
   const groupId = input.groupId ?? item?.groupId;
-  check(key && key !== "all" && !/[,\s]/.test(key), "权限 Key 无效");
+  check(key && key !== "all" && !/[,\s]/.test(key), "权限标识无效");
   check(
     !db.permissions.some((row) => row.id !== item?.id && row.key === key),
-    "权限 Key 重复",
+    "权限标识重复",
   );
   check(
     !item || item.key === key || !assigned(db, item.key),
-    "已有角色使用该权限，无法修改 Key",
+    "已有角色使用该权限，无法修改标识",
   );
   const group = find(db.permissions, groupId);
   check(

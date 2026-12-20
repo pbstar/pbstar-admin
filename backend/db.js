@@ -54,14 +54,14 @@ export function remove(rows, ids) {
 }
 
 export function filter(rows, query, keys) {
+  const filters = keys
+    .filter((key) => query[key] != null && query[key] !== "")
+    .map((key) => [key, String(query[key]).toLowerCase()]);
+  if (!filters.length) return rows;
   return rows.filter((row) =>
-    keys.every((key) => {
-      const value = query[key];
-      return (
-        value == null ||
-        String(row[key]).toLowerCase().includes(String(value).toLowerCase())
-      );
-    }),
+    filters.every(([key, value]) =>
+      String(row[key]).toLowerCase().includes(value),
+    ),
   );
 }
 

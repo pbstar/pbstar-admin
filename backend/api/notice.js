@@ -28,10 +28,11 @@ function fields(db, { title, content = "", type = "notice", receiverIds }) {
       ["notice", "todo", "warning"].includes(type),
     "通知标题、内容或类型无效",
   );
+  const userIds = new Set(db.users.map((user) => user.id));
   check(
     Array.isArray(receiverIds) &&
       receiverIds.length &&
-      receiverIds.every((id) => db.users.some((user) => user.id === id)),
+      receiverIds.every((id) => userIds.has(id)),
     "请选择有效的接收人",
   );
   return { title, content, type, receiverIds };
