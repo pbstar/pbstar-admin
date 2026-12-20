@@ -1,7 +1,7 @@
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import type { MenuItem } from "@Passets/constants/apps";
-import { root, type AppRecord } from "./registry";
+import type { AppInfo, MenuItem } from "@Passets/constants/apps";
+import { root } from "./registry";
 
 type Page = { key: string; name: string };
 
@@ -48,7 +48,7 @@ export function menuPages(dir: string, keys = new Set<string>()): Page[] {
   return pages;
 }
 
-export function validateMenus(apps: AppRecord[]) {
+export function validateMenus(apps: AppInfo[]) {
   const keys = new Set<string>();
   for (const { appKey } of apps) menuPages(join(root, "apps", appKey), keys);
 }

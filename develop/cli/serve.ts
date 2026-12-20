@@ -1,6 +1,5 @@
 import { execFileSync, spawn, spawnSync } from "node:child_process";
-import { createRequire } from "node:module";
-import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { checkbox } from "@inquirer/prompts";
 import { program } from "commander";
 import apps from "@Papps/apps.json" with { type: "json" };
@@ -20,13 +19,11 @@ const isWin = process.platform === "win32";
 type Mode = "dev" | "build";
 
 // Windows 经 shell 启动会丢失 IPC 通道，直接由 Node 执行 Rsbuild 入口，避免 cmd.exe 包装。
-const rsbuildBin = join(
-  dirname(
-    createRequire(join(root, "package.json")).resolve(
-      "@rsbuild/core/package.json",
-    ),
+const rsbuildBin = fileURLToPath(
+  new URL(
+    "./bin/rsbuild.js",
+    import.meta.resolve("@rsbuild/core/package.json"),
   ),
-  "bin/rsbuild.js",
 );
 
 function reportStartup(pending: Set<string>, key: string, time: number | null) {

@@ -2,10 +2,9 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type registry from "@Papps/apps.json";
+import type { AppInfo } from "@Passets/constants/apps";
 import { warn } from "./ui";
 
-export type AppRecord = (typeof registry)[number];
 export const root = fileURLToPath(new URL("../../", import.meta.url));
 export const templateDir = join(root, "develop/cli/template");
 export const validKey = (key: string) =>
@@ -20,10 +19,9 @@ export const validKey = (key: string) =>
     "pbstar-admin",
     "phome",
     "puser",
-    "node_modules",
   ].includes(key);
 
-export function validateRegistry(apps: AppRecord[]) {
+export function validateRegistry(apps: AppInfo[]) {
   const keys = new Set<string>();
   const ports = new Set<number>();
   for (const { appKey, devPort, name, icon, proUrl } of apps) {
@@ -48,7 +46,7 @@ export function validateRegistry(apps: AppRecord[]) {
   }
 }
 
-export function validateReleaseApp(app: AppRecord) {
+export function validateReleaseApp(app: AppInfo) {
   if (isAbsentExternal(app)) throw Error(`构建目标未初始化：${app.appKey}`);
   if (!app.proUrl.trim()) throw Error(`${app.appKey} 缺少生产地址 proUrl`);
   try {
@@ -63,36 +61,45 @@ export function validateReleaseApp(app: AppRecord) {
 export function validateEntries(dir: string) {
   for (const entry of ["package.json", "tsconfig.json", "src/menus.json"]) {
     const path = join(dir, entry);
-    if (!existsSync(path) || !statSync(path).isFile())
+    if (!statSync(path, { throwIfNoEntry: false })?.isFile())
       throw Error(`缺少应用文件：${path}`);
   }
 }
 
-function isAbsentExternal({ appKey }: AppRecord) {
-  const dir = join(root, "apps", appKey);
-  if (existsSync(dir) && readdirSync(dir).length) return false;
-  if (!existsSync(join(root, ".gitmodules"))) return false;
-
-  // 子模块名可以自定义，按 Git 登记的仓库相对路径匹配。
+// 子模块名可以自定义，按 Git 登记的相对路径识别外部应用。
+export function externalPaths() {
+  if (!existsSync(join(root, ".gitmodules"))) return [];
   const args = [
     "config",
     "--file",
     ".gitmodules",
+    "-z",
     "--get-regexp",
     "^submodule\\..+\\.path$",
-    `^apps/${appKey}$`,
   ];
-  const { status, error, stderr } = spawnSync("git", args, {
+  const { status, error, stdout, stderr } = spawnSync("git", args, {
     cwd: root,
     encoding: "utf8",
   });
   if (error) throw error;
   if (status !== 0 && status !== 1)
     throw Error(`读取 .gitmodules 失败：${stderr.trim()}`);
-  return status === 0;
+  return stdout
+    .split("\0")
+    .map((entry) => entry.split("\n")[1])
+    .filter((path) => /^apps\/[a-z0-9-]+$/.test(path));
 }
 
-export function availableApps(apps: AppRecord[]) {
+function isAbsentExternal({ appKey }: AppInfo) {
+  const path = `apps/${appKey}`;
+  const dir = join(root, path);
+  return (
+    (!existsSync(dir) || !readdirSync(dir).length) &&
+    externalPaths().includes(path)
+  );
+}
+
+export function availableApps(apps: AppInfo[]) {
   return apps.filter((app) => {
     if (!isAbsentExternal(app)) return true;
     warn(

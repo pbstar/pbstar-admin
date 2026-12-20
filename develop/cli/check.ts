@@ -1,10 +1,11 @@
-import { validateMenus, menuPages } from "./menus";
-import { spawn } from "child_process";
-import path from "node:path";
+import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
-import { copyTemplate } from "./copy-template";
-import { prettierArgs, prettierBin } from "./prettier";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import apps from "@Papps/apps.json" with { type: "json" };
+import { copyTemplate } from "./copy-template";
+import { validateMenus, menuPages } from "./menus";
+import { prettierArgs } from "./prettier";
 import {
   root,
   templateDir,
@@ -14,74 +15,57 @@ import {
 } from "./registry";
 import { banner, ok, fail } from "./ui";
 
-banner("代码检查");
-const targets = ["main/tsconfig.json", "develop/tsconfig.json"];
-validateRegistry(apps);
-validateEntries(templateDir);
-const available = availableApps(apps);
-for (const { appKey } of available) {
-  validateEntries(path.join(root, "apps", appKey));
-  targets.push(`apps/${appKey}/tsconfig.json`);
-}
-validateMenus(available);
-
-/** 跑单个工程的类型检查，输出按完成顺序打印，避免并行交错难读 */
-const runCheck = (tsconfig: string): Promise<number | null> =>
-  new Promise((resolve) => {
-    const child = spawn("vue-tsc", ["-p", tsconfig, "--noEmit"], {
-      cwd: root,
-      shell: process.platform === "win32",
-    });
+// 按工程汇总输出，避免并行检查时错误信息交错。
+function check(name: string, args: string[]) {
+  return new Promise<boolean>((resolve) => {
+    const child = spawn(process.execPath, args, { cwd: root });
     let output = "";
-    child.stdout.on("data", (d) => (output += d));
-    child.stderr.on("data", (d) => (output += d));
-    child.on("error", (error) => fail(`无法运行 vue-tsc：${error.message}`));
+    child.stdout.on("data", (data) => (output += data));
+    child.stderr.on("data", (data) => (output += data));
+    child.on("error", (error) => fail(error.message));
     child.on("close", (code) => {
-      const name =
-        path.dirname(tsconfig) === sample ? "CLI 模板" : path.dirname(tsconfig);
       if (code === 0) ok(name);
       else fail(`${name} 检查失败`);
       if (output.trim()) console.log(output.trimEnd());
-      resolve(code);
+      resolve(code === 0);
     });
   });
+}
 
-// 模板的相对引用以 apps 下的生成目录为准，直接检查模板源码会解析到错误路径。
-const sample = mkdtempSync(path.join(root, "apps/.check-"));
-async function checkAll() {
+async function checkTypes() {
+  validateRegistry(apps);
+  validateEntries(templateDir);
+  const available = availableApps(apps);
+  const targets = ["main", "develop"];
+  for (const { appKey } of available) {
+    validateEntries(join(root, "apps", appKey));
+    targets.push(`apps/${appKey}`);
+  }
+  validateMenus(available);
+
+  // 在 apps 下生成模板，确保相对路径和真实子应用一致。
+  const vueTsc = fileURLToPath(import.meta.resolve("vue-tsc/bin/vue-tsc.js"));
+  const sample = mkdtempSync(join(root, "apps/.check-"));
   try {
     copyTemplate(sample, "sample", false);
     menuPages(sample);
-    targets.push(path.join(sample, "tsconfig.json"));
-    return await Promise.all(targets.map(runCheck));
+    const checks = [...targets, sample].map((dir) => {
+      const name = dir === sample ? "CLI 模板" : dir;
+      return check(name, [vueTsc, "-p", dir, "--noEmit"]);
+    });
+    return await Promise.all(checks);
   } finally {
     rmSync(sample, { recursive: true, force: true });
   }
 }
-/** 检查代码格式，输出未格式化的文件 */
-const runPrettier = (): Promise<number | null> =>
-  new Promise((resolve) => {
-    const args = ["--check", ...prettierArgs];
-    const child = spawn(process.execPath, [prettierBin, ...args], {
-      cwd: root,
-    });
-    let output = "";
-    child.stdout.on("data", (d) => (output += d));
-    child.stderr.on("data", (d) => (output += d));
-    child.on("error", (error) => fail(`无法运行 prettier：${error.message}`));
-    child.on("close", (code) => {
-      if (code === 0) ok("格式化");
-      else fail("格式化检查失败，运行 pnpm run format 自动修复");
-      if (output.trim()) console.log(output.trimEnd());
-      resolve(code);
-    });
-  });
-const results = await checkAll();
-results.push(await runPrettier());
 
-const failed = results.filter((code) => code !== 0).length;
+banner("代码检查");
+const results = await checkTypes();
+const formatted = await check("格式化", [...prettierArgs, "--check"]);
+if (!formatted) fail("运行 pnpm run format 自动修复");
+results.push(formatted);
+const failed = results.filter((passed) => !passed).length;
 if (failed) {
   fail(`${failed} 项检查未通过`);
-  process.exit(1);
-}
-ok(`${targets.length + 1} 项检查全部通过`);
+  process.exitCode = 1;
+} else ok(`${results.length} 项检查全部通过`);

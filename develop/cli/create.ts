@@ -1,3 +1,4 @@
+import type { AppInfo } from "@Passets/constants/apps";
 import { menuPages } from "./menus";
 import { input, select } from "@inquirer/prompts";
 import { navIcons } from "@Pmain/navigation/icons";
@@ -26,7 +27,6 @@ import {
   validKey,
   validateEntries,
   validateRegistry,
-  type AppRecord,
 } from "./registry";
 import { accent, banner, fail, info, ok, theme } from "./ui";
 
@@ -75,23 +75,28 @@ async function readOptions() {
   return { appKey, name, icon };
 }
 
+type AppOptions = Pick<AppInfo, "appKey" | "name" | "icon">;
+
+function nextManifest(options: AppOptions) {
+  const records: AppInfo[] = JSON.parse(readFileSync(manifest, "utf8"));
+  let devPort = 8801;
+  while (records.some((app) => app.devPort === devPort)) devPort++;
+  records.push({ ...options, devPort, proUrl: "" });
+  validateRegistry(records);
+  return JSON.stringify(records, null, 2) + "\n";
+}
+
 function createApp(
-  options: Awaited<ReturnType<typeof readOptions>>,
+  options: AppOptions,
   url: string,
   source: string,
   lock: string,
 ) {
   const { appKey } = options;
-  const records: AppRecord[] = JSON.parse(readFileSync(manifest, "utf8"));
-  validateRegistry(records);
-  let devPort = 8801;
-  while (records.some((app) => app.devPort === devPort)) devPort++;
-  records.push({ ...options, devPort, proUrl: "" });
-  validateRegistry(records);
   validateEntries(templateDir);
   const target = join(appsDir, appKey);
   const external = url ? prepareExternal(appKey) : null;
-  writeFileSync(lock, JSON.stringify(records, null, 2) + "\n");
+  writeFileSync(lock, nextManifest(options));
   mkdirSync(target); // 独占新目录，失败时只清理本次创建的内容。
   let registering = false;
   try {
