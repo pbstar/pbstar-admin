@@ -17,6 +17,7 @@ import { copyTemplate } from "./copy-template";
 import { join } from "node:path";
 import {
   cloneExternal,
+  commitTemplate,
   prepareExternal,
   registerExternal,
   undoRegistration,
@@ -108,8 +109,9 @@ function createApp(
     validateEntries(target);
     const pages = menuPages(target);
     if (external) {
+      commitTemplate(external.path);
       registering = true;
-      registerExternal(url, external);
+      registerExternal(url, external.path);
     }
     renameSync(lock, manifest);
     return pages;
@@ -129,10 +131,11 @@ async function registerApp(url: string, source: string) {
     const pages = createApp(options, url, source, lock);
     ok(`已登记 ${accent(options.appKey)}`);
     if (url) {
+      ok("模板已在子仓库本地提交，主仓库已暂存子模块和 .gitmodules");
       info(
-        `请在 apps/${options.appKey} 手动提交并推送模板，再回主仓库登记子模块`,
+        `先推送子应用  ${accent(`git -C apps/${options.appKey} push -u origin HEAD`)}`,
       );
-      info(accent(`git submodule add -- ${url} apps/${options.appKey}`));
+      info("再将 apps/apps.json 与子模块一起提交到主仓库");
     }
     for (const page of pages)
       info(`待登记菜单权限  ${page.key}（${page.name}）`);

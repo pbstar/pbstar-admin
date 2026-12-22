@@ -55,10 +55,10 @@
 
 运行 `pnpm run create`。内部和外部应用共用模板。[apps.json](apps.json) 登记标识、名称、图标、端口和生产入口 `proUrl`。首页和顶栏按清单顺序展示有权限的应用。
 
-CLI 通过 [.gitmodules](../.gitmodules) 的 `path = apps/<appKey>` 识别外部应用。接入步骤如下。
+CLI 通过 [.gitmodules](../.gitmodules) 的 `path = apps/<appKey>` 识别外部应用。创建外部应用前，请配置好 Git 提交身份。
 
 1. 提供 Git 地址。仓库须无提交，或默认分支为空、仅有一个 README。CLI 保留 README，遇到其他内容会终止。
-2. 在外部仓库手动提交并推送模板。CLI 只写工作区，不暂存、提交或推送。
-3. 在主仓库按提示运行 `git submodule add -- <仓库地址> apps/<应用标识>`，确认子模块指针后与 `.gitmodules`、`apps.json` 一起提交。
+2. CLI 在子仓库本地提交模板，自动登记子模块，在主仓库暂存 `.gitmodules` 和子模块指针。CLI 不提交主仓库，也不推送。
+3. 先运行 `git -C apps/<应用标识> push -u origin HEAD` 推送子应用，再将 `apps/apps.json` 与已暂存的子模块变更一起提交到主仓库。
 
 发布前填写 `proUrl`。主应用打包菜单，子应用打包页面，菜单变更时同步发布主应用。
