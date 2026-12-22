@@ -4,7 +4,6 @@ import {
   ElEmpty,
   ElInput,
   ElMessage,
-  ElRadio,
   ElRadioGroup,
   ElSelect,
   vLoading,
@@ -15,7 +14,7 @@ import {
   getPermissionDetail,
   type PermissionPayload,
 } from "@/api/permission";
-import { permissionTypes } from "@/constants/permission";
+import { permissionTypes, permissionTypeOptions } from "@/constants/permission";
 import { PItem } from "@Pcomponents";
 
 const props = defineProps<{
@@ -86,14 +85,11 @@ defineExpose({ ready, getFormValue });
       :view="view"
       :text="detailInfo.type && permissionTypes[detailInfo.type].label"
     >
-      <el-radio-group v-model="detailInfo.type" :disabled="type === 'edit'">
-        <el-radio
-          v-for="(item, value) in permissionTypes"
-          :key="value"
-          :value="value"
-          >{{ item.label }}</el-radio
-        >
-      </el-radio-group>
+      <el-radio-group
+        v-model="detailInfo.type"
+        :options="permissionTypeOptions"
+        :disabled="type === 'edit'"
+      />
     </p-item>
     <p-item
       v-if="detailInfo.type !== 'group'"

@@ -4,7 +4,6 @@ import {
   ElInput,
   ElMessage,
   ElMessageBox,
-  ElOption,
   ElSelect,
   ElTableColumn,
   ElTag,
@@ -20,7 +19,7 @@ import {
   type PermissionListParams,
 } from "@/api/permission";
 import { PTable, PSearch, PTitle, PDrawer, PItem } from "@Pcomponents";
-import { permissionTypes } from "@/constants/permission";
+import { permissionTypes, permissionTypeOptions } from "@/constants/permission";
 import Detail from "./detail.vue";
 import { permissionRows, type PermissionRow } from "@/permissions";
 import { apps } from "@Passets/constants/apps";
@@ -135,16 +134,10 @@ async function handleSave() {
       <p-item label="类型">
         <el-select
           v-model="searchValue.type"
+          :options="permissionTypeOptions"
           placeholder="请选择类型"
           clearable
-        >
-          <el-option
-            v-for="(item, value) in permissionTypes"
-            :key="value"
-            :label="item.label"
-            :value="value"
-          />
-        </el-select>
+        />
       </p-item>
     </p-search>
 

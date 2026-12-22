@@ -101,14 +101,15 @@ async function handleDelete(row: PersonItem) {
 async function handleSave() {
   const form = detailRef.value;
   if (saving.value || !form?.ready) return;
-  const info = form.getFormValue();
+  const { age, ...info } = form.getFormValue();
   if (!info.name.trim()) return ElMessage.warning("请输入姓名");
-  if (!Number.isFinite(info.age)) return ElMessage.warning("请输入年龄");
+  if (age == null || !Number.isFinite(age))
+    return ElMessage.warning("请输入年龄");
   if (!info.sex) return ElMessage.warning("请选择性别");
   if (!info.isHealthy) return ElMessage.warning("请选择健康状态");
   const save = detailType.value === "add" ? createPerson : updatePerson;
   saving.value = true;
-  const res = await save(info).catch(() => null);
+  const res = await save({ ...info, age }).catch(() => null);
   saving.value = false;
   if (!res) return;
   if (res.code !== 200) return ElMessage.error(res.msg || "保存失败");

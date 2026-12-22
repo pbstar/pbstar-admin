@@ -43,15 +43,17 @@ async function checkTypes() {
   }
   validateMenus(available);
 
+  const tsc = fileURLToPath(
+    new URL("./bin/tsc", import.meta.resolve("typescript/package.json")),
+  );
   // 在 apps 下生成模板，确保相对路径和真实子应用一致。
-  const vueTsc = fileURLToPath(import.meta.resolve("vue-tsc/bin/vue-tsc.js"));
   const sample = mkdtempSync(join(root, "apps/.check-"));
   try {
     copyTemplate(sample, "sample", false);
     menuPages(sample);
     const checks = [...targets, sample].map((dir) => {
       const name = dir === sample ? "CLI 模板" : dir;
-      return check(name, [vueTsc, "-p", dir, "--noEmit"]);
+      return check(name, [tsc, "-p", dir, "--runExternalCode"]);
     });
     return await Promise.all(checks);
   } finally {

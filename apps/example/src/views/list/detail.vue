@@ -19,7 +19,7 @@ import {
 
 const props = defineProps<{ type: "add" | "edit" | "view"; id: number }>();
 const view = computed(() => props.type === "view");
-const detailInfo = ref<PersonPayload>({
+const detailInfo = ref<Omit<PersonPayload, "age"> & { age?: number }>({
   name: "",
   age: 0,
   sex: "",

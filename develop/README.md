@@ -6,7 +6,7 @@
 | --- | --- |
 | `dev` / `build` | [选择应用、启动和构建](cli/serve.ts) · [Rsbuild 入口、别名和代理](../rsbuild.config.ts) |
 | `create` | [创建流程](cli/create.ts) · [复制模板](cli/copy-template.ts) · [外部仓库检查](cli/register-external.ts) · [接入步骤](../apps/README.md#创建和发布应用) |
-| `check` | [检查脚本](cli/check.ts)校验[应用清单](cli/registry.ts)和[菜单、页面](cli/menus.ts)，并行检查各工程和生成的[模板](cli/template)，最后检查格式 |
+| `check` | [检查脚本](cli/check.ts)校验[应用清单](cli/registry.ts)和[菜单、页面](cli/menus.ts)，使用 TypeScript 7.1 和 `@vue/content-mapper` 并行检查各工程和生成的[模板](cli/template)，最后检查格式 |
 | `format` | [格式化](cli/format.ts)与检查共用 [Prettier 配置](cli/prettier.ts)，跳过外部仓库和后端数据文件 |
 | `add` / `remove` | [选择工程并管理依赖](cli/dep.ts) |
 

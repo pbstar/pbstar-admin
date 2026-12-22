@@ -23,8 +23,6 @@
   },
   "devDependencies": {
     "@types/node": "^22.20.1",
-    "tsx": "^4.23.12",
-    "typescript": "^5.9.3",
-    "vue-tsc": "^3.3.9"
+    "tsx": "^4.23.12"
   }
 }

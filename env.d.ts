@@ -1,13 +1,3 @@
-declare module "*.vue" {
-  import type { DefineComponent } from "vue";
-  const component: DefineComponent<
-    Record<string, unknown>,
-    Record<string, unknown>,
-    any
-  >;
-  export default component;
-}
-
 /** Rsbuild 在构建时注入的环境变量，见 .env.example */
 interface ImportMetaEnv {
   readonly PUBLIC_TITLE?: string;
