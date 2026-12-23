@@ -3,7 +3,7 @@ import type { MenuItem } from "./config";
 
 export const HOME_PATH = "/admin/pHome";
 
-export function appPath(
+export function appQuery(
   key: string,
   path: string,
   query: OpenPageOptions["query"] = {},
@@ -12,7 +12,15 @@ export function appPath(
   for (const [name, value] of Object.entries(query)) {
     if (name !== key) params.set(name, String(value));
   }
-  return `/admin/${key}?${params}`;
+  return params;
+}
+
+export function appPath(
+  key: string,
+  path: string,
+  query?: OpenPageOptions["query"],
+) {
+  return `/admin/${key}?${appQuery(key, path, query)}`;
 }
 
 // 主应用只打包菜单数据，页面组件由各子应用自行加载。

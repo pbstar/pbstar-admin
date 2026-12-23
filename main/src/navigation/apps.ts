@@ -19,41 +19,40 @@ interface DrawerPage {
 }
 
 function buildMenu(app: AppInfo) {
-  const { appKey } = app;
-  const items = readMenus(appKey);
-  if (!items) return;
+  const source = readMenus(app.appKey);
+  if (!source) return;
   const pages = new Map<string, NavItem>();
   const drawers: DrawerPage[] = [];
 
-  function build(item: MenuItem, parentIcon?: string): NavItem[] {
-    const { key, name, url } = item;
-    const icon = item.icon ?? parentIcon;
-    // 抽屉页不进入侧栏和主工作区路由，隐藏的普通页仍可通过 openPage 访问。
-    if (item.isDrawer) {
-      if (key && url) drawers.push({ app, key, name, path: url, icon });
-      return [];
+  function build(items: MenuItem[], parentIcon?: string) {
+    const tree: NavItem[] = [];
+    for (const item of items) {
+      const { key, name, url, activeMenu, children } = item;
+      const icon = item.icon ?? parentIcon;
+      // 抽屉页只进入工作台。隐藏的普通页仍可通过 openPage 访问。
+      if (item.isDrawer) {
+        if (key && url) drawers.push({ app, key, name, path: url, icon });
+        continue;
+      }
+      const node: NavItem = {
+        ...item,
+        id: key ?? name,
+        url: url && appPath(app.appKey, url),
+        activeMenu: activeMenu && appPath(app.appKey, activeMenu),
+        children: children && build(children, icon),
+      };
+      if (url && key) pages.set(url, node);
+      tree.push(node);
     }
-    const node = {
-      ...item,
-      id: key ?? name,
-      url: url && appPath(appKey, url),
-      activeMenu: item.activeMenu && appPath(appKey, item.activeMenu),
-      children: item.children?.flatMap((child) => build(child, icon)),
-    };
-    if (url && key) pages.set(url, node);
-    return [node];
+    return tree;
   }
-  const tree = items.flatMap((item) => build(item));
-  return { tree, pages, drawers };
+  return { tree: build(source), pages, drawers };
 }
 
 const menus = new Map(apps.map((app) => [app.appKey, buildMenu(app)]));
-
+const drawerPages = [...menus.values()].flatMap((menu) => menu?.drawers ?? []);
 export const visibleDrawerPages = computed(() =>
-  apps.flatMap(
-    ({ appKey }) =>
-      menus.get(appKey)?.drawers.filter(({ key }) => hasPermission(key)) ?? [],
-  ),
+  drawerPages.filter((page) => hasPermission(page.key)),
 );
 
 // 业务参数不影响页面匹配。
@@ -61,7 +60,8 @@ export function resolvePage(key: string, query: LocationQuery) {
   const menu = menus.get(key);
   if (!menu) return "unavailable";
   const path = query[key];
-  const page = typeof path === "string" && menu.pages.get(path);
+  if (typeof path !== "string") return "unknown";
+  const page = menu.pages.get(path);
   if (!page) return "unknown";
   return page.key && hasPermission(page.key) ? page : "forbidden";
 }
@@ -70,19 +70,24 @@ function navigation(app: AppInfo) {
   const names: string[] = [];
   let entry = "";
 
-  function visible(item: NavItem): NavItem[] {
-    if (item.showInMenu === false) return [];
-    if (item.children?.length) {
-      const children = item.children.flatMap(visible);
-      return children.length ? [{ ...item, children }] : [];
+  function visible(items: NavItem[]) {
+    const result: NavItem[] = [];
+    for (const item of items) {
+      if (item.showInMenu === false) continue;
+      if (item.children?.length) {
+        const children = visible(item.children);
+        if (children.length) result.push({ ...item, children });
+        continue;
+      }
+      if (!item.url || !item.key || !hasPermission(item.key)) continue;
+      if (!entry) entry = item.url;
+      if (names.length < 2) names.push(item.name);
+      result.push(item);
     }
-    if (!item.url || !item.key || !hasPermission(item.key)) return [];
-    entry ||= item.url;
-    if (names.length < 2) names.push(item.name);
-    return [item];
+    return result;
   }
 
-  const tree = menus.get(app.appKey)?.tree.flatMap(visible) ?? [];
+  const tree = visible(menus.get(app.appKey)?.tree ?? []);
   return { ...app, tree, entry, summary: names.join(" · ") };
 }
 

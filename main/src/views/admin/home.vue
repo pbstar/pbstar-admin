@@ -5,13 +5,13 @@ import { computed, ref, onMounted } from "vue";
 import { PTitle } from "@Pcomponents";
 import { getDashboardStats, type DashboardStats } from "@/api";
 import { visibleApps } from "@/navigation/apps";
-import { apps as appList } from "@Passets/constants/apps";
+import { apps } from "@Passets/constants/apps";
 import AppEntry from "@/components/header/app-entry.vue";
 
 const totals = ref<DashboardStats>();
 const metrics = computed(() => [
   { label: "用户数", value: totals.value?.userCount, icon: User },
-  { label: "应用数", value: appList.length, icon: Grid },
+  { label: "应用数", value: apps.length, icon: Grid },
   { label: "角色数", value: totals.value?.roleCount, icon: Avatar },
 ]);
 

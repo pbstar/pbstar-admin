@@ -8,7 +8,7 @@ import {
   useTemplateRef,
   watch,
 } from "vue";
-import { useRouter, type LocationQuery } from "vue-router";
+import type { LocationQuery } from "vue-router";
 import { bus } from "wujie";
 import { ElButton, ElIcon, ElMessage } from "element-plus";
 import {
@@ -25,10 +25,9 @@ import { OPEN_DRAWER, OPEN_PAGE } from "@/micro/events";
 import type { OpenPageOptions } from "@/micro/props";
 import { visibleDrawerPages as pages } from "@/navigation/apps";
 import { navIcon } from "@/navigation/icons";
-import { appPath } from "@/navigation/menus";
+import { appQuery } from "@/navigation/menus";
 import MicroApp from "./micro-app.vue";
 
-const router = useRouter();
 const launcher = useTemplateRef("launcher");
 const panel = useTemplateRef("panel");
 const current = shallowRef<{ key: string; query: LocationQuery }>();
@@ -57,9 +56,8 @@ function open(options?: OpenPageOptions) {
     return;
   }
   if (target && (target !== page.value || options?.query)) {
-    // 只解析参数，保持与主工作区相同的 query 格式，不写入浏览器历史。
-    const path = appPath(target.app.appKey, target.path, options?.query);
-    current.value = { key: target.key, query: router.resolve(path).query };
+    const params = appQuery(target.app.appKey, target.path, options?.query);
+    current.value = { key: target.key, query: Object.fromEntries(params) };
   }
   selecting.value = false;
   restore();
