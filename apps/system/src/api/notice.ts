@@ -18,8 +18,8 @@ export type NoticePayload = Omit<NoticeItem, "id" | "createTime"> & {
 export const getNoticeList = (data: NoticeFilters & PageParams) =>
   request.post<PageResult<NoticeItem>>("/system/notice/getList", data);
 
-export const getNoticeDetail = (data: { id: number }) =>
-  request.get<NoticeItem>("/system/notice/getDetail", { params: data });
+export const getNoticeDetail = (id: number) =>
+  request.get<NoticeItem>("/system/notice/getDetail", { params: { id } });
 
 export const createNotice = (data: NoticePayload) =>
   request.post("/system/notice/create", data);

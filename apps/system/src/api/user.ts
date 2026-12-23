@@ -24,8 +24,8 @@ export const getUserList = (data: UserFilters & PageParams) =>
 export const getAllUsers = () =>
   request.get<UserOption[]>("/system/user/getAllList");
 
-export const getUserDetail = (data: { id: number }) =>
-  request.get<UserItem>("/system/user/getDetail", { params: data });
+export const getUserDetail = (id: number) =>
+  request.get<UserItem>("/system/user/getDetail", { params: { id } });
 
 export const createUser = (data: UserPayload) =>
   request.post("/system/user/create", data);

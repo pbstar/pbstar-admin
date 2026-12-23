@@ -9,7 +9,7 @@ import {
   ElTag,
 } from "element-plus";
 import { Bell, Plus } from "@element-plus/icons-vue";
-import { onBeforeUnmount, ref, shallowRef, watch } from "vue";
+import { ref, shallowRef, watch } from "vue";
 import {
   getNoticeList,
   createNotice,
@@ -41,26 +41,20 @@ const pageSize = ref(10);
 const page = shallowRef<PageResult<NoticeItem>>({ list: [], total: 0 });
 const loading = ref(false);
 const error = ref("");
-let sequence = 0;
 
 async function initTable() {
-  const id = ++sequence;
   loading.value = true;
   const res = await getNoticeList({
     ...searchValue.value,
     pageNumber: pageNumber.value,
     pageSize: pageSize.value,
   }).catch(() => null);
-  if (id !== sequence) return;
   loading.value = false;
   error.value = res?.code === 200 ? "" : res?.msg || "查询失败";
   page.value = res?.code === 200 ? res.data : { list: [], total: 0 };
 }
 
 watch([pageNumber, pageSize], initTable, { immediate: true });
-onBeforeUnmount(() => {
-  sequence++;
-});
 
 function toSearch() {
   if (pageNumber.value === 1) initTable();
@@ -79,15 +73,12 @@ function openDetail(mode: typeof detailType.value, id = 0) {
 }
 
 async function handleDelete(row: NoticeItem) {
-  const confirmed = await ElMessageBox.confirm(
-    `确定删除「${row.title}」吗？`,
-    "确认删除",
-    {
-      type: "warning",
-      confirmButtonText: "删除",
-      confirmButtonClass: "el-button--danger",
-    },
-  ).catch(() => false);
+  const message = `确定删除「${row.title}」吗？`;
+  const confirmed = await ElMessageBox.confirm(message, "确认删除", {
+    type: "warning",
+    confirmButtonText: "删除",
+    confirmButtonType: "danger",
+  }).catch(() => false);
   if (!confirmed) return;
   const res = await deleteNotices([row.id]).catch(() => null);
   if (!res) return;
@@ -100,7 +91,7 @@ async function handleDelete(row: NoticeItem) {
 async function handleSave() {
   const form = detailRef.value;
   if (saving.value || !form?.ready) return;
-  const info = form.getFormValue();
+  const info = form.detailInfo;
   if (!info.title.trim()) return ElMessage.warning("请输入通知标题");
   if (!info.receiverIds.length) return ElMessage.warning("请选择接收人");
   const save = detailType.value === "add" ? createNotice : updateNotice;
@@ -110,7 +101,7 @@ async function handleSave() {
   if (!res) return;
   if (res.code !== 200) return ElMessage.error(res.msg || "保存失败");
   ElMessage.success("保存成功");
-  if (detailRef.value === form) isDetail.value = false;
+  isDetail.value = false;
   initTable();
 }
 </script>

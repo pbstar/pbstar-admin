@@ -36,7 +36,7 @@ async function load() {
   error.value = "";
   const result = await Promise.all([
     getAllUsers(),
-    props.type === "add" ? null : getNoticeDetail({ id: props.id }),
+    props.type === "add" ? null : getNoticeDetail(props.id),
   ]).catch(() => null);
   if (!result) {
     error.value = "加载失败，请重试";
@@ -48,7 +48,7 @@ async function load() {
     return;
   }
   userList.value = options.data;
-  if (res && (res.code !== 200 || res.data?.id !== props.id)) {
+  if (res && (res.code !== 200 || !res.data)) {
     error.value = res.msg || "加载详情失败";
     return;
   }
@@ -57,7 +57,7 @@ async function load() {
 }
 
 onBeforeMount(load);
-defineExpose({ ready, getFormValue: () => detailInfo.value });
+defineExpose({ ready, detailInfo });
 </script>
 
 <template>

@@ -10,7 +10,7 @@ import {
   ElTableColumn,
 } from "element-plus";
 import { Plus, User } from "@element-plus/icons-vue";
-import { computed, onBeforeUnmount, ref, shallowRef, watch } from "vue";
+import { computed, onBeforeMount, ref, shallowRef, watch } from "vue";
 import {
   getUserList,
   createUser,
@@ -27,6 +27,7 @@ import Detail from "./detail.vue";
 const Column = ElTableColumn<UserItem>;
 const { hasPermission } = window.$wujie!.props;
 const roles = shallowRef<RoleOption[]>([]);
+const rolesFailed = ref(false);
 const roleNames = computed(
   () => new Map(roles.value.map((role) => [role.key, role.name])),
 );
@@ -46,35 +47,28 @@ const pageSize = ref(10);
 const page = shallowRef<PageResult<UserItem>>({ list: [], total: 0 });
 const loading = ref(false);
 const error = ref("");
-let sequence = 0;
 
-async function initTable() {
-  const id = ++sequence;
-  loading.value = true;
-  const [res, options] = await Promise.all([
-    getUserList({
-      ...searchValue.value,
-      pageNumber: pageNumber.value,
-      pageSize: pageSize.value,
-    }),
-    roles.value.length ? null : getAllRoles(),
-  ]).catch(() => [null, null] as const);
-  if (id !== sequence) return;
-  loading.value = false;
-  if (res?.code !== 200 || (options && options.code !== 200)) {
-    page.value = { list: [], total: 0 };
-    error.value = res?.code === 200 ? "加载角色失败" : res?.msg || "查询失败";
-    return;
-  }
-  if (options) roles.value = options.data;
-  error.value = "";
-  page.value = res.data;
+async function loadRoles() {
+  rolesFailed.value = false;
+  const res = await getAllRoles().catch(() => null);
+  if (res?.code === 200) roles.value = res.data;
+  else rolesFailed.value = true;
 }
 
+async function initTable() {
+  loading.value = true;
+  const res = await getUserList({
+    ...searchValue.value,
+    pageNumber: pageNumber.value,
+    pageSize: pageSize.value,
+  }).catch(() => null);
+  loading.value = false;
+  error.value = res?.code === 200 ? "" : res?.msg || "查询失败";
+  page.value = res?.code === 200 ? res.data : { list: [], total: 0 };
+}
+
+onBeforeMount(loadRoles);
 watch([pageNumber, pageSize], initTable, { immediate: true });
-onBeforeUnmount(() => {
-  sequence++;
-});
 
 function toSearch() {
   if (pageNumber.value === 1) initTable();
@@ -93,15 +87,12 @@ function openDetail(mode: typeof detailType.value, id = 0) {
 }
 
 async function handleDelete(row: UserItem) {
-  const confirmed = await ElMessageBox.confirm(
-    `确定删除「${row.name}」吗？`,
-    "确认删除",
-    {
-      type: "warning",
-      confirmButtonText: "删除",
-      confirmButtonClass: "el-button--danger",
-    },
-  ).catch(() => false);
+  const message = `确定删除「${row.name}」吗？`;
+  const confirmed = await ElMessageBox.confirm(message, "确认删除", {
+    type: "warning",
+    confirmButtonText: "删除",
+    confirmButtonType: "danger",
+  }).catch(() => false);
   if (!confirmed) return;
   const res = await deleteUsers([row.id]).catch(() => null);
   if (!res) return;
@@ -114,7 +105,7 @@ async function handleDelete(row: UserItem) {
 async function handleSave() {
   const form = detailRef.value;
   if (saving.value || !form?.ready) return;
-  const info = form.getFormValue();
+  const info = form.detailInfo;
   if (!info.name.trim() || !info.username.trim())
     return ElMessage.warning("请填写姓名和账号");
   if (detailType.value === "add" && !info.password)
@@ -127,7 +118,7 @@ async function handleSave() {
   if (!res) return;
   if (res.code !== 200) return ElMessage.error(res.msg || "保存失败");
   ElMessage.success("保存成功");
-  if (detailRef.value === form) isDetail.value = false;
+  isDetail.value = false;
   initTable();
 }
 </script>
@@ -161,8 +152,13 @@ async function handleSave() {
         />
       </p-item>
       <p-item label="角色">
+        <el-button v-if="rolesFailed" link type="danger" @click="loadRoles"
+          >角色加载失败，点击重试</el-button
+        >
         <el-select
+          v-else
           v-model="searchValue.role"
+          :disabled="!roles.length"
           placeholder="请选择角色"
           clearable
           :options="roles"

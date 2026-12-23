@@ -26,8 +26,8 @@ const error = ref("");
 async function load() {
   if (ready.value) return;
   error.value = "";
-  const res = await getUserDetail({ id: props.id }).catch(() => null);
-  if (res?.code !== 200 || res.data?.id !== props.id) {
+  const res = await getUserDetail(props.id).catch(() => null);
+  if (res?.code !== 200 || !res.data) {
     error.value = res?.msg || "加载详情失败";
     return;
   }
@@ -36,7 +36,7 @@ async function load() {
 }
 
 onBeforeMount(load);
-defineExpose({ ready, getFormValue: () => detailInfo.value });
+defineExpose({ ready, detailInfo });
 </script>
 
 <template>

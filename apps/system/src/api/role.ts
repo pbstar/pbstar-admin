@@ -18,8 +18,8 @@ export const getRoleList = (data: RoleFilters & PageParams) =>
 export const getAllRoles = () =>
   request.get<RoleOption[]>("/system/role/getAllList");
 
-export const getRoleDetail = (data: { id: number }) =>
-  request.get<RoleItem>("/system/role/getDetail", { params: data });
+export const getRoleDetail = (id: number) =>
+  request.get<RoleItem>("/system/role/getDetail", { params: { id } });
 
 export const createRole = (data: RolePayload) =>
   request.post("/system/role/create", data);

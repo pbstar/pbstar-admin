@@ -16,8 +16,8 @@ export type PersonPayload = Omit<PersonItem, "id"> & { id?: number };
 export const getPersonList = (data: PersonFilters & PageParams) =>
   request.post<PageResult<PersonItem>>("/example/person/getList", data);
 
-export const getPersonDetail = (data: { id: number }) =>
-  request.get<PersonItem>("/example/person/getDetail", { params: data });
+export const getPersonDetail = (id: number) =>
+  request.get<PersonItem>("/example/person/getDetail", { params: { id } });
 
 export const createPerson = (data: PersonPayload) =>
   request.post("/example/person/create", data);
