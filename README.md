@@ -25,9 +25,9 @@ cp .env.example .env.development
 | 模块 | 内容 |
 | --- | --- |
 | [main](main/README.md) | 登录、首页、导航、页签和路由 |
-| [apps](apps/README.md) | 业务页面、接口、菜单和应用接入 |
+| [apps](apps/README.md) | [登录用户与权限](apps/README.md#登录用户与权限)、[应用间通信](apps/README.md#应用间通信)、业务页面、菜单和应用接入 |
 | [components](components/README.md) | 标题、筛选栏、表格、表单项、抽屉和弹窗 |
-| [assets](assets/README.md) | 请求、会话和全局样式 |
+| [assets](assets/README.md) | [业务公共类型](assets/README.md#公共类型)、[请求](assets/README.md#请求)和全局样式 |
 | [develop](develop/README.md) | 脚手架、代理、检查和构建 |
 | [backend](backend/README.md) | 演示接口、数据迁移和后端替换 |
 
