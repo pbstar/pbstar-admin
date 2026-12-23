@@ -7,7 +7,10 @@ type Page = { key: string; name: string };
 const workspaceFields = ["showInMenu", "activeMenu", "keepTab"];
 
 function validateOptions(file: string, item: MenuItem) {
-  if (!item.name?.trim()) throw Error(`${file} 缺少名称`);
+  if (typeof item?.name !== "string" || !item.name.trim())
+    throw Error(`${file} 缺少名称`);
+  if (item.children !== undefined && !Array.isArray(item.children))
+    throw Error(`${file} ${item.name} children 须为菜单数组`);
   for (const field of ["isDrawer", "showInMenu", "keepTab"] as const) {
     if (item[field] !== undefined && typeof item[field] !== "boolean")
       throw Error(`${file} ${item.name} ${field} 须为布尔值`);
@@ -35,16 +38,32 @@ function validateActiveMenus(file: string, paths: Map<string, MenuItem>) {
   }
 }
 
-export function menuPages(dir: string, keys = new Set<string>()): Page[] {
-  const file = join(dir, "src/menus.json");
+function readPages(file: string) {
   const items: MenuItem[] = JSON.parse(readFileSync(file, "utf8"));
   if (!Array.isArray(items)) throw Error(`${file} 须为菜单数组`);
-  const paths = new Map<string, MenuItem>();
-  function visit(item: MenuItem): Page[] {
+  const pages: MenuItem[] = [];
+  function visit(item: MenuItem) {
     validateOptions(file, item);
-    if (item.children?.length) return item.children.flatMap(visit);
+    if (item.children?.length) item.children.forEach(visit);
+    else pages.push(item);
+  }
+  items.forEach(visit);
+  return pages;
+}
+
+export function menuPages(dir: string, keys = new Set<string>()): Page[] {
+  const file = join(dir, "src/menus.json");
+  const paths = new Map<string, MenuItem>();
+  const pages: Page[] = [];
+  for (const item of readPages(file)) {
     const { key, name, url } = item;
-    if (!key || key === "all" || /[,\s]/.test(key) || keys.has(key))
+    if (
+      typeof key !== "string" ||
+      !key ||
+      key === "all" ||
+      /[,\s]/.test(key) ||
+      keys.has(key)
+    )
       throw Error(`${file} ${name} 权限键缺失、无效或重复 ${key}`);
     if (
       typeof url !== "string" ||
@@ -57,9 +76,8 @@ export function menuPages(dir: string, keys = new Set<string>()): Page[] {
       throw Error(`${file} 缺少页面 ${page}`);
     keys.add(key);
     paths.set(url, item);
-    return [{ name, key }];
+    pages.push({ name, key });
   }
-  const pages = items.flatMap(visit);
   validateActiveMenus(file, paths);
   return pages;
 }
