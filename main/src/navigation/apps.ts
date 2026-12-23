@@ -1,6 +1,6 @@
 import { computed } from "vue";
 import { useRoute, type LocationQuery } from "vue-router";
-import { can } from "@/session";
+import { hasPermission } from "@/session";
 import { appPath, readMenus } from "./menus";
 import { apps } from "@Passets/constants/apps";
 import type { AppInfo, MenuItem } from "./config";
@@ -38,7 +38,7 @@ export function resolvePage(key: string, query: LocationQuery) {
   const path = query[key];
   const page = typeof path === "string" && menu.pages.get(path);
   if (!page) return "unknown";
-  return page.key && can(page.key) ? page : "forbidden";
+  return page.key && hasPermission(page.key) ? page : "forbidden";
 }
 
 function navigation(app: AppInfo) {
@@ -51,7 +51,7 @@ function navigation(app: AppInfo) {
       const children = item.children.flatMap(visible);
       return children.length ? [{ ...item, children }] : [];
     }
-    if (!item.url || !item.key || !can(item.key)) return [];
+    if (!item.url || !item.key || !hasPermission(item.key)) return [];
     entry ||= item.url;
     if (names.length < 2) names.push(item.name);
     return [item];

@@ -27,7 +27,7 @@ import type { PageResult } from "@Passets/types/page";
 import Detail from "./detail.vue";
 
 const Column = ElTableColumn<PersonItem>;
-const { can, openPage } = window.$wujie!.props;
+const { hasPermission, openPage } = window.$wujie!.props;
 const isDetail = ref(false);
 const showSummary = ref(false);
 const saving = ref(false);
@@ -188,17 +188,13 @@ async function handleSave() {
           </span>
         </template>
       </Column>
-      <Column
-        label="操作"
-        fixed="right"
-        :width="can('example_list_detail') ? 138 : 100"
-      >
+      <Column label="操作" fixed="right" width="138">
         <template #default="{ row }">
           <el-button
-            v-if="can('example_list_detail')"
+            v-if="hasPermission('example_list_detail')"
             type="primary"
             link
-            @click="openPage('/list/detail', { id: row.id })"
+            @click="openPage({ path: '/list/detail', query: { id: row.id } })"
             >查看</el-button
           >
           <el-button type="primary" link @click="openDetail('edit', row.id)"

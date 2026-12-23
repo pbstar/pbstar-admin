@@ -4,11 +4,16 @@ import zhCn from "element-plus/es/locale/lang/zh-cn";
 import "element-plus/dist/index.css";
 import "@Passets/css/base.css";
 import { bindSession } from "@Pmain/session/http";
+import type { MicroAppRuntime } from "@Pmain/micro/props";
 
 let app: App | undefined;
 
 function mount() {
-  const { onReady, onUnauthorized } = window.$wujie!.props;
+  const wujie = window.$wujie!;
+  const { onReady, onUnauthorized, ...businessProps } =
+    wujie.props as MicroAppRuntime;
+  // Wujie 每次挂载都会下发新参数，加载业务页面前只留下业务方法。
+  wujie.props = businessProps;
   const page = shallowRef<VNode>();
   app = createApp({
     render: () => h(ElConfigProvider, { locale: zhCn }, () => page.value),

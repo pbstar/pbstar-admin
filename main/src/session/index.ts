@@ -17,7 +17,14 @@ const permissions = computed(
     new Set(userInfo.value?.permissions?.split(",").map((item) => item.trim())),
 );
 
-export function can(key: string) {
+export function getUserInfo(): Readonly<UserInfo> | null {
+  if (!userInfo.value) return null;
+  // 只暴露约定字段，避免登录接口新增的私有数据随响应透传给子应用。
+  const { id, name, avatar, username, role, permissions } = userInfo.value;
+  return Object.freeze({ id, name, avatar, username, role, permissions });
+}
+
+export function hasPermission(key: string) {
   return (
     !!key &&
     (userInfo.value?.permissions === "all" || permissions.value.has(key))

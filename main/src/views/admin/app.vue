@@ -4,21 +4,30 @@ import { useRoute, useRouter } from "vue-router";
 import { destroyApp, startApp } from "wujie";
 import LayoutLoading from "@/components/layout/layout-loading.vue";
 import AppLoadError from "@/components/layout/app-load-error.vue";
-import { can, expireSession } from "@/session";
+import { hasPermission, expireSession, getUserInfo } from "@/session";
 import { appPath } from "@/navigation/menus";
+import { emitEvent, onEvent } from "@/micro/events";
+import { apps } from "@Passets/constants/apps";
+import type {
+  AppEventHandler,
+  MicroAppRuntime,
+  NavigatePage,
+} from "@/micro/props";
 
 const route = useRoute();
 const router = useRouter();
 const container = ref<HTMLElement>();
 const loading = ref(false);
 const failed = ref(false);
-const generation = ref(0);
+// 切换子应用时重建挂载容器，并使旧应用的异步回调失效。
+const mountVersion = ref(0);
 // Wujie 会清理与实例同名的查询参数，实例名不能占用宿主的应用路由键。
 const instanceName = (key: string) => `micro-${key}`;
 // Mermaid 依赖原生脚本作用域，交给 iframe 直接加载。
 const mermaidScript =
   /^https:\/\/unpkg\.com\/mermaid@[\d.]+\/dist\/mermaid\.min\.js$/;
 const cached = new Set<string>();
+const subscriptions = new Set<() => void>();
 let key = "";
 let navigate: NavigatePage | undefined;
 let request = 0;
@@ -29,10 +38,16 @@ function fail(error: unknown) {
   loading.value = false;
 }
 
+function resetPage() {
+  subscriptions.forEach((off) => off());
+  subscriptions.clear();
+  return ++request;
+}
+
 async function showPage() {
   const { [key]: path, ...query } = route.query;
   if (!navigate || typeof path !== "string") return;
-  const id = ++request;
+  const id = resetPage();
   failed.value = false;
   loading.value = true;
   try {
@@ -44,21 +59,39 @@ async function showPage() {
 }
 
 function dispose() {
-  generation.value++;
-  request++;
+  mountVersion.value++;
+  resetPage();
   if (key && !navigate) destroyApp(instanceName(key));
   navigate = undefined;
 }
 
-function mountProps(id: number): MicroAppProps {
+function subscribe(name: string, handler: AppEventHandler) {
+  const off = onEvent(name, handler);
+  subscriptions.add(off);
+  return () => {
+    subscriptions.delete(off);
+    off();
+  };
+}
+
+function mountProps(id: number): MicroAppRuntime {
+  const active = () => mountVersion.value === id;
   return {
-    can,
-    openPage(path, query) {
-      if (generation.value === id) void router.push(appPath(key, path, query));
+    getUserInfo: () => (active() ? getUserInfo() : null),
+    hasPermission,
+    openPage({ path, appKey = key, query }) {
+      if (!active()) return;
+      const known = apps.some((app) => app.appKey === appKey);
+      void router.push(known ? appPath(appKey, path, query) : "/404");
     },
+    emitEvent(name, payload) {
+      if (active()) emitEvent(name, payload);
+    },
+    onEvent: (name, handler) =>
+      active() ? subscribe(name, handler) : () => {},
     onUnauthorized: (version) => expireSession(router, version),
     onReady(open) {
-      if (generation.value !== id) return;
+      if (!active()) return;
       cached.add(instanceName(key));
       navigate = open;
       void showPage();
@@ -73,18 +106,18 @@ async function syncRoute() {
   if (key === appKey && loading.value) return;
 
   dispose();
-  const id = generation.value;
+  const id = mountVersion.value;
   key = appKey;
   failed.value = false;
   loading.value = true;
   await nextTick();
-  if (!container.value || generation.value !== id) return;
+  if (!container.value || mountVersion.value !== id) return;
   await mountApp(appUrl, container.value, id);
 }
 
 function mountApp(appUrl: string, el: HTMLElement, id: number) {
   const onError = (error: unknown) => {
-    if (id === generation.value && !failed.value) fail(error);
+    if (id === mountVersion.value && !failed.value) fail(error);
   };
   return startApp({
     name: instanceName(key),
@@ -114,7 +147,7 @@ onBeforeUnmount(() => {
   <div class="subapp-container">
     <div
       v-show="!failed"
-      :key="generation"
+      :key="mountVersion"
       ref="container"
       class="subapp"
     ></div>

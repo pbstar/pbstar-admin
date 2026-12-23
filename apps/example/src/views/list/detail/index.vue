@@ -2,10 +2,11 @@
 import { ElButton, ElEmpty } from "element-plus";
 import { ArrowLeft, User } from "@element-plus/icons-vue";
 import { PTitle } from "@Pcomponents";
+import type { PageQuery } from "@Passets/types/page";
 import Detail from "../detail.vue";
 
 const { query } = defineProps<{ query?: PageQuery }>();
-const { can, openPage } = window.$wujie!.props;
+const { hasPermission, openPage } = window.$wujie!.props;
 const id = typeof query?.id === "string" ? Number(query.id) : 0;
 </script>
 
@@ -13,9 +14,9 @@ const id = typeof query?.id === "string" ? Number(query.id) : 0;
   <div class="p-page">
     <p-title title="用户详情" :icon="User">
       <el-button
-        v-if="can('example_list')"
+        v-if="hasPermission('example_list')"
         :icon="ArrowLeft"
-        @click="openPage('/list')"
+        @click="openPage({ path: '/list' })"
         >返回列表</el-button
       >
     </p-title>

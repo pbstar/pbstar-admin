@@ -1,9 +1,5 @@
 import type { PermissionItem } from "@/api/permission";
 
-export function can(key: string) {
-  return window.$wujie?.props.can(key) ?? false;
-}
-
 export type PermissionRow = PermissionItem & { children?: PermissionItem[] };
 
 export function permissionRows(items: PermissionItem[]): PermissionRow[] {

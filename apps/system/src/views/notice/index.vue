@@ -20,14 +20,14 @@ import {
 } from "@/api/notice";
 import { PTable, PSearch, PTitle, PDrawer, PItem } from "@Pcomponents";
 import { noticeTypes } from "@/constants/notice";
-import { can } from "@/permissions";
 import type { PageResult } from "@Passets/types/page";
 import Detail from "./detail.vue";
 
 const Column = ElTableColumn<NoticeItem>;
-const actionCount = ["notice_view", "notice_edit", "notice_delete"].filter(
-  can,
-).length;
+const { hasPermission } = window.$wujie!.props;
+const canView = hasPermission("notice_view");
+const canEdit = hasPermission("notice_edit");
+const canDelete = hasPermission("notice_delete");
 const detailTitles = { add: "新增通知", edit: "编辑通知", view: "通知详情" };
 const detailType = ref<keyof typeof detailTitles>("add");
 const detailId = ref(0);
@@ -119,7 +119,7 @@ async function handleSave() {
   <div class="p-list-page">
     <p-title title="通知管理" :icon="Bell">
       <el-button
-        v-if="can('notice_add')"
+        v-if="hasPermission('notice_add')"
         type="primary"
         :icon="Plus"
         @click="openDetail('add')"
@@ -162,28 +162,28 @@ async function handleSave() {
         class-name="date"
       />
       <Column
-        v-if="actionCount"
+        v-if="canView || canEdit || canDelete"
         label="操作"
         fixed="right"
-        :width="24 + 38 * actionCount"
+        width="138"
       >
         <template #default="{ row }">
           <el-button
-            v-if="can('notice_view')"
+            v-if="canView"
             link
             type="primary"
             @click="openDetail('view', row.id)"
             >查看</el-button
           >
           <el-button
-            v-if="can('notice_edit')"
+            v-if="canEdit"
             link
             type="primary"
             @click="openDetail('edit', row.id)"
             >编辑</el-button
           >
           <el-button
-            v-if="can('notice_delete')"
+            v-if="canDelete"
             link
             type="danger"
             @click="handleDelete(row)"

@@ -21,18 +21,18 @@ import {
 } from "@/api/user";
 import { getAllRoles, type RoleOption } from "@/api/role";
 import { PTable, PSearch, PTitle, PDrawer, PItem } from "@Pcomponents";
-import { can } from "@/permissions";
 import type { PageResult } from "@Passets/types/page";
 import Detail from "./detail.vue";
 
 const Column = ElTableColumn<UserItem>;
+const { hasPermission } = window.$wujie!.props;
 const roles = shallowRef<RoleOption[]>([]);
 const roleNames = computed(
   () => new Map(roles.value.map((role) => [role.key, role.name])),
 );
-const actionCount = ["user_view", "user_edit", "user_delete"].filter(
-  can,
-).length;
+const canView = hasPermission("user_view");
+const canEdit = hasPermission("user_edit");
+const canDelete = hasPermission("user_delete");
 const detailTitles = { add: "新增用户", edit: "编辑用户", view: "用户详情" };
 const detailType = ref<keyof typeof detailTitles>("add");
 const detailId = ref(0);
@@ -136,7 +136,7 @@ async function handleSave() {
   <div class="p-list-page">
     <p-title title="用户管理" :icon="User">
       <el-button
-        v-if="can('user_add')"
+        v-if="hasPermission('user_add')"
         :disabled="!roles.length"
         type="primary"
         :icon="Plus"
@@ -192,28 +192,28 @@ async function handleSave() {
         }}</template>
       </Column>
       <Column
-        v-if="actionCount"
+        v-if="canView || canEdit || canDelete"
         label="操作"
         fixed="right"
-        :width="24 + 38 * actionCount"
+        width="138"
       >
         <template #default="{ row }">
           <el-button
-            v-if="can('user_view')"
+            v-if="canView"
             link
             type="primary"
             @click="openDetail('view', row.id)"
             >查看</el-button
           >
           <el-button
-            v-if="can('user_edit')"
+            v-if="canEdit"
             link
             type="primary"
             @click="openDetail('edit', row.id)"
             >编辑</el-button
           >
           <el-button
-            v-if="row.id !== 1 && can('user_delete')"
+            v-if="row.id !== 1 && canDelete"
             link
             type="danger"
             @click="handleDelete(row)"

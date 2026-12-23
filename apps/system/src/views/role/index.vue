@@ -18,12 +18,11 @@ import {
   type RoleFilters,
 } from "@/api/role";
 import { PTable, PSearch, PTitle, PDrawer, PItem } from "@Pcomponents";
-import { can } from "@/permissions";
 import type { PageResult } from "@Passets/types/page";
 import Detail from "./detail.vue";
 
 const Column = ElTableColumn<RoleItem>;
-const actionCount = 1 + ["role_edit", "role_delete"].filter(can).length;
+const { hasPermission } = window.$wujie!.props;
 const detailTitles = { add: "新增角色", edit: "编辑角色", view: "角色详情" };
 const detailType = ref<keyof typeof detailTitles>("add");
 const detailId = ref(0);
@@ -120,7 +119,7 @@ async function handleSave() {
   <div class="p-list-page">
     <p-title title="角色管理" :icon="Avatar">
       <el-button
-        v-if="can('role_add')"
+        v-if="hasPermission('role_add')"
         type="primary"
         :icon="Plus"
         @click="openDetail('add')"
@@ -159,20 +158,20 @@ async function handleSave() {
           {{ permissionSummary(row.permissions) }}
         </template>
       </Column>
-      <Column label="操作" fixed="right" :width="24 + 38 * actionCount">
+      <Column label="操作" fixed="right" width="138">
         <template #default="{ row }">
           <el-button link type="primary" @click="openDetail('view', row.id)"
             >查看</el-button
           >
           <el-button
-            v-if="can('role_edit')"
+            v-if="hasPermission('role_edit')"
             link
             type="primary"
             @click="openDetail('edit', row.id)"
             >编辑</el-button
           >
           <el-button
-            v-if="row.id !== 1 && can('role_delete')"
+            v-if="row.id !== 1 && hasPermission('role_delete')"
             link
             type="danger"
             @click="handleDelete(row)"
