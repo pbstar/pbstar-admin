@@ -1,33 +1,42 @@
 # 共享组件
 
-从 [@Pcomponents](index.ts) 按需导入，例如 `import { PTitle } from "@Pcomponents"`。参见[通知列表](../apps/system/src/views/notice/index.vue)和[通知表单](../apps/system/src/views/notice/detail.vue)。
+从 [@Pcomponents](index.ts) 按需导入。普通页面使用 `p-page`，列表使用 `p-list-page`，表单字段放在 `p-form-fields` 容器中。
 
-| 组件 | 用法 |
+| 组件 | 常用写法 |
 | --- | --- |
-| [p-title](p-title/index.vue) | 传 `title` 和可选的 `icon`，默认插槽放操作按钮。 |
-| [p-search](p-search/index.vue) | 插槽放筛选项，点击搜索或回车发出 `search`，点击重置发出 `reset`。条件和页码由页面更新。 |
-| [p-table](p-table/index.vue) | 传 `data`、`loading`、`error`，监听 `retry`。默认带序号，插槽直接写 Element Plus 列。 |
-| [p-drawer](p-drawer/index.vue) | 右侧抽屉，支持切换全屏，适合较长的表单。 |
-| [p-dialog](p-dialog/index.vue) | 居中弹窗，可传 `width`，适合简短表单或摘要。 |
-| [p-item](p-item/index.vue) | 传 `label`，`required` 标记必填。查看时传 `view` 和 `text`，空值显示短横线，保留换行和数字 0。 |
+| [PTitle](p-title/index.vue) | `title` 设置标题，`icon` 传图标组件，默认插槽放操作按钮 |
+| [PSearch](p-search/index.vue) | 插槽放筛选项。监听 `@search` 和 `@reset`，由页面处理条件和页码 |
+| [PTable](p-table/index.vue) | 传 `data`、`loading` 和 `error`，监听 `@retry`。自带序号列，其余列使用 `el-table-column` |
+| [PItem](p-item/index.vue) | `label` 设置标签，`required` 显示必填标记。查看模式传 `view` 和 `text` |
+| [PDrawer](p-drawer/index.vue) | 右侧抽屉，适合新增和编辑表单 |
+| [PDialog](p-dialog/index.vue) | 居中弹窗，适合查看摘要或填写少量字段 |
 
-图标从 `@element-plus/icons-vue` 按需导入。标题和按钮直接传 `:icon="Bell"`，单独展示用 `<el-icon><Bell /></el-icon>`。
+## 表格和分页
+
+分页器放在表格后。给 `p-table` 传 `:index-offset="(pageNumber - 1) * pageSize"`，翻页后序号连续。使用 `const Column = ElTableColumn<NoticeItem>` 可让列插槽推导出 `row` 的类型。完整示例见[通知列表](../apps/system/src/views/notice/index.vue)。
 
 ## 抽屉和弹窗
 
-用 `v-model` 控制开关，`title` 传完整标题。页面通过 `#footer` 放置操作按钮，省略插槽时不显示底栏。示例见[用户列表](../apps/example/src/views/list/index.vue)。
+两者都用 `v-model` 控制开关，`title` 传完整标题，`#footer` 放操作按钮。表单校验和保存逻辑由业务页面处理，见[通知表单](../apps/system/src/views/notice/detail.vue)。
 
 ```vue
-<p-dialog v-model="open" title="用户详情">
-  <p>{{ user.name }}</p>
-  <template #footer>
-    <el-button @click="open = false">关闭</el-button>
-  </template>
-</p-dialog>
+<script setup lang="ts">
+import { ref } from "vue";
+import { ElButton } from "element-plus";
+import { PDialog, PItem } from "@Pcomponents";
+
+const open = ref(false);
+const { getUserInfo } = window.$wujie!.props;
+const user = getUserInfo();
+</script>
+
+<template>
+  <el-button @click="open = true">查看账号</el-button>
+  <p-dialog v-model="open" title="当前账号">
+    <p-item label="姓名" view :text="user?.name" />
+    <template #footer>
+      <el-button @click="open = false">关闭</el-button>
+    </template>
+  </p-dialog>
+</template>
 ```
-
-## 布局和数据
-
-- 普通页面使用 `p-page`。列表用 `p-list-page` 占满父容器，让表格单独滚动。分页器直接放在表格后，`index-offset` 传 `(pageNumber - 1) * pageSize`。
-- `const Column = ElTableColumn<NoticeItem>` 给原生列指定行类型，插槽能直接得到带类型的 `row`。查询、分页、校验和增删改查都在业务文件中。
-- 表单容器用 `p-form-fields` 将标签放在控件上方。特殊控件和布局可直接使用 Element Plus，参见[角色权限树](../apps/system/src/views/role/detail.vue)。
