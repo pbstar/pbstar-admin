@@ -1,32 +1,34 @@
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import type { AppInfo, MenuItem } from "@Pmain/navigation/config";
-import { drawerPages } from "@Pmain/config/drawer";
-import registry from "@Papps/apps.json" with { type: "json" };
 import { root } from "./registry";
 
 type Page = { key: string; name: string };
+const workspaceFields = ["showInMenu", "activeMenu", "keepTab"];
 
 function validateOptions(file: string, item: MenuItem) {
   if (!item.name?.trim()) throw Error(`${file} 缺少名称`);
-  if (item.children?.length) {
-    for (const field of ["url", "showInMenu", "activeMenu", "keepTab"]) {
-      if (field in item)
-        throw Error(`${file} 分组 ${item.name} 不能配置 ${field}`);
-    }
-    return;
-  }
-  for (const field of ["showInMenu", "keepTab"] as const) {
+  for (const field of ["isDrawer", "showInMenu", "keepTab"] as const) {
     if (item[field] !== undefined && typeof item[field] !== "boolean")
       throw Error(`${file} ${item.name} ${field} 须为布尔值`);
   }
+  const group = item.children?.length;
+  if (!group && !item.isDrawer) return;
+  const fields = group
+    ? ["url", "isDrawer", ...workspaceFields]
+    : workspaceFields;
+  const conflict = fields.find((field) => field in item);
+  if (conflict)
+    throw Error(
+      `${file} ${group ? "分组" : "抽屉页"} ${item.name} 不能配置 ${conflict}`,
+    );
 }
 
 function validateActiveMenus(file: string, paths: Map<string, MenuItem>) {
   for (const { name, activeMenu } of paths.values()) {
     if (activeMenu === undefined) continue;
     const target = paths.get(activeMenu);
-    if (!target || target.showInMenu === false)
+    if (!target || target.isDrawer || target.showInMenu === false)
       throw Error(
         `${file} ${name} activeMenu 须指向本应用的可见菜单 ${activeMenu}`,
       );
@@ -65,11 +67,4 @@ export function menuPages(dir: string, keys = new Set<string>()): Page[] {
 export function validateMenus(apps: AppInfo[]) {
   const keys = new Set<string>();
   for (const { appKey } of apps) menuPages(join(root, "apps", appKey), keys);
-  // 单独构建子应用时，其他应用的菜单不在本次检查范围内。
-  if (apps.length !== registry.length) return;
-  if (new Set(drawerPages).size !== drawerPages.length)
-    throw Error("抽屉页面配置中有重复的菜单 key");
-  for (const key of drawerPages) {
-    if (!keys.has(key)) throw Error(`抽屉页面未找到对应的菜单：${key}`);
-  }
 }

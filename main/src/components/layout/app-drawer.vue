@@ -53,7 +53,7 @@ function open(options?: OpenPageOptions) {
       )
     : page.value;
   if (!pages.value.length || (options && !target)) {
-    ElMessage.warning("该页面未配置到抽屉或无权访问");
+    ElMessage.warning("该页面不是抽屉页或无权访问");
     return;
   }
   if (target && (target !== page.value || options?.query)) {

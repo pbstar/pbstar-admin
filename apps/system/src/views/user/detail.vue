@@ -23,8 +23,8 @@ const roleName = computed(
 const ready = ref(props.type === "add");
 const error = ref("");
 
-const { emitEvent, onEvent, isDrawer, hasPermission } = window.$wujie!.props;
-if (view.value && !isDrawer && hasPermission("system_userPermission")) {
+const { emitEvent, onEvent, hasPermission } = window.$wujie!.props;
+if (view.value && hasPermission("system_userPermission")) {
   // 先打开详情或先打开权限查询，都只同步当前正在查看的账号。
   const sendUsername = () => {
     if (ready.value) emitEvent("system:user-viewed", detailInfo.value.username);

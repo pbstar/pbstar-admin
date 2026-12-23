@@ -55,7 +55,8 @@ import { PTitle } from "@Pcomponents";
 
 | 页面字段 | 默认值 | 何时修改 |
 | --- | --- | --- |
-| `showInMenu` | `true` | 只从其他页面进入时设为 `false`，隐藏入口，仍校验权限 |
+| `isDrawer` | `false` | 只在[快捷工作台](#快捷工作台)中打开的页面设为 `true` |
+| `showInMenu` | `true` | 普通页设为 `false` 可隐藏侧栏入口，仍可通过 `openPage` 打开 |
 | `activeMenu` | 当前路径 | 详情页填本应用内可见的列表路径，让侧栏保持高亮 |
 | `keepTab` | `true` | 临时页设为 `false`，离开后移除页签，浏览器仍可后退 |
 
@@ -86,7 +87,7 @@ const user = getUserInfo();
 
 ## 跳转与传参
 
-`openPage` 始终在主工作区打开页面，`openDrawer` 在右侧抽屉打开页面。两者共用 `OpenPageOptions`，`path` 填菜单的 `url`。省略 `appKey` 时默认使用调用方所属的应用，跨应用时填[目标应用标识](apps.json)。
+`openPage` 在主工作区打开普通页，`openDrawer` 在右侧工作台打开抽屉页。两者共用 `OpenPageOptions`，`path` 填菜单的 `url`。省略 `appKey` 时默认使用调用方所属的应用，跨应用时填[目标应用标识](apps.json)。
 
 ```ts
 const { openPage } = window.$wujie!.props;
@@ -127,7 +128,19 @@ const id = typeof query?.id === "string" ? Number(query.id) : 0;
 - **最小化**会保留页面和表单内容，点击右侧标有“已最小化”的页面名即可恢复。
 - **关闭**会卸载页面。再次点击悬浮按钮或调用 `openDrawer()` 会用上次的参数重新打开该页面。刷新浏览器或退出登录后，下次从工作台首页开始。
 
-在[抽屉配置](../main/src/config/drawer.ts)中按展示顺序填写菜单 `key`。目前只配置了「用户权限查询」的 `system_userPermission`。没有授权页面时隐藏入口，配置为 `[]` 可关闭功能。修改配置后重新构建主应用。
+在子应用的 `src/menus.json` 中给页面加上 `isDrawer: true`，按菜单 `key` 授权即可。例如[系统应用的用户权限查询](system/src/menus.json)。
+
+```json
+{
+  "key": "system_userPermission",
+  "name": "用户权限查询",
+  "url": "/user-permission",
+  "isDrawer": true,
+  "icon": "User"
+}
+```
+
+抽屉页不显示在侧栏，也不生成页签。请省略 `showInMenu`、`activeMenu` 和 `keepTab`。工作台按[应用清单](apps.json)和各应用的菜单顺序列出已授权的抽屉页，没有可用页面时隐藏入口。修改菜单后需重新构建主应用。
 
 ```ts
 const { openDrawer } = window.$wujie!.props;
@@ -141,7 +154,7 @@ function showPermissions(username: string) {
 }
 ```
 
-菜单 `key` 只用于配置。调用 `openDrawer` 时，主应用按 `appKey` 和 `path` 匹配已配置且有权限的页面。抽屉内再次调用会切换当前抽屉内容，`query` 不会写入地址栏，也不会新增历史页签。只读属性 `isDrawer` 表示当前页面是否在抽屉内。全屏抽屉调用 `openPage` 后会恢复默认宽度。
+在抽屉内调用 `openDrawer` 可以切换到其他抽屉页，`query` 不写入地址栏。全屏时调用 `openPage` 打开普通页，抽屉会恢复默认宽度。
 
 ## 应用间通信
 
@@ -167,14 +180,12 @@ onBeforeUnmount(onEvent("system:permission-query-ready", sendUsername));
 // 权限查询中，reset 会清空姓名并按账号从第一页查询
 import { onBeforeUnmount } from "vue";
 
-const { isDrawer, onEvent, emitEvent } = window.$wujie!.props;
-if (isDrawer) {
-  const stop = onEvent("system:user-viewed", (username) => {
-    if (typeof username === "string") reset(username);
-  });
-  onBeforeUnmount(stop);
-  emitEvent("system:permission-query-ready");
-}
+const { onEvent, emitEvent } = window.$wujie!.props;
+const stop = onEvent("system:user-viewed", (username) => {
+  if (typeof username === "string") reset(username);
+});
+onBeforeUnmount(stop);
+emitEvent("system:permission-query-ready");
 ```
 
 ## 外部网站

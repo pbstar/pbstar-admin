@@ -7,9 +7,8 @@ import {
   ElTag,
   vLoading,
 } from "element-plus";
-import { User } from "@element-plus/icons-vue";
 import { onBeforeUnmount, ref, shallowRef, watch } from "vue";
-import { PItem, PSearch, PTitle } from "@Pcomponents";
+import { PItem, PSearch } from "@Pcomponents";
 import { apps } from "@Passets/constants/apps";
 import type { PageQuery, PageResult } from "@Passets/types/page";
 import {
@@ -19,7 +18,7 @@ import {
 } from "@/api/user-permission";
 
 const { query } = defineProps<{ query?: PageQuery }>();
-const { emitEvent, onEvent, isDrawer } = window.$wujie!.props;
+const { emitEvent, onEvent } = window.$wujie!.props;
 const appNames = new Map(apps.map((app) => [app.appKey, app.name]));
 const form = ref<PermissionFilters>({
   name: typeof query?.name === "string" ? query.name : "",
@@ -65,19 +64,16 @@ async function load() {
 watch([pageNumber, filters], load);
 if (query) search();
 
-if (isDrawer) {
-  const stop = onEvent("system:user-viewed", (username) => {
-    if (typeof username === "string") reset(username);
-  });
-  onBeforeUnmount(stop);
-  // 详情可能已打开，先订阅再请求当前账号。
-  emitEvent("system:permission-query-ready");
-}
+// 详情可能已打开，先订阅再请求当前账号。
+const stop = onEvent("system:user-viewed", (username) => {
+  if (typeof username === "string") reset(username);
+});
+onBeforeUnmount(stop);
+emitEvent("system:permission-query-ready");
 </script>
 
 <template>
   <div class="p-list-page">
-    <p-title v-if="!isDrawer" title="用户权限查询" :icon="User" />
     <p-search @search="search" @reset="reset()">
       <p-item label="姓名">
         <el-input v-model.trim="form.name" placeholder="请输入姓名" clearable />

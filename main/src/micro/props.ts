@@ -10,7 +10,6 @@ export interface OpenPageOptions {
 }
 
 export interface MicroAppProps {
-  readonly isDrawer: boolean;
   getUserInfo: () => Readonly<UserInfo> | null;
   hasPermission: (key: string) => boolean;
   openPage: (options: OpenPageOptions) => void;

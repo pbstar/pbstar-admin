@@ -7,6 +7,7 @@ export interface MenuItem {
   name: string;
   url?: string;
   icon?: string;
+  isDrawer?: boolean;
   showInMenu?: boolean;
   activeMenu?: string;
   keepTab?: boolean;

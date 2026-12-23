@@ -98,7 +98,6 @@ function subscribe(name: string, handler: AppEventHandler) {
 function mountProps(id: number): MicroAppRuntime {
   const active = () => mountVersion.value === id;
   return {
-    isDrawer: props.isDrawer,
     getUserInfo: () => (active() ? getUserInfo() : null),
     hasPermission,
     openDrawer(page) {
