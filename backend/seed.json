@@ -41,7 +41,10 @@
     {"id":27,"appKey":"example","type":"menu","groupId":22,"key":"example_bigScreen","name":"数据大屏","remark":""},
     {"id":34,"appKey":"out-app","type":"group","groupId":0,"key":"","name":"外部应用","remark":""},
     {"id":35,"appKey":"out-app","type":"menu","groupId":34,"key":"out-app_list","name":"列表","remark":""},
-    {"id":36,"appKey":"example","type":"menu","groupId":18,"key":"example_list_detail","name":"用户详情","remark":""}
+    {"id":36,"appKey":"example","type":"menu","groupId":18,"key":"example_list_detail","name":"用户详情","remark":""},
+    {"id":37,"appKey":"example","type":"group","groupId":0,"key":"","name":"外部网站","remark":""},
+    {"id":38,"appKey":"example","type":"menu","groupId":37,"key":"example_juejinHome","name":"掘金首页","remark":""},
+    {"id":39,"appKey":"example","type":"menu","groupId":37,"key":"example_juejinPins","name":"沸点","remark":""}
   ],
   "persons": [
     {"id":1,"name":"张三","age":28,"sex":"1","ethnic":"汉族","isHealthy":"1"},

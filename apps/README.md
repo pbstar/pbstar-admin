@@ -2,7 +2,7 @@
 
 先按[快速开始](../README.md#快速开始)启动项目，从[主应用](http://localhost:8800)登录。已有应用可以直接新增页面，需要独立应用时先[创建应用](../develop/README.md#创建应用)。
 
-[新增页面](#新增页面) · [菜单与页签](#菜单与页签) · [登录用户与权限](#登录用户与权限) · [跳转与传参](#跳转与传参) · [应用间通信](#应用间通信) · [列表与表单](#列表与表单)
+[新增页面](#新增页面) · [菜单与页签](#菜单与页签) · [登录用户与权限](#登录用户与权限) · [跳转与传参](#跳转与传参) · [应用间通信](#应用间通信) · [外部网站](#外部网站) · [列表与表单](#列表与表单)
 
 ## 新增页面
 
@@ -142,6 +142,30 @@ const stop = onEvent("main:report-ready", (id) => {
   if (typeof id === "number") reportId.value = id;
 });
 onBeforeUnmount(stop);
+```
+
+## 外部网站
+
+「示例应用 → 外部网站」下的[掘金首页](example/src/views/website/home/index.vue)和[沸点](example/src/views/website/pins/index.vue)是两个独立菜单，可分别授权。按[菜单配置](example/src/menus.json)填写子应用路径，外部地址写在各自页面的 iframe 中。
+
+```vue
+<template>
+  <iframe
+    title="稀土掘金首页"
+    src="https://juejin.cn/"
+    referrerpolicy="no-referrer"
+    sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+    style="display: block; width: 100%; height: 100%; border: 0"
+  ></iframe>
+</template>
+```
+
+只嵌入可信站点。需要单点登录时，由业务后端按目标系统的认证协议对接，勿将主应用 token 拼进网址。网站禁止嵌入时，可在页面里改用新窗口链接。
+
+```html
+<a href="https://juejin.cn/" target="_blank" rel="noopener noreferrer"
+  >打开掘金</a
+>
 ```
 
 ## 列表与表单

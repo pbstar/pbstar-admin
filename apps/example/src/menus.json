@@ -32,5 +32,21 @@
       },
       { "key": "example_editorRt", "name": "富文本编辑器", "url": "/editor/rt" }
     ]
+  },
+  {
+    "name": "外部网站",
+    "icon": "Link",
+    "children": [
+      {
+        "key": "example_juejinHome",
+        "name": "掘金首页",
+        "url": "/website/home"
+      },
+      {
+        "key": "example_juejinPins",
+        "name": "沸点",
+        "url": "/website/pins"
+      }
+    ]
   }
 ]
