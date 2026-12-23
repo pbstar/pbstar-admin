@@ -8,7 +8,7 @@ import {
   ElTableColumn,
 } from "element-plus";
 import { Avatar, Plus } from "@element-plus/icons-vue";
-import { onBeforeUnmount, ref, shallowRef, watch } from "vue";
+import { ref, shallowRef, watch } from "vue";
 import {
   getRoleList,
   createRole,
@@ -18,12 +18,11 @@ import {
   type RoleFilters,
 } from "@/api/role";
 import { PTable, PSearch, PTitle, PDrawer, PItem } from "@Pcomponents";
-import { can } from "@/permissions";
-import type { PageResult } from "@Passets/request";
+import type { PageResult } from "@Passets/types/page";
 import Detail from "./detail.vue";
 
 const Column = ElTableColumn<RoleItem>;
-const actionCount = 1 + ["role_edit", "role_delete"].filter(can).length;
+const { hasPermission } = window.$wujie!.props;
 const detailTitles = { add: "新增角色", edit: "编辑角色", view: "角色详情" };
 const detailType = ref<keyof typeof detailTitles>("add");
 const detailId = ref(0);
@@ -37,26 +36,20 @@ const pageSize = ref(10);
 const page = shallowRef<PageResult<RoleItem>>({ list: [], total: 0 });
 const loading = ref(false);
 const error = ref("");
-let sequence = 0;
 
 async function initTable() {
-  const id = ++sequence;
   loading.value = true;
   const res = await getRoleList({
     ...searchValue.value,
     pageNumber: pageNumber.value,
     pageSize: pageSize.value,
   }).catch(() => null);
-  if (id !== sequence) return;
   loading.value = false;
   error.value = res?.code === 200 ? "" : res?.msg || "查询失败";
   page.value = res?.code === 200 ? res.data : { list: [], total: 0 };
 }
 
 watch([pageNumber, pageSize], initTable, { immediate: true });
-onBeforeUnmount(() => {
-  sequence++;
-});
 
 function toSearch() {
   if (pageNumber.value === 1) initTable();
@@ -80,15 +73,12 @@ function openDetail(mode: typeof detailType.value, id = 0) {
 }
 
 async function handleDelete(row: RoleItem) {
-  const confirmed = await ElMessageBox.confirm(
-    `确定删除「${row.name}」吗？`,
-    "确认删除",
-    {
-      type: "warning",
-      confirmButtonText: "删除",
-      confirmButtonClass: "el-button--danger",
-    },
-  ).catch(() => false);
+  const message = `确定删除「${row.name}」吗？`;
+  const confirmed = await ElMessageBox.confirm(message, "确认删除", {
+    type: "warning",
+    confirmButtonText: "删除",
+    confirmButtonType: "danger",
+  }).catch(() => false);
   if (!confirmed) return;
   const res = await deleteRoles([row.id]).catch(() => null);
   if (!res) return;
@@ -111,7 +101,7 @@ async function handleSave() {
   if (!res) return;
   if (res.code !== 200) return ElMessage.error(res.msg || "保存失败");
   ElMessage.success("保存成功");
-  if (detailRef.value === form) isDetail.value = false;
+  isDetail.value = false;
   initTable();
 }
 </script>
@@ -120,7 +110,7 @@ async function handleSave() {
   <div class="p-list-page">
     <p-title title="角色管理" :icon="Avatar">
       <el-button
-        v-if="can('role_add')"
+        v-if="hasPermission('role_add')"
         type="primary"
         :icon="Plus"
         @click="openDetail('add')"
@@ -159,20 +149,20 @@ async function handleSave() {
           {{ permissionSummary(row.permissions) }}
         </template>
       </Column>
-      <Column label="操作" fixed="right" :width="24 + 38 * actionCount">
+      <Column label="操作" fixed="right" width="138">
         <template #default="{ row }">
           <el-button link type="primary" @click="openDetail('view', row.id)"
             >查看</el-button
           >
           <el-button
-            v-if="can('role_edit')"
+            v-if="hasPermission('role_edit')"
             link
             type="primary"
             @click="openDetail('edit', row.id)"
             >编辑</el-button
           >
           <el-button
-            v-if="row.id !== 1 && can('role_delete')"
+            v-if="row.id !== 1 && hasPermission('role_delete')"
             link
             type="danger"
             @click="handleDelete(row)"

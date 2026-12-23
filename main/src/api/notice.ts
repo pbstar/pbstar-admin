@@ -9,9 +9,8 @@ export interface MyNoticeItem {
   isRead: boolean;
 }
 
-/** 当前用户通知列表（最近 N 条，倒序） */
-export const getMyNoticeList = (data: { limit?: number } = {}) =>
-  request.get<MyNoticeItem[]>("/main/notice/getMyList", { params: data });
+export const getMyNoticeList = () =>
+  request.get<MyNoticeItem[]>("/main/notice/getMyList");
 
 /** 未读数（轮询接口，静默失败避免定时弹错） */
 export const getNoticeUnreadCount = () =>
@@ -19,7 +18,7 @@ export const getNoticeUnreadCount = () =>
     silent: true,
   });
 
-export const markNoticeRead = (data: { id: number }) =>
-  request.post("/main/notice/markRead", data);
+export const markNoticeRead = (id: number) =>
+  request.post("/main/notice/markRead", { id });
 
 export const markAllNoticeRead = () => request.post("/main/notice/markAllRead");

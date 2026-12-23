@@ -1,12 +1,17 @@
 # PbstarAdmin 微后台
 
-基于 Vue 3、TypeScript 和 Element Plus 的微前端后台。主应用提供登录、权限导航和页签，通过 Wujie 加载系统管理、示例及外部子应用。工程使用 pnpm 工作区和 Rsbuild。
+PbstarAdmin 是基于 Vue 3、TypeScript 和 Element Plus 的微前端后台，采用 **Wujie（无界）** 加载子应用，使用 **Rsbuild** 按应用构建。
 
-[在线演示](http://pbstar-admin.pbstar.cn/) · [更新日志](CHANGELOG.md)
+[在线演示](http://pbstar-admin.pbstar.cn/) · [子应用开发指南](apps/README.md) · [更新日志](CHANGELOG.md)
+
+## 核心特色
+
+- **Wujie 微前端**。主应用统一管理登录、权限、导航和页签。子应用可以直接获取当前用户、跨应用跳转和收发实时事件。
+- **Rsbuild 多应用构建**。主应用和子应用共用一份构建配置。开发时可只启动主应用和需要联调的子应用，发布时可单独构建改动过的业务应用。
 
 ## 快速开始
 
-需要 Node.js `^20.19.0 || >=22.12.0` 和 pnpm ≥ 9.15。
+准备 Node.js `^20.19.0 || >=22.12.0` 和 pnpm ≥ 9.15。首次安装时执行以下命令。
 
 ```bash
 git clone --recurse-submodules https://github.com/pbstar/pbstar-admin.git
@@ -15,33 +20,19 @@ pnpm install
 cp .env.example .env.development
 ```
 
-在根目录打开两个终端。
+在仓库根目录打开两个终端。
 
-1. 运行 `node backend/server.js`。演示接口允许匿名读写，请勿对公网开放。已有后端可跳过这步，在 `.env.development` 设置 `PUBLIC_API_BASE_URL`。
-2. 运行 `pnpm run dev --apps all`，打开 [localhost:8800](http://localhost:8800)。演示账号为 `admin`、`common`、`user`，初始密码均为 `123456`。
+1. **启动接口**。运行 `node backend/server.js`。[演示后端](backend/README.md)允许匿名读写，仅限本地使用。已有后端时，直接在 `.env.development` 填写 `PUBLIC_API_BASE_URL`，跳过这一步。
+2. **启动前端**。运行 `pnpm run dev --apps system,example`，打开 [http://localhost:8800](http://localhost:8800)。演示账号 `admin`、`common`、`user` 的初始密码均为 `123456`。
 
-## 工程导航
+业务页面写在 `apps/<应用标识>/src` 下。首次开发可以从[新增页面](apps/README.md#新增页面)开始。修改已有功能时，在[应用清单](apps/apps.json)找到 `appKey`，将启动命令中的 `system,example` 换成需要联调的应用标识。
 
-| 模块 | 内容 |
+## 开发常用入口
+
+| 要做什么 | 从这里开始 |
 | --- | --- |
-| [main](main/README.md) | 登录、首页、导航、页签和路由 |
-| [apps](apps/README.md) | 业务页面、接口、菜单和应用接入 |
-| [components](components/README.md) | 标题、筛选栏、表格、表单项、抽屉和弹窗 |
-| [assets](assets/README.md) | 请求、会话和全局样式 |
-| [develop](develop/README.md) | 脚手架、代理、检查和构建 |
-| [backend](backend/README.md) | 演示接口、数据迁移和后端替换 |
-
-## 常用命令
-
-| 命令 | 用途 |
-| --- | --- |
-| `pnpm run dev` / `pnpm run build` | 交互选择应用，或传 `--apps system,example` 指定应用、`--apps all` 选择全部 |
-| `pnpm run check` / `pnpm run format` | 检查应用配置、类型和格式 / 用 Prettier 格式化 |
-| `pnpm run create` | 从模板创建内部或外部子应用 |
-| `pnpm run add` / `pnpm run remove` | 为指定工程添加或移除依赖 |
-
-## 命名约定
-
-- 文件和目录用小写连字符。共享组件放在 `组件名/index.vue`，应用内组件按业务放在 `分类/组件名.vue`。
-- 组件名用大驼峰。模板中写 `<el-button>`、`<p-title>`，其他组件写 `<AppHeader>`、`<Bell>`。
-- 常量用大写下划线，类型用大驼峰，变量、函数和属性用小驼峰。
+| 加菜单、配权限、打开详情页 | [子应用开发](apps/README.md) · [菜单与页签](apps/README.md#菜单与页签) |
+| 获取当前用户、跨应用传参或发消息 | [登录用户与权限](apps/README.md#登录用户与权限) · [跳转与传参](apps/README.md#跳转与传参) · [应用间通信](apps/README.md#应用间通信) |
+| 写列表、表单和接口 | [共享组件](components/README.md) · [请求与公共类型](assets/README.md) · [接口联调](backend/README.md) |
+| 创建应用、安装依赖、检查和构建 | [开发命令](develop/README.md) |
+| 排查菜单缺失、页面打不开 | [主应用联调排查](main/README.md) |

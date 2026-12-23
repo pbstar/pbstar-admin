@@ -1,7 +1,7 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { root } from "./registry";
+import { externalPaths, root } from "./registry";
 
 const git = (...args: string[]) =>
   execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: "pipe" });
@@ -33,12 +33,13 @@ export function cloneExternal(url: string, dir: string) {
 export function prepareExternal(key: string) {
   const path = `apps/${key}`;
   const file = join(root, ".gitmodules");
-  if (git("ls-files", "--", path).trim())
+  if (git("ls-files", "--", path).trim() || externalPaths().includes(path))
     throw Error(`子模块路径已被跟踪：${path}`);
+  // submodule add 会暂存整个 .gitmodules，不能顺带暂存用户的其他编辑。
+  const status = git("status", "--porcelain", "--", ".gitmodules");
+  if (status && !/^[AM] /.test(status))
+    throw Error("请先处理 .gitmodules 的未暂存修改或删除操作");
   const previous = existsSync(file) ? readFileSync(file) : null;
-  if (!previous && git("ls-files", "--", ".gitmodules").trim()) {
-    throw Error("主仓库的 .gitmodules 已被删除，请先处理该变更");
-  }
   for (const source of [["--local"], ...(previous ? [["--file", file]] : [])]) {
     const config = spawnSync(
       "git",
@@ -50,18 +51,29 @@ export function prepareExternal(key: string) {
   return { path, file, previous };
 }
 
-export function registerExternal(
-  url: string,
-  state: ReturnType<typeof prepareExternal>,
-) {
-  // 空仓库尚无提交可供引用，只写工作区配置，子模块指针由用户提交模板后登记。
-  const { path, file } = state;
-  git("config", "--file", file, `submodule.${path}.path`, path);
-  git("config", "--file", file, `submodule.${path}.url`, url);
+export function commitTemplate(path: string) {
+  git("-C", path, "add", "--", ".");
+  git("-C", path, "commit", "-m", "feat: 初始化子应用模板");
+}
+
+export function registerExternal(url: string, path: string) {
+  git("submodule", "add", "--", url, path);
 }
 
 export function undoRegistration(state: ReturnType<typeof prepareExternal>) {
-  const { file, previous } = state;
-  if (previous) writeFileSync(file, previous);
-  else rmSync(file, { force: true });
+  const { path, file, previous } = state;
+  spawnSync(
+    "git",
+    ["config", "--local", "--remove-section", `submodule.${path}`],
+    { cwd: root },
+  );
+  const remove = [path];
+  if (previous) {
+    writeFileSync(file, previous);
+    git("add", "--", ".gitmodules");
+  } else {
+    rmSync(file, { force: true });
+    remove.push(".gitmodules");
+  }
+  git("update-index", "--force-remove", "--", ...remove);
 }

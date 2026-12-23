@@ -13,7 +13,7 @@ export function getList(db, input) {
 }
 
 export function getAllList(db) {
-  return db.roles.map(({ id, name, key }) => ({ id, name, role_key: key }));
+  return db.roles.map(({ id, name, key }) => ({ id, name, key }));
 }
 
 export function getDetail(db, { id }) {

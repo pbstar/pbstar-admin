@@ -1,34 +1,12 @@
-import { sessionToken, sessionVersion, isCurrentSession } from "./session";
 import axios, { type AxiosRequestConfig } from "axios";
 import { ElMessage } from "element-plus";
+import { service } from "./client";
 
-export interface Res<T = unknown> {
+interface ApiResponse<T> {
   code: number;
   msg: string;
   data: T;
 }
-
-export interface PageParams {
-  pageNumber: number;
-  pageSize: number;
-}
-
-export interface PageResult<T> {
-  list: T[];
-  total: number;
-}
-
-type Expire = (version: string) => void;
-let unauthorizedHandler: Expire | undefined;
-export function setUnauthorizedHandler(handler: Expire) {
-  unauthorizedHandler = handler;
-}
-
-const service = axios.create({
-  baseURL: "/api",
-  timeout: 6000,
-  allowAbsoluteUrls: false,
-});
 
 function errorMessage(error: unknown) {
   if (axios.isAxiosError(error)) {
@@ -41,29 +19,12 @@ function errorMessage(error: unknown) {
   return "请求失败！请稍后重试";
 }
 
-async function send<T>(
-  config: AxiosRequestConfig,
-  silent = false,
-): Promise<Res<T>> {
-  // 只允许发出请求时的会话处理失效，避免旧账号的迟到响应登出新账号。
-  const token = sessionToken();
-  const version = sessionVersion();
-  const expire = () => {
-    if (token && isCurrentSession(token, version))
-      unauthorizedHandler?.(version);
-  };
-  const response = await service<Res<T>>({
-    ...config,
-    headers: { token },
-  }).catch((error) => {
-    if (error.response?.status === 401) expire();
-    else if (!silent) ElMessage.error(errorMessage(error));
+async function send<T>(config: AxiosRequestConfig, silent = false) {
+  const response = await service<ApiResponse<T>>(config).catch((error) => {
+    if (!silent && error.response?.status !== 401)
+      ElMessage.error(errorMessage(error));
     throw error;
   });
-  if (response.data.code === 401) {
-    expire();
-    throw Error("登录已失效");
-  }
   return response.data;
 }
 

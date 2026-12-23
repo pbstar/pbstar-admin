@@ -18,8 +18,7 @@ const detailInfo = ref<UserPayload>({
   role: "",
 });
 const roleName = computed(
-  () =>
-    props.roles.find((item) => item.role_key === detailInfo.value.role)?.name,
+  () => props.roles.find((item) => item.key === detailInfo.value.role)?.name,
 );
 const ready = ref(props.type === "add");
 const error = ref("");
@@ -27,8 +26,8 @@ const error = ref("");
 async function load() {
   if (ready.value) return;
   error.value = "";
-  const res = await getUserDetail({ id: props.id }).catch(() => null);
-  if (res?.code !== 200 || res.data?.id !== props.id) {
+  const res = await getUserDetail(props.id).catch(() => null);
+  if (res?.code !== 200 || !res.data) {
     error.value = res?.msg || "加载详情失败";
     return;
   }
@@ -37,7 +36,7 @@ async function load() {
 }
 
 onBeforeMount(load);
-defineExpose({ ready, getFormValue: () => detailInfo.value });
+defineExpose({ ready, detailInfo });
 </script>
 
 <template>
@@ -78,7 +77,7 @@ defineExpose({ ready, getFormValue: () => detailInfo.value });
         placeholder="请选择角色"
         :disabled="id === 1"
         :options="roles"
-        :props="{ label: 'name', value: 'role_key' }"
+        :props="{ label: 'name', value: 'key' }"
       />
     </p-item>
   </div>

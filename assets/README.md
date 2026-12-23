@@ -1,21 +1,44 @@
-# 共享请求与样式
+# 请求与公共类型
 
-各应用通过 `@Passets` 引入公共资源。业务接口和类型放在各应用的 `src/api`。
+`@Passets` 提供主应用和子应用共用的业务资源。单个应用的接口和业务类型放在自己的 `src/api`。
 
 ## 请求
 
-[请求层](request/index.ts)添加 `/api` 前缀和当前 token，返回 `{ code, msg, data }`。参见[通知接口](../apps/system/src/api/notice.ts)。
+从 `@Passets/request` 导入 `request`。接口路径直接写后端路径，请求会自动带上 `/api` 前缀和当前登录令牌。以下写法取自[示例应用的人员接口](../apps/example/src/api/person.ts)。
 
-- GET 使用 `request.get(url, { params })`，POST 使用 `request.post(url, data)`。
-- 分页参数用 `PageParams`，响应数据用 `PageResult<T>`。页面负责查询和翻页。
-- 网络错误默认提示。[未读数轮询](../main/src/api/notice.ts)通过 `{ silent: true }` 静默请求。
-- 收到 HTTP 或业务 401 时，[会话版本](request/session.ts)确保只有当前会话的请求能触发[退出登录](../main/src/session/index.ts)。
+```ts
+import request from "@Passets/request";
+import type { PageParams, PageResult } from "@Passets/types/page";
+import type { PersonItem } from "@/api/person";
 
-## 公共配置
+const getDetail = (id: number) =>
+  request.get<PersonItem>("/example/person/getDetail", { params: { id } });
 
-| 文件 | 内容 |
+const getList = (data: PageParams) =>
+  request.post<PageResult<PersonItem>>("/example/person/getList", data);
+```
+
+页面检查 `code` 并处理业务失败。网络错误默认已有提示，HTTP 401 会统一处理登录失效，请求被拒绝时直接返回即可。轮询类 GET 请求可传 `{ silent: true }` 关闭默认错误提示。
+
+```ts
+import { ElMessage } from "element-plus";
+import { updatePerson, type PersonPayload } from "@/api/person";
+
+async function save(data: PersonPayload & { id: number }) {
+  const res = await updatePerson(data).catch(() => null);
+  if (!res) return;
+  if (res.code !== 200) return ElMessage.error(res.msg || "保存失败");
+  ElMessage.success("保存成功");
+}
+```
+
+删除前可直接调用 `ElMessageBox.confirm`。取消时结束操作，成功后再刷新列表，完整写法见[通知列表](../apps/system/src/views/notice/index.vue)。
+
+## 公共类型
+
+| 导入路径 | 可用内容 |
 | --- | --- |
-| [variables.css](css/variables.css) | 颜色、字号、间距和表头背景 `--table-header` |
-| [base.css](css/base.css) | 页面布局、列表滚动、窄屏分页和表单排列 |
-| [element.css](css/element.css) | Element Plus 主题、分页、抽屉和弹窗样式 |
-| [constants/apps.ts](constants/apps.ts) | [应用清单](../apps/apps.json)和菜单类型 |
+| [@Passets/types/page](types/page.ts) | `PageQuery` 接收[页面参数](../apps/README.md#跳转与传参)，`PageParams` 和 `PageResult<T>` 描述分页请求与结果 |
+| [@Passets/types/user](types/user.ts) | `UserInfo` 描述[登录用户](../apps/README.md#登录用户与权限) |
+
+类型用 `import type` 引入。生成应用选项时，从 [@Passets/constants/apps](constants/apps.ts) 导入 `apps`。页面布局与样式见[共享组件](../components/README.md)和[颜色、间距变量](css/variables.css)。

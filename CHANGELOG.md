@@ -1,21 +1,28 @@
 # 更新日志
 
+## v0.6.1 2026-12-23
+
+- 子应用可通过 `getUserInfo()` 读取登录用户，用 `hasPermission(key)` 判断菜单和按钮权限。`openPage({ path, query, appKey })` 支持跨应用跳转。用 `emitEvent` 和 `onEvent` 收发实时消息，见[子应用开发指南](apps/README.md)。
+- 菜单用 `showInMenu` 控制入口可见性，`activeMenu` 指定高亮项，`keepTab` 控制离开后是否保留页签。示例应用的用户详情改用临时页签。
+- [公共类型](assets/README.md#公共类型)移至 `@Passets/types`。登录失效统一由 HTTP 401 触发。角色选项接口的标识字段改为 `key`。
+- 简化列表查询和详情表单。用户列表单独加载角色选项，加载失败可重试。通知变更后更新未读数，标记已读失败时仅提示。
+- 创建外部应用时自动提交本地模板并登记子模块。移除 Sass 插件。
+
+从 v0.6.0 升级时，请同步发布主应用和子应用。将 `can(key)` 改为 `hasPermission(key)`、`openPage(path, query)` 改为 `openPage({ path, query })`、`hidden: true` 改为 `showInMenu: false`。自接后端请同步检查 HTTP 401 和角色选项的 `key` 字段。
+
 ## v0.6.0 2026-12-20
 
-- 升级 Rsbuild 至 2.3.10、Sass 插件至 2.1.0。端口冲突时直接报错，所有应用编译完成后显示主应用地址。
-- 用 `apps/apps.json` 维护应用清单，移除应用分组。CLI 通过 `.gitmodules` 识别外部应用，内外部应用共用模板。构建主应用时检查全部菜单、页面和生产入口。
-- 子应用共用 `apps/main.ts`，移除独立入口、子路由和广播。旧应用需将页面迁至 `src/views`，菜单写入 `src/menus.json`。支持多级菜单、隐藏页和 `activeMenu` 高亮。
-- 主应用管理会话、权限和浏览器历史，导航改用 Vue 计算属性，移除 Pinia。加载失败可原址重试，旧会话的 401 不影响新登录。
-- 移除 Mock 和免登录。独立 Node.js 演示后端使用 JSON 存储，前端通过 `/api` 访问。
-- 更新 Logo、登录、首页、应用切换和列表。历史页签显示完整标题，溢出项收进更多菜单。修复快速翻页、权限树请求乱序和重复保存问题。
-- 接口和类型放在 `src/api`，共用选项放在 `src/constants`。请求改用 `request.get(url, config)` 和 `request.post(url, data)`。页面直接处理增删改查和分页。
-- Element Plus 组件、指令和图标按需导入，移除 `p-icon`。共享组件从 `@Pcomponents` 导入，`p-item` 使用 `required`、`view`、`text`，`p-table` 直接接收列。
-- 抽屉改名为 `p-drawer`，`p-dialog` 改为居中弹窗。页面传完整标题，通过 `#footer` 设置按钮和保存逻辑。
+- 应用清单统一到 `apps/apps.json`。页面放在 `src/views`，菜单放在 `src/menus.json`，支持多级菜单、隐藏页和侧栏高亮。
+- 主应用统一管理登录、权限和浏览器历史。移除 Mock 和免登录，改用独立的 Node.js 演示后端。
+- 更新登录、首页、应用切换和历史页签。改进翻页、权限树加载和重复保存处理。
+- 接口和类型放在 `src/api`，共用选项放在 `src/constants`。请求统一使用 `request.get` 和 `request.post`。
+- 共享组件从 `@Pcomponents` 导入。`p-table` 直接接收列，`p-drawer` 和 `p-dialog` 分别用于抽屉和居中弹窗。
+- 升级 Rsbuild 至 2.3.10、Sass 插件至 2.1.0。构建主应用时检查全部菜单、页面和生产入口。
 
-### 后续补丁
+### 后续补丁计划
 
-- 通知已读：单条、全部已读操作在业务失败、网络失败或轮询交错时，徽标和列表应与服务端一致。
-- 构建归档：同一应用在一分钟内的多次构建应能区分，并能从发布记录找回对应的主仓库提交、子模块指针和整批产物。
+- 检查标记已读失败或与轮询同时发生时，通知列表和未读数是否与服务端一致。
+- 区分同一分钟内的多次构建，保留产物与主仓库提交、子模块版本的对应关系。
 
 ## v0.5.2 2026-09-09
 

@@ -12,7 +12,7 @@ import {
   ElTag,
 } from "element-plus";
 import { Plus, User } from "@element-plus/icons-vue";
-import { onBeforeUnmount, ref, shallowRef, watch } from "vue";
+import { ref, shallowRef, watch } from "vue";
 import {
   getPersonList,
   deletePersons,
@@ -23,11 +23,11 @@ import {
 } from "@/api/person";
 import { PTable, PSearch, PTitle, PDrawer, PDialog, PItem } from "@Pcomponents";
 import { healthOptions, sexOptions, getOptionLabel } from "@/constants/person";
-import type { PageResult } from "@Passets/request";
+import type { PageResult } from "@Passets/types/page";
 import Detail from "./detail.vue";
 
 const Column = ElTableColumn<PersonItem>;
-const { can, openPage } = window.$wujie!.props;
+const { hasPermission, openPage } = window.$wujie!.props;
 const isDetail = ref(false);
 const showSummary = ref(false);
 const saving = ref(false);
@@ -42,26 +42,20 @@ const pageSize = ref(10);
 const page = shallowRef<PageResult<PersonItem>>({ list: [], total: 0 });
 const loading = ref(false);
 const error = ref("");
-let sequence = 0;
 
 async function initTable() {
-  const id = ++sequence;
   loading.value = true;
   const res = await getPersonList({
     ...searchValue.value,
     pageNumber: pageNumber.value,
     pageSize: pageSize.value,
   }).catch(() => null);
-  if (id !== sequence) return;
   loading.value = false;
   error.value = res?.code === 200 ? "" : res?.msg || "查询失败";
   page.value = res?.code === 200 ? res.data : { list: [], total: 0 };
 }
 
 watch([pageNumber, pageSize], initTable, { immediate: true });
-onBeforeUnmount(() => {
-  sequence++;
-});
 
 function toSearch() {
   if (pageNumber.value === 1) initTable();
@@ -80,15 +74,12 @@ function openDetail(mode: typeof detailType.value, id = 0) {
 }
 
 async function handleDelete(row: PersonItem) {
-  const confirmed = await ElMessageBox.confirm(
-    `确定删除「${row.name}」吗？`,
-    "确认删除",
-    {
-      type: "warning",
-      confirmButtonText: "删除",
-      confirmButtonClass: "el-button--danger",
-    },
-  ).catch(() => false);
+  const message = `确定删除「${row.name}」吗？`;
+  const confirmed = await ElMessageBox.confirm(message, "确认删除", {
+    type: "warning",
+    confirmButtonText: "删除",
+    confirmButtonType: "danger",
+  }).catch(() => false);
   if (!confirmed) return;
   const res = await deletePersons([row.id]).catch(() => null);
   if (!res) return;
@@ -101,7 +92,7 @@ async function handleDelete(row: PersonItem) {
 async function handleSave() {
   const form = detailRef.value;
   if (saving.value || !form?.ready) return;
-  const info = form.getFormValue();
+  const info = form.detailInfo;
   if (!info.name.trim()) return ElMessage.warning("请输入姓名");
   if (!Number.isFinite(info.age)) return ElMessage.warning("请输入年龄");
   if (!info.sex) return ElMessage.warning("请选择性别");
@@ -113,7 +104,7 @@ async function handleSave() {
   if (!res) return;
   if (res.code !== 200) return ElMessage.error(res.msg || "保存失败");
   ElMessage.success("保存成功");
-  if (detailRef.value === form) isDetail.value = false;
+  isDetail.value = false;
   initTable();
 }
 </script>
@@ -188,17 +179,13 @@ async function handleSave() {
           </span>
         </template>
       </Column>
-      <Column
-        label="操作"
-        fixed="right"
-        :width="can('example_list_detail') ? 138 : 100"
-      >
+      <Column label="操作" fixed="right" width="138">
         <template #default="{ row }">
           <el-button
-            v-if="can('example_list_detail')"
+            v-if="hasPermission('example_list_detail')"
             type="primary"
             link
-            @click="openPage('/list/detail', { id: row.id })"
+            @click="openPage({ path: '/list/detail', query: { id: row.id } })"
             >查看</el-button
           >
           <el-button type="primary" link @click="openDetail('edit', row.id)"

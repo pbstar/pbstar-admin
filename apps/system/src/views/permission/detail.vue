@@ -42,7 +42,7 @@ async function load() {
   error.value = "";
   const result = await Promise.all([
     getPermissionList({ appKey: props.appKey, type: "group" }),
-    props.type === "add" ? null : getPermissionDetail({ id: props.id }),
+    props.type === "add" ? null : getPermissionDetail(props.id),
   ]).catch(() => null);
   if (!result || result[0].code !== 200) {
     error.value = result?.[0].msg || "加载分组失败";
@@ -50,7 +50,7 @@ async function load() {
   }
   const [options, res] = result;
   groups.value = options.data;
-  if (res && (res.code !== 200 || res.data?.id !== props.id)) {
+  if (res && (res.code !== 200 || !res.data)) {
     error.value = res.msg || "加载详情失败";
     return;
   }

@@ -10,7 +10,7 @@ import {
   ElTag,
 } from "element-plus";
 import { Menu, Plus } from "@element-plus/icons-vue";
-import { ref, onBeforeMount, onBeforeUnmount } from "vue";
+import { ref, onBeforeMount } from "vue";
 import {
   getPermissionList,
   deletePermissions,
@@ -38,11 +38,7 @@ const searchValue = ref<PermissionListParams>({});
 const tableData = ref<PermissionRow[]>([]);
 const appKey = ref(apps[0]?.appKey ?? "");
 
-let sequence = 0;
 onBeforeMount(initTable);
-onBeforeUnmount(() => {
-  sequence++;
-});
 
 function toReset() {
   searchValue.value = {};
@@ -52,13 +48,11 @@ function toReset() {
 const loading = ref(false);
 const error = ref("");
 async function initTable() {
-  const id = ++sequence;
   loading.value = true;
   const res = await getPermissionList({
     ...searchValue.value,
     appKey: appKey.value,
   }).catch(() => null);
-  if (id !== sequence) return;
   loading.value = false;
   error.value = res?.code === 200 ? "" : res?.msg || "查询失败";
   tableData.value = res?.code === 200 ? permissionRows(res.data) : [];
@@ -71,15 +65,12 @@ function openDetail(mode: typeof detailType.value, id = 0) {
 }
 
 async function handleDelete(row: PermissionItem) {
-  const confirmed = await ElMessageBox.confirm(
-    `确定删除「${row.name}」吗？`,
-    "确认删除",
-    {
-      type: "warning",
-      confirmButtonText: "删除",
-      confirmButtonClass: "el-button--danger",
-    },
-  ).catch(() => false);
+  const message = `确定删除「${row.name}」吗？`;
+  const confirmed = await ElMessageBox.confirm(message, "确认删除", {
+    type: "warning",
+    confirmButtonText: "删除",
+    confirmButtonType: "danger",
+  }).catch(() => false);
   if (!confirmed) return;
   const res = await deletePermissions([row.id]).catch(() => null);
   if (!res) return;
@@ -100,7 +91,7 @@ async function handleSave() {
   if (!res) return;
   if (res.code !== 200) return ElMessage.error(res.msg || "保存失败");
   ElMessage.success("保存成功");
-  if (detailRef.value === form) isDetail.value = false;
+  isDetail.value = false;
   initTable();
 }
 </script>

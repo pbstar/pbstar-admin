@@ -10,7 +10,6 @@ import { setupRouterGuards } from "./permission";
 const appsRouter: RouteRecordRaw[] = apps.map(
   ({ appKey, devPort, proUrl }) => ({
     path: appKey,
-    name: "admin_" + appKey,
     component: () => import("@/views/admin/app.vue"),
     meta: {
       appKey,
@@ -24,12 +23,10 @@ const router = createRouter({
   routes: [
     {
       path: "/",
-      name: "index",
       redirect: "/admin",
     },
     {
       path: "/login",
-      name: "login",
       component: () => import("@/views/login/index.vue"),
     },
     {
@@ -40,12 +37,10 @@ const router = createRouter({
       children: [
         {
           path: "pHome",
-          name: "admin_pHome",
           component: () => import("@/views/admin/home.vue"),
         },
         {
           path: "pUser",
-          name: "admin_pUser",
           meta: { pageTitle: "个人资料" },
           component: () => import("@/views/admin/user.vue"),
         },
@@ -54,13 +49,11 @@ const router = createRouter({
     },
     {
       path: "/403",
-      name: "403",
       component: () => import("@/views/error.vue"),
       props: { code: "403" },
     },
     {
       path: "/:pathMatch(.*)*",
-      name: "notFound",
       component: () => import("@/views/error.vue"),
     },
   ],

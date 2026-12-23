@@ -1,6 +1,6 @@
 {
   "name": "pbstar-admin",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -19,7 +19,6 @@
   },
   "devDependencies": {
     "@rsbuild/core": "^2.3.10",
-    "@rsbuild/plugin-sass": "^2.1.0",
     "@rsbuild/plugin-vue": "^2.0.1"
   },
   "engines": {

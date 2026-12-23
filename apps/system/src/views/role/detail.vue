@@ -58,7 +58,7 @@ async function load() {
   error.value = "";
   const result = await Promise.all([
     getPermissionList(),
-    props.type === "add" ? null : getRoleDetail({ id: props.id }),
+    props.type === "add" ? null : getRoleDetail(props.id),
   ]).catch(() => null);
   if (!result || result[0].code !== 200) {
     error.value = result?.[0].msg || "加载权限失败";
@@ -66,7 +66,7 @@ async function load() {
   }
   const [permissions, res] = result;
   options.value = permissions.data;
-  if (res && (res.code !== 200 || res.data?.id !== props.id)) {
+  if (res && (res.code !== 200 || !res.data)) {
     error.value = res.msg || "加载详情失败";
     return;
   }

@@ -1,11 +1,12 @@
-import type { MenuItem } from "@Passets/constants/apps";
+import type { OpenPageOptions } from "../micro/props";
+import type { MenuItem } from "./config";
 
 export const HOME_PATH = "/admin/pHome";
 
 export function appPath(
   key: string,
   path: string,
-  query: Record<string, string | number> = {},
+  query: OpenPageOptions["query"] = {},
 ) {
   const params = new URLSearchParams({ [key]: path });
   for (const [name, value] of Object.entries(query)) {

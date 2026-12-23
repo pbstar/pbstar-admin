@@ -1,20 +1,24 @@
-# PbstarAdmin 独立后端
+# 接口联调
 
-需要 Node.js 20+，无需安装依赖。可单独复制此目录，运行 `node server.js` 或 `npm start`。默认监听 `127.0.0.1:8900`，可通过 `HOST`、`PORT` 修改。
+## 使用演示后端
 
-**仅供本地演示。** 业务接口允许匿名读写，前端菜单和按钮权限只控制界面展示。请使用演示数据，勿对公网开放。
+在仓库根目录运行 `node backend/server.js`，默认地址为 `http://127.0.0.1:8900`。演示账号见[快速开始](../README.md#快速开始)。
 
-## 数据与迁移
+**仅限本地演示。** 部分业务接口允许匿名读写，请使用测试数据，勿对公网开放。
 
-- 首次启动从 [seed.json](seed.json) 创建 `db.json`。演示账号为 `admin`、`common`、`user`，初始密码均为 `123456`。
-- 迁移时先停服，连同未纳入 Git 的 `db.json` 一起复制。要恢复初始数据，先把该文件移出目录备份，再启动服务。
-- [db.js](db.js) 每次请求读取 JSON，写入时通过临时文件替换原文件。仅适合小规模数据，一个数据文件只运行一个服务进程。
-- [auth.js](auth.js) 使用加盐的 scrypt 密码哈希。令牌在内存中保留 12 小时，退出、修改个人资料或服务重启后需重新登录。
+- [接口清单](routes.js)按请求方式和路径列出可用接口。新增接口可参考[人员管理](api/person.js)。
+- 首次启动从 [seed.json](seed.json) 创建 `db.json`。恢复初始数据时，先停服并将 `db.json` 移出目录备份，再启动服务。
 
-## 接口与替换
+## 接入自己的后端
 
-[server.js](server.js) 处理 HTTP 请求和响应。[routes.js](routes.js) 用 `get`、`post` 注册路径。业务接口位于 [api/](api/)。
+设置 `.env.development` 中的 `PUBLIC_API_BASE_URL` 并重启前端。开发代理会去掉 `/api` 前缀，例如浏览器请求 `/api/example/person/getList`，后端收到 `/example/person/getList`。生产网关需配置相同的转发规则。
 
-1. `POST /main/login` 接收 `username`、`password`。恢复会话、退出、修改个人资料和「我的通知」通过请求头 `token` 识别用户，值取自登录返回的 `data.token`。
-2. GET 使用查询参数，POST 使用 JSON。返回体为 `{ code, msg, data }`，成功码为 `200`，分页数据为 `{ list, total }`。需要识别用户的接口在会话失效时返回 HTTP 401。
-3. 代理会去掉 `/api` 前缀。替换后端时保留接口约定，修改开发代理或生产网关的转发地址。
+| 场景 | 接口约定 |
+| --- | --- |
+| 登录 | `POST /main/login` 接收 `username`、`password`，返回 `data.token` 和[用户字段](../assets/types/user.ts)。后续请求头携带 `token` |
+| 普通请求 | GET 使用查询参数，POST 使用 JSON。响应为 `{ code, msg, data }`，业务成功码为 `200` |
+| 分页 | 请求传 `pageNumber` 和 `pageSize`，返回 `data: { list, total }` |
+| 角色选项 | `GET /system/role/getAllList` 返回 `{ id, name, key }` 数组，`key` 对应用户的 `role` |
+| 登录失效 | 返回 HTTP 401，前端统一处理 |
+
+业务接口需在服务端校验身份和权限。前端调用示例见[请求与错误处理](../assets/README.md#请求)。
