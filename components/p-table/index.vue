@@ -1,7 +1,7 @@
-<script setup lang="ts" generic="T extends object">
+<script setup lang="ts">
 import { ElButton, ElTable, ElTableColumn, vLoading } from "element-plus";
 const { indexOffset = 0 } = defineProps<{
-  data: T[];
+  data: object[];
   indexOffset?: number;
   loading?: boolean;
   error?: string;

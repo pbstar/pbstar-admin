@@ -9,7 +9,7 @@ import {
   ElTag,
 } from "element-plus";
 import { Bell, Plus } from "@element-plus/icons-vue";
-import { ref, shallowRef, watch } from "vue";
+import { ref, shallowRef, useTemplateRef, watch } from "vue";
 import {
   getNoticeList,
   createNotice,
@@ -28,24 +28,28 @@ const { hasPermission, emitEvent } = window.$wujie!.props;
 const canView = hasPermission("notice_view");
 const canEdit = hasPermission("notice_edit");
 const canDelete = hasPermission("notice_delete");
-const detailTitles = { add: "新增通知", edit: "编辑通知", view: "通知详情" };
-const detailType = ref<keyof typeof detailTitles>("add");
+const detailTitles: Record<string, string> = {
+  add: "新增通知",
+  edit: "编辑通知",
+  view: "通知详情",
+};
+const detailType = ref("add");
 const detailId = ref(0);
-const isDetail = ref(false);
+const detailOpen = ref(false);
 const saving = ref(false);
-const detailRef = ref<InstanceType<typeof Detail>>();
+const detailRef = useTemplateRef("detailRef");
 
-const searchValue = ref<NoticeFilters>({});
+const filters = ref<NoticeFilters>({});
 const pageNumber = ref(1);
 const pageSize = ref(10);
 const page = shallowRef<PageResult<NoticeItem>>({ list: [], total: 0 });
 const loading = ref(false);
 const error = ref("");
 
-async function initTable() {
+async function reload() {
   loading.value = true;
   const res = await getNoticeList({
-    ...searchValue.value,
+    ...filters.value,
     pageNumber: pageNumber.value,
     pageSize: pageSize.value,
   }).catch(() => null);
@@ -54,22 +58,22 @@ async function initTable() {
   page.value = res?.code === 200 ? res.data : { list: [], total: 0 };
 }
 
-watch([pageNumber, pageSize], initTable, { immediate: true });
+watch([pageNumber, pageSize], reload, { immediate: true });
 
-function toSearch() {
-  if (pageNumber.value === 1) initTable();
+function search() {
+  if (pageNumber.value === 1) reload();
   else pageNumber.value = 1;
 }
 
-function toReset() {
-  searchValue.value = {};
-  toSearch();
+function reset() {
+  filters.value = {};
+  search();
 }
 
-function openDetail(mode: typeof detailType.value, id = 0) {
+function openDetail(mode: string, id = 0) {
   detailType.value = mode;
   detailId.value = id;
-  isDetail.value = true;
+  detailOpen.value = true;
 }
 
 async function handleDelete(row: NoticeItem) {
@@ -86,7 +90,7 @@ async function handleDelete(row: NoticeItem) {
   ElMessage.success("删除成功");
   emitEvent("system:notice-changed");
   if (page.value.list.length === 1 && pageNumber.value > 1) pageNumber.value--;
-  else initTable();
+  else reload();
 }
 
 async function handleSave() {
@@ -103,8 +107,8 @@ async function handleSave() {
   if (res.code !== 200) return ElMessage.error(res.msg || "保存失败");
   ElMessage.success("保存成功");
   emitEvent("system:notice-changed");
-  isDetail.value = false;
-  initTable();
+  detailOpen.value = false;
+  reload();
 }
 </script>
 
@@ -120,10 +124,10 @@ async function handleSave() {
       >
     </p-title>
 
-    <p-search @search="toSearch" @reset="toReset">
+    <p-search @search="search" @reset="reset">
       <p-item label="通知标题">
         <el-input
-          v-model="searchValue.title"
+          v-model="filters.title"
           placeholder="请输入标题关键词"
           clearable
         />
@@ -135,7 +139,7 @@ async function handleSave() {
       :index-offset="(pageNumber - 1) * pageSize"
       :loading="loading"
       :error="error"
-      @retry="initTable"
+      @retry="reload"
     >
       <Column prop="title" label="标题" min-width="160" class-name="subject" />
       <Column prop="type" label="类型" width="88">
@@ -194,7 +198,7 @@ async function handleSave() {
       :total="page.total"
     />
 
-    <p-drawer v-model="isDetail" :title="detailTitles[detailType]">
+    <p-drawer v-model="detailOpen" :title="detailTitles[detailType]">
       <Detail
         :key="`${detailType}-${detailId}`"
         ref="detailRef"
@@ -202,7 +206,7 @@ async function handleSave() {
         :id="detailId"
       />
       <template #footer>
-        <el-button @click="isDetail = false">{{
+        <el-button @click="detailOpen = false">{{
           detailType === "view" ? "关闭" : "取消"
         }}</el-button>
         <el-button

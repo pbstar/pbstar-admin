@@ -6,7 +6,7 @@ import type { RoleOption } from "@/api/role";
 import { PItem } from "@Pcomponents";
 
 const props = defineProps<{
-  type: "add" | "edit" | "view";
+  type: string;
   id: number;
   roles: RoleOption[];
 }>();
@@ -30,7 +30,8 @@ if (view.value && hasPermission("system_userPermission")) {
     if (ready.value) emitEvent("system:user-viewed", detailInfo.value.username);
   };
   watch(ready, sendUsername);
-  onBeforeUnmount(onEvent("system:permission-query-ready", sendUsername));
+  const stop = onEvent("system:permission-query-ready", sendUsername);
+  onBeforeUnmount(stop);
 }
 
 async function load() {
@@ -50,9 +51,9 @@ defineExpose({ ready, detailInfo });
 </script>
 
 <template>
-  <el-empty v-if="error" :description="error"
-    ><el-button @click="load">重试</el-button></el-empty
-  >
+  <el-empty v-if="error" :description="error">
+    <el-button @click="load">重试</el-button>
+  </el-empty>
   <div v-else v-loading="!ready" class="p-form-fields">
     <p-item label="姓名" required :view="view" :text="detailInfo.name">
       <el-input v-model="detailInfo.name" placeholder="请输入姓名" />

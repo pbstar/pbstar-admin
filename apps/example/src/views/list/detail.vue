@@ -17,7 +17,7 @@ import {
   getOptionLabel,
 } from "@/constants/person";
 
-const props = defineProps<{ type: "add" | "edit" | "view"; id: number }>();
+const props = defineProps<{ type: string; id: number }>();
 const view = computed(() => props.type === "view");
 const detailInfo = ref<PersonPayload>({
   name: "",

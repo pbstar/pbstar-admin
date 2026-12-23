@@ -13,7 +13,7 @@ import { getAllUsers, type UserOption } from "@/api/user";
 import { PItem } from "@Pcomponents";
 import { noticeTypes } from "@/constants/notice";
 
-const props = defineProps<{ type: "add" | "edit" | "view"; id: number }>();
+const props = defineProps<{ type: string; id: number }>();
 const view = computed(() => props.type === "view");
 const detailInfo = ref<NoticePayload>({
   title: "",

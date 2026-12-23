@@ -10,7 +10,7 @@ import {
   ElTag,
 } from "element-plus";
 import { Menu, Plus } from "@element-plus/icons-vue";
-import { ref, onBeforeMount } from "vue";
+import { onBeforeMount, ref, useTemplateRef } from "vue";
 import {
   getPermissionList,
   deletePermissions,
@@ -27,30 +27,34 @@ import { apps } from "@Passets/constants/apps";
 
 const Column = ElTableColumn<PermissionRow>;
 
-const detailTitles = { add: "新增权限", edit: "编辑权限", view: "权限详情" };
-const detailType = ref<keyof typeof detailTitles>("add");
+const detailTitles: Record<string, string> = {
+  add: "新增权限",
+  edit: "编辑权限",
+  view: "权限详情",
+};
+const detailType = ref("add");
 const detailId = ref(0);
-const isDetail = ref(false);
+const detailOpen = ref(false);
 const saving = ref(false);
-const detailRef = ref<InstanceType<typeof Detail>>();
+const detailRef = useTemplateRef("detailRef");
 
-const searchValue = ref<PermissionListParams>({});
+const filters = ref<PermissionListParams>({});
 const tableData = ref<PermissionRow[]>([]);
 const appKey = ref(apps[0]?.appKey ?? "");
 
-onBeforeMount(initTable);
+onBeforeMount(reload);
 
-function toReset() {
-  searchValue.value = {};
-  initTable();
+function reset() {
+  filters.value = {};
+  reload();
 }
 
 const loading = ref(false);
 const error = ref("");
-async function initTable() {
+async function reload() {
   loading.value = true;
   const res = await getPermissionList({
-    ...searchValue.value,
+    ...filters.value,
     appKey: appKey.value,
   }).catch(() => null);
   loading.value = false;
@@ -58,10 +62,10 @@ async function initTable() {
   tableData.value = res?.code === 200 ? permissionRows(res.data) : [];
 }
 
-function openDetail(mode: typeof detailType.value, id = 0) {
+function openDetail(mode: string, id = 0) {
   detailType.value = mode;
   detailId.value = id;
-  isDetail.value = true;
+  detailOpen.value = true;
 }
 
 async function handleDelete(row: PermissionItem) {
@@ -76,7 +80,7 @@ async function handleDelete(row: PermissionItem) {
   if (!res) return;
   if (res.code !== 200) return ElMessage.error(res.msg || "删除失败");
   ElMessage.success("删除成功");
-  initTable();
+  reload();
 }
 
 async function handleSave() {
@@ -91,8 +95,8 @@ async function handleSave() {
   if (!res) return;
   if (res.code !== 200) return ElMessage.error(res.msg || "保存失败");
   ElMessage.success("保存成功");
-  isDetail.value = false;
-  initTable();
+  detailOpen.value = false;
+  reload();
 }
 </script>
 
@@ -107,28 +111,20 @@ async function handleSave() {
         >新增权限</el-button
       >
     </p-title>
-    <p-search @search="initTable" @reset="toReset">
+    <p-search @search="reload" @reset="reset">
       <p-item label="应用">
         <el-select
           v-model="appKey"
-          @change="initTable"
+          @change="reload"
           :options="apps"
           :props="{ label: 'name', value: 'appKey' }"
         />
       </p-item>
       <p-item label="名称">
-        <el-input
-          v-model="searchValue.name"
-          placeholder="请输入名称"
-          clearable
-        />
+        <el-input v-model="filters.name" placeholder="请输入名称" clearable />
       </p-item>
       <p-item label="类型">
-        <el-select
-          v-model="searchValue.type"
-          placeholder="请选择类型"
-          clearable
-        >
+        <el-select v-model="filters.type" placeholder="请选择类型" clearable>
           <el-option
             v-for="(item, value) in permissionTypes"
             :key="value"
@@ -144,7 +140,7 @@ async function handleSave() {
       row-key="id"
       :loading="loading"
       :error="error"
-      @retry="initTable"
+      @retry="reload"
     >
       <Column prop="name" label="名称" min-width="130" />
       <Column prop="type" label="类型" width="80">
@@ -170,7 +166,7 @@ async function handleSave() {
         </template>
       </Column>
     </p-table>
-    <p-drawer v-model="isDetail" :title="detailTitles[detailType]">
+    <p-drawer v-model="detailOpen" :title="detailTitles[detailType]">
       <Detail
         :key="`${detailType}-${detailId}`"
         ref="detailRef"
@@ -179,7 +175,7 @@ async function handleSave() {
         :app-key="appKey"
       />
       <template #footer>
-        <el-button @click="isDetail = false">{{
+        <el-button @click="detailOpen = false">{{
           detailType === "view" ? "关闭" : "取消"
         }}</el-button>
         <el-button
