@@ -15,7 +15,7 @@ const submitting = ref(false);
 const code = ref("");
 const demoUsers = [
   { name: "超级管理员", username: "admin" },
-  { name: "管理员", username: "common" },
+  { name: "普通管理员", username: "common" },
   { name: "普通用户", username: "user" },
 ];
 
