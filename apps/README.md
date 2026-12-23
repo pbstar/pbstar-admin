@@ -1,14 +1,14 @@
 # 子应用开发
 
-先按[快速开始](../README.md#快速开始)启动项目，从[主应用](http://localhost:8800)登录。已有应用可以直接新增页面，需要独立应用时先[创建应用](../develop/README.md#创建应用)。
+先按[快速开始](../README.md#快速开始)启动项目，从[主应用](http://localhost:8800)登录。需要独立应用时先[创建应用](../develop/README.md#创建应用)。
 
 [新增页面](#新增页面) · [菜单与页签](#菜单与页签) · [登录用户与权限](#登录用户与权限) · [跳转与传参](#跳转与传参) · [快捷工作台](#快捷工作台) · [应用间通信](#应用间通信) · [外部网站](#外部网站) · [列表与表单](#列表与表单)
 
 ## 新增页面
 
-以「部门管理」为例，菜单路径 `/department` 对应 `apps/system/src/views/department/index.vue`。子应用无需单独注册路由。
+**1. 创建页面**
 
-**1. 创建页面**。在上述文件中写入以下内容。
+以「部门管理」为例，在 `apps/system/src/views/department/index.vue` 创建页面，对应菜单路径 `/department`，无需注册路由。
 
 ```vue
 <script setup lang="ts">
@@ -22,7 +22,9 @@ import { PTitle } from "@Pcomponents";
 </template>
 ```
 
-**2. 添加菜单**。把下面的对象追加到 [system/src/menus.json](system/src/menus.json) 数组。`key` 是全局唯一的权限标识，`url` 在当前应用内唯一。`icon` 可省略，取值见[可用图标](../main/src/navigation/icons.ts)。
+**2. 添加菜单**
+
+将以下配置追加到 [system/src/menus.json](system/src/menus.json) 数组。`key` 是全局唯一的权限标识，不能用 `all`，也不能包含逗号或空白字符。`url` 在当前应用内唯一。`icon` 可省略，取值见[可用图标](../main/src/navigation/icons.ts)。
 
 ```json
 {
@@ -33,14 +35,18 @@ import { PTitle } from "@Pcomponents";
 }
 ```
 
-**3. 授权并验证**。在根目录运行 `pnpm run check`，再用演示账号 `admin` 登录。
+**3. 授权并验证**
+
+运行 `pnpm run check` 检查菜单和页面，再用 `admin` 登录。
 
 - 在「系统应用 → 权限管理」选择目标应用。没有分组时先建分组，再新增「菜单」权限，标识填 `system_department`。
 - 在「角色管理」为目标角色勾选该权限。用该角色的账号重新登录，确认侧栏能打开「部门管理」。
 
+菜单由主应用加载。发布时需[同时构建主应用和子应用](../develop/README.md#构建与发布)。
+
 ## 菜单与页签
 
-多级菜单用 `children` 分组，分组只填名称、图标和子项。详情页也要登记菜单并单独授权。下面的[用户详情](example/src/menus.json)打开时高亮「用户列表」，离开时自动移除详情页签。
+多级菜单的分组填写 `name`、`children` 和可选的 `icon`。详情页也要登记菜单并单独授权。下面的[用户详情](example/src/menus.json)打开时高亮「用户列表」，离开时自动移除详情页签。
 
 ```json
 {
@@ -87,7 +93,13 @@ const user = getUserInfo();
 
 ## 跳转与传参
 
-`openPage` 在主工作区打开普通页，`openDrawer` 在右侧工作台打开抽屉页。两者共用 `OpenPageOptions`，`path` 填菜单的 `url`。省略 `appKey` 时默认使用调用方所属的应用，跨应用时填[目标应用标识](apps.json)。
+`openPage` 在主工作区打开普通页，`openDrawer` 在右侧工作台打开抽屉页。两者共用 `OpenPageOptions`。
+
+| 参数 | 用法 |
+| --- | --- |
+| `path` | 目标页面在菜单中的 `url` |
+| `appKey` | 默认使用当前应用，跨应用时填[目标应用标识](apps.json) |
+| `query` | 可选，值为字符串或数字。参数名不能与目标应用的 `appKey` 相同 |
 
 ```ts
 const { openPage } = window.$wujie!.props;
@@ -103,7 +115,7 @@ function showList() {
 }
 ```
 
-`query` 只传字符串或数字，参数名避开目标 `appKey`。参数会出现在地址栏，建议只传记录 ID，再由[详情页](example/src/views/list/detail/index.vue)查询数据。数字会转成字符串，重复参数可能是数组。
+`openPage` 会将参数写入地址栏，`openDrawer` 只在工作台内保留参数。两者都通过页面的 `query` 属性传值，数字会转成字符串。地址栏中的同名参数可能解析为数组。建议只传记录 ID，由[详情页](example/src/views/list/detail/index.vue)查询数据。
 
 ```vue
 <script setup lang="ts">
@@ -123,10 +135,10 @@ const id = typeof query?.id === "string" ? Number(query.id) : 0;
 
 ## 快捷工作台
 
-抽屉默认宽 600px，浮在主工作区右侧，可切换全屏。首次点击悬浮按钮或调用 `openDrawer()` 时，工作台首页列出可选页面。进入页面后，点击左上角的返回按钮可重新选择。
+抽屉默认宽 600px，浮在主工作区右侧，可切换全屏。首次点击悬浮按钮或调用 `openDrawer()` 时显示选页列表。进入页面后，点击左上角的返回按钮可重新选择。
 
-- **最小化**会保留页面和表单内容，点击右侧标有“已最小化”的页面名即可恢复。
-- **关闭**会卸载页面。再次点击悬浮按钮或调用 `openDrawer()` 会用上次的参数重新打开该页面。刷新浏览器或退出登录后，下次从工作台首页开始。
+- **最小化**保留页面状态，点击右侧「已最小化」卡片即可恢复。
+- **关闭**卸载页面。再次打开时沿用上次的页面和参数，刷新或退出登录后回到选页列表。
 
 在子应用的 `src/menus.json` 中给页面加上 `isDrawer: true`，按菜单 `key` 授权即可。例如[系统应用的用户权限查询](system/src/menus.json)。
 
@@ -140,7 +152,7 @@ const id = typeof query?.id === "string" ? Number(query.id) : 0;
 }
 ```
 
-抽屉页不显示在侧栏，也不生成页签。请省略 `showInMenu`、`activeMenu` 和 `keepTab`。工作台按[应用清单](apps.json)和各应用的菜单顺序列出已授权的抽屉页，没有可用页面时隐藏入口。修改菜单后需重新构建主应用。
+抽屉页不显示在侧栏，也不生成页签。请省略 `showInMenu`、`activeMenu` 和 `keepTab`。工作台按[应用清单](apps.json)和菜单顺序列出已授权的抽屉页，没有可用页面时隐藏入口。
 
 ```ts
 const { openDrawer } = window.$wujie!.props;
@@ -154,26 +166,29 @@ function showPermissions(username: string) {
 }
 ```
 
-在抽屉内调用 `openDrawer` 可以切换到其他抽屉页，`query` 不写入地址栏。全屏时调用 `openPage` 打开普通页，抽屉会恢复默认宽度。
+[用户权限查询](system/src/views/user-permission/index.vue)支持按姓名模糊查询、按账号精确查询。没有查询条件时不发请求。
+
+在抽屉内调用 `openDrawer` 可切换抽屉页。调用 `openPage` 会在主工作区打开普通页，并让全屏抽屉恢复默认宽度。
 
 ## 应用间通信
 
 `emitEvent` 实时广播，`onEvent` 返回取消监听的方法。最小化的抽屉仍能接收事件，已卸载的页面不会补收。
 
-**用户详情联动权限查询**。在「系统应用 → 用户管理」点击「查看」，再从右侧工作台打开[用户权限查询](system/src/views/user-permission/index.vue)。抽屉自动按当前账号查询。也可以先打开查询并最小化，再查看其他用户，恢复抽屉即可看到对应权限。
-
-[用户详情](system/src/views/user/detail.vue)加载成功后发送账号。查询页挂载时先订阅，再通知详情页发送当前账号，这样两种打开顺序都能同步。
+在「系统应用 → 用户管理」点击「查看」，[用户详情](system/src/views/user/detail.vue)加载后会广播账号，工作台的「用户权限查询」随即查询。若先打开详情，查询页挂载后会通知详情页再发一次账号。
 
 ```ts
-// 用户详情中，ready 在详情接口返回后变为 true
+// view 表示查看模式，ready 在详情加载成功后变为 true
 import { onBeforeUnmount, watch } from "vue";
 
-const { emitEvent, onEvent } = window.$wujie!.props;
-function sendUsername() {
-  if (ready.value) emitEvent("system:user-viewed", detailInfo.value.username);
+const { emitEvent, onEvent, hasPermission } = window.$wujie!.props;
+if (view.value && hasPermission("system_userPermission")) {
+  const sendUsername = () => {
+    if (ready.value) emitEvent("system:user-viewed", detailInfo.value.username);
+  };
+  watch(ready, sendUsername);
+  const stop = onEvent("system:permission-query-ready", sendUsername);
+  onBeforeUnmount(stop);
 }
-watch(ready, sendUsername);
-onBeforeUnmount(onEvent("system:permission-query-ready", sendUsername));
 ```
 
 ```ts
@@ -223,4 +238,4 @@ emitEvent("system:permission-query-ready");
 | 下拉选项、权限树 | [角色筛选](system/src/views/user/index.vue) · [角色表单](system/src/views/role/detail.vue) |
 | 数据展示与编辑器 | [图表](example/src/views/echarts/index.vue) · [大屏](example/src/views/big-screen/index.vue) · [Markdown](example/src/views/editor/md/index.vue) · [富文本](example/src/views/editor/rt/index.vue) |
 
-切换页面或参数时会重新创建页面，定时器和手动注册的监听要在卸载时清理。新增菜单后，发布时记得[一起构建主应用](../develop/README.md#构建与发布)。
+切换页面或参数时会重新创建页面，定时器和手动注册的监听要在卸载时清理。

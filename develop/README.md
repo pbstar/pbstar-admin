@@ -10,7 +10,7 @@
 | `pnpm run check` | 检查应用配置、菜单和页面路径、类型及格式 |
 | `pnpm run format` | 使用 Prettier 格式化代码，跳过外部子应用 |
 
-省略 `--apps` 时，`pnpm run dev` 和 `pnpm run build` 会提示选择应用，默认包含主应用。只构建子应用时显式指定 `--apps`。
+`dev` 始终启动主应用。`build` 只构建 `--apps` 指定的应用。省略 `--apps` 时，两条命令都会进入交互选择，主应用必选。
 
 ## 代码约定
 
@@ -19,7 +19,7 @@
 
 ## 创建应用
 
-运行 `pnpm run create`，按提示填写标识、名称并选择图标。命令会创建 `apps/<appKey>` 并登记应用。执行 `pnpm install`，按[新增页面](../apps/README.md#新增页面)中的授权步骤登记模板菜单权限。
+运行 `pnpm run create` 创建并登记 `apps/<appKey>`。标识可用小写字母、数字和连字符，不能以连字符开头。创建后运行 `pnpm install`，再按[新增页面](../apps/README.md#新增页面)中的步骤为模板菜单授权。
 
 外部应用使用空仓库或仅含 README 的仓库。工具会在子仓库本地提交模板并登记子模块。先推送子仓库，再提交主仓库的应用清单和子模块变更。
 
@@ -30,7 +30,7 @@
 | 改动范围 | 构建命令 |
 | --- | --- |
 | 只改 example 的页面或接口 | `pnpm run build --apps example` |
-| 新增应用或修改 example 的菜单、入口 | `pnpm run build --apps main,example` |
+| 修改 example 的菜单或入口 | `pnpm run build --apps main,example` |
 | 需要发布全部应用 | `pnpm run build --apps all` |
 
 构建主应用会检查所有子应用的菜单、页面和生产入口。缺少外部应用时先运行 `git submodule update --init` 和 `pnpm install`。产物在 `develop/dist/<应用标识>`，压缩包在 `develop/distZip`。

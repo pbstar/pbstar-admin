@@ -4,27 +4,27 @@
 
 ## 请求
 
-从 `@Passets/request` 导入 `request`。接口路径直接写后端路径，请求会自动带上 `/api` 前缀和当前登录令牌。以下写法取自[示例应用的人员接口](../apps/example/src/api/person.ts)。
+从 `@Passets/request` 导入 `request`。接口路径直接写后端路径，请求会自动带上 `/api` 前缀和当前登录令牌。以[人员接口](../apps/example/src/api/person.ts)为例。
 
 ```ts
 import request from "@Passets/request";
 import type { PageParams, PageResult } from "@Passets/types/page";
-import type { PersonItem } from "@/api/person";
+import type { PersonFilters, PersonItem } from "@/api/person";
 
-const getDetail = (id: number) =>
+const getPersonDetail = (id: number) =>
   request.get<PersonItem>("/example/person/getDetail", { params: { id } });
 
-const getList = (data: PageParams) =>
+const getPersonList = (data: PersonFilters & PageParams) =>
   request.post<PageResult<PersonItem>>("/example/person/getList", data);
 ```
 
-页面检查 `code` 并处理业务失败。网络错误默认已有提示，HTTP 401 会统一处理登录失效，请求被拒绝时直接返回即可。轮询类 GET 请求可传 `{ silent: true }` 关闭默认错误提示。
+页面检查 `code` 并处理业务失败。请求层会提示网络错误，收到 HTTP 401 时统一处理登录失效。轮询类 GET 请求可传 `{ silent: true }` 关闭默认错误提示。
 
 ```ts
 import { ElMessage } from "element-plus";
-import { updatePerson, type PersonPayload } from "@/api/person";
+import { updatePerson, type PersonItem } from "@/api/person";
 
-async function save(data: PersonPayload & { id: number }) {
+async function save(data: PersonItem) {
   const res = await updatePerson(data).catch(() => null);
   if (!res) return;
   if (res.code !== 200) return ElMessage.error(res.msg || "保存失败");
