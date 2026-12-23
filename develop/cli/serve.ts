@@ -37,32 +37,37 @@ function reportStartup(pending: Set<string>, key: string, time: number | null) {
   }
 }
 
+function startServer(key: string, open: boolean) {
+  const args = [
+    "dev",
+    "--environment",
+    key,
+    "--port",
+    String(ports.get(key)),
+    "--log-level",
+    "warn",
+  ];
+  if (open) args.push("--open");
+  const child = spawn(process.execPath, [rsbuildBin, ...args], {
+    stdio: ["inherit", "inherit", "inherit", "ipc"],
+    cwd: root,
+    env: { ...process.env, PBSTAR_DEV_APP: key },
+  });
+  child.on("error", (err) => {
+    process.exitCode = 1;
+    fail(`${key} 启动失败，${err.message}`);
+  });
+  return child;
+}
+
 function startDevServers(keys: string[]) {
   let stopping = false;
   const pending = new Set(keys);
   const children = keys.map((key) => {
-    const args = [
-      "dev",
-      "--environment",
-      key,
-      "--port",
-      String(ports.get(key)),
-      "--log-level",
-      "warn",
-    ];
-    if (keys.length === 1 && key === "main") args.push("--open");
-    const child = spawn(process.execPath, [rsbuildBin, ...args], {
-      stdio: ["inherit", "inherit", "inherit", "ipc"],
-      cwd: root,
-      env: { ...process.env, PBSTAR_DEV_APP: key },
-    });
+    const child = startServer(key, keys.length === 1 && key === "main");
     child.on("message", (time: number | null) =>
       reportStartup(pending, key, time),
     );
-    child.on("error", (err) => {
-      process.exitCode = 1;
-      fail(`${key} 启动失败，${err.message}`);
-    });
     child.on("exit", (code, signal) => {
       reportStartup(pending, key, null);
       if (!stopping && !signal && code !== 0)
@@ -84,32 +89,37 @@ function startDevServers(keys: string[]) {
   process.once("SIGTERM", () => stop("SIGTERM"));
 }
 
-async function selectApps(mode: Mode, value?: string) {
-  const all = [...ports.keys()];
-  if (value === undefined) {
-    const keys = await checkbox(
-      {
-        message: mode === "dev" ? "选择启动应用" : "选择构建应用",
-        theme: {
-          prefix: theme.prefix,
-          style: {
-            keysHelpTip: () =>
-              dim("↑↓ 移动   空格 选择   a 全选   i 反选   Enter 确认"),
-          },
-          i18n: { disabledError: "主应用必选" },
+async function selectApps(mode: Mode) {
+  const choices = entries.map(({ appKey, name, devPort }) => {
+    const port = mode === "dev" ? dim(`${devPort}  `) : "";
+    return {
+      value: appKey,
+      short: appKey,
+      name: `${appKey.padEnd(12)}  ${port}${name}`,
+      checked: appKey === "main",
+      disabled: appKey === "main" && "必选",
+    };
+  });
+  const keys = await checkbox(
+    {
+      message: mode === "dev" ? "选择启动应用" : "选择构建应用",
+      theme: {
+        prefix: theme.prefix,
+        style: {
+          keysHelpTip: () =>
+            dim("↑↓ 移动   空格 选择   a 全选   i 反选   Enter 确认"),
         },
-        choices: entries.map(({ appKey, name, devPort }) => ({
-          value: appKey,
-          short: appKey,
-          name: `${appKey.padEnd(12)}  ${mode === "dev" ? dim(`${devPort}  `) : ""}${name}`,
-          checked: appKey === "main",
-          disabled: appKey === "main" && "必选",
-        })),
+        i18n: { disabledError: "主应用必选" },
       },
-      { clearPromptOnDone: true },
-    );
-    return [...new Set(["main", ...keys])];
-  }
+      choices,
+    },
+    { clearPromptOnDone: true },
+  );
+  return [...new Set(["main", ...keys])];
+}
+
+function parseApps(value: string) {
+  const all = [...ports.keys()];
   const names = value
     .split(",")
     .map((name) => name.trim())
@@ -126,7 +136,7 @@ async function selectApps(mode: Mode, value?: string) {
 
 async function run(mode: Mode, value?: string) {
   banner(mode === "dev" ? "开发服务" : "生产构建");
-  const keys = await selectApps(mode, value);
+  const keys = value === undefined ? await selectApps(mode) : parseApps(value);
   const selected = apps.filter((app) => keys.includes(app.appKey));
   if (mode === "dev") {
     startDevServers([

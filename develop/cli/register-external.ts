@@ -40,7 +40,9 @@ export function prepareExternal(key: string) {
   if (status && !/^[AM] /.test(status))
     throw Error("请先处理 .gitmodules 的未暂存修改或删除操作");
   const previous = existsSync(file) ? readFileSync(file) : null;
-  for (const source of [["--local"], ...(previous ? [["--file", file]] : [])]) {
+  const sources = [["--local"]];
+  if (previous) sources.push(["--file", file]);
+  for (const source of sources) {
     const config = spawnSync(
       "git",
       ["config", ...source, "--get-regexp", `^submodule\\.${path}\\.`],
