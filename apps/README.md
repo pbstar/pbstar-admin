@@ -2,7 +2,7 @@
 
 先按[快速开始](../README.md#快速开始)启动项目，从[主应用](http://localhost:8800)登录。已有应用可以直接新增页面，需要独立应用时先[创建应用](../develop/README.md#创建应用)。
 
-[新增页面](#新增页面) · [菜单与页签](#菜单与页签) · [登录用户与权限](#登录用户与权限) · [跳转与传参](#跳转与传参) · [应用间通信](#应用间通信) · [外部网站](#外部网站) · [列表与表单](#列表与表单)
+[新增页面](#新增页面) · [菜单与页签](#菜单与页签) · [登录用户与权限](#登录用户与权限) · [跳转与传参](#跳转与传参) · [快捷工作台](#快捷工作台) · [应用间通信](#应用间通信) · [外部网站](#外部网站) · [列表与表单](#列表与表单)
 
 ## 新增页面
 
@@ -86,7 +86,7 @@ const user = getUserInfo();
 
 ## 跳转与传参
 
-`openPage` 的 `path` 填目标菜单的 `url`。省略 `appKey` 时打开当前应用的页面，跨应用时填[目标应用标识](apps.json)。
+`openPage` 始终在主工作区打开页面，`openDrawer` 在右侧抽屉打开页面。两者共用 `OpenPageOptions`，`path` 填菜单的 `url`。省略 `appKey` 时默认使用调用方所属的应用，跨应用时填[目标应用标识](apps.json)。
 
 ```ts
 const { openPage } = window.$wujie!.props;
@@ -120,28 +120,61 @@ const id = typeof query?.id === "string" ? Number(query.id) : 0;
 
 独立编辑页可设置 `keepTab: false`。保存成功后调用 `openPage({ path: "/list" })` 返回本应用列表，保存失败时留在原页。
 
-## 应用间通信
+## 快捷工作台
 
-**跳转时带数据用 `query`，通知正在运行的组件用事件。** 同一工作区一次只挂载一个子应用，离开的页面即使保留页签也收不到广播，事件不会补发。
+抽屉默认宽 600px，浮在主工作区右侧，可切换全屏。首次点击悬浮按钮或调用 `openDrawer()` 时，工作台首页列出可选页面。进入页面后，点击左上角的返回按钮可重新选择。
 
-[通知管理](system/src/views/notice/index.vue)在保存或删除成功后发送事件，[主应用铃铛](../main/src/components/header/notification-bell.vue)收到后更新未读数。
+- **最小化**会保留页面和表单内容，点击右侧标有“已最小化”的页面名即可恢复。
+- **关闭**会卸载页面。再次点击悬浮按钮或调用 `openDrawer()` 会用上次的参数重新打开该页面。刷新浏览器或退出登录后，下次从工作台首页开始。
+
+在[抽屉配置](../main/src/config/drawer.ts)中按展示顺序填写菜单 `key`。目前只配置了「用户权限查询」的 `system_userPermission`。没有授权页面时隐藏入口，配置为 `[]` 可关闭功能。修改配置后重新构建主应用。
 
 ```ts
-const { emitEvent } = window.$wujie!.props;
-emitEvent("system:notice-changed");
+const { openDrawer } = window.$wujie!.props;
+
+function showPermissions(username: string) {
+  openDrawer({
+    appKey: "system",
+    path: "/user-permission",
+    query: { username },
+  });
+}
 ```
 
-子应用也能订阅事件。假设主应用在报表生成后发送 `emitEvent("main:report-ready", 42)`。接收方先检查报表 ID 的类型，并在组件卸载时取消订阅。
+菜单 `key` 只用于配置。调用 `openDrawer` 时，主应用按 `appKey` 和 `path` 匹配已配置且有权限的页面。抽屉内再次调用会切换当前抽屉内容，`query` 不会写入地址栏，也不会新增历史页签。只读属性 `isDrawer` 表示当前页面是否在抽屉内。全屏抽屉调用 `openPage` 后会恢复默认宽度。
+
+## 应用间通信
+
+`emitEvent` 实时广播，`onEvent` 返回取消监听的方法。最小化的抽屉仍能接收事件，已卸载的页面不会补收。
+
+**用户详情联动权限查询**。在「系统应用 → 用户管理」点击「查看」，再从右侧工作台打开[用户权限查询](system/src/views/user-permission/index.vue)。抽屉自动按当前账号查询。也可以先打开查询并最小化，再查看其他用户，恢复抽屉即可看到对应权限。
+
+[用户详情](system/src/views/user/detail.vue)加载成功后发送账号。查询页挂载时先订阅，再通知详情页发送当前账号，这样两种打开顺序都能同步。
 
 ```ts
-import { onBeforeUnmount, ref } from "vue";
+// 用户详情中，ready 在详情接口返回后变为 true
+import { onBeforeUnmount, watch } from "vue";
 
-const { onEvent } = window.$wujie!.props;
-const reportId = ref<number>();
-const stop = onEvent("main:report-ready", (id) => {
-  if (typeof id === "number") reportId.value = id;
-});
-onBeforeUnmount(stop);
+const { emitEvent, onEvent } = window.$wujie!.props;
+function sendUsername() {
+  if (ready.value) emitEvent("system:user-viewed", detailInfo.value.username);
+}
+watch(ready, sendUsername);
+onBeforeUnmount(onEvent("system:permission-query-ready", sendUsername));
+```
+
+```ts
+// 权限查询中，reset 会清空姓名并按账号从第一页查询
+import { onBeforeUnmount } from "vue";
+
+const { isDrawer, onEvent, emitEvent } = window.$wujie!.props;
+if (isDrawer) {
+  const stop = onEvent("system:user-viewed", (username) => {
+    if (typeof username === "string") reset(username);
+  });
+  onBeforeUnmount(stop);
+  emitEvent("system:permission-query-ready");
+}
 ```
 
 ## 外部网站
