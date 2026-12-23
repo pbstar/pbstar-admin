@@ -18,8 +18,7 @@ const detailInfo = ref<UserPayload>({
   role: "",
 });
 const roleName = computed(
-  () =>
-    props.roles.find((item) => item.role_key === detailInfo.value.role)?.name,
+  () => props.roles.find((item) => item.key === detailInfo.value.role)?.name,
 );
 const ready = ref(props.type === "add");
 const error = ref("");
@@ -78,7 +77,7 @@ defineExpose({ ready, getFormValue: () => detailInfo.value });
         placeholder="请选择角色"
         :disabled="id === 1"
         :options="roles"
-        :props="{ label: 'name', value: 'role_key' }"
+        :props="{ label: 'name', value: 'key' }"
       />
     </p-item>
   </div>

@@ -18,3 +18,4 @@
 1. `POST /main/login` 接收 `username`、`password`。恢复会话、退出、修改个人资料和「我的通知」通过请求头 `token` 识别用户，值取自登录返回的 `data.token`。
 2. GET 使用查询参数，POST 使用 JSON。返回体为 `{ code, msg, data }`，成功码为 `200`，分页数据为 `{ list, total }`。需要识别用户的接口在会话失效时返回 HTTP 401。
 3. 代理会去掉 `/api` 前缀。替换后端时保留接口约定，修改开发代理或生产网关的转发地址。
+4. [角色选项](api/role.js)接口 `GET /system/role/getAllList` 返回的 `data` 是 `{ id, name, key }` 数组。`key` 与角色详情中的标识一致，对应用户的 `role` 字段。

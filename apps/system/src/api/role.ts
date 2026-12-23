@@ -8,7 +8,7 @@ export interface RoleItem {
   permissions: string; // 逗号分隔的权限键，all 表示全部权限
 }
 
-export type RoleOption = { id: number; name: string; role_key: string };
+export type RoleOption = Pick<RoleItem, "id" | "name" | "key">;
 export type RoleFilters = { name?: string; key?: string };
 export type RolePayload = Omit<RoleItem, "id"> & { id?: number };
 

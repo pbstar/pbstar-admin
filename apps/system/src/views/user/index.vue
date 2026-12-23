@@ -28,7 +28,7 @@ import Detail from "./detail.vue";
 const Column = ElTableColumn<UserItem>;
 const roles = shallowRef<RoleOption[]>([]);
 const roleNames = computed(
-  () => new Map(roles.value.map((role) => [role.role_key, role.name])),
+  () => new Map(roles.value.map((role) => [role.key, role.name])),
 );
 const actionCount = ["user_view", "user_edit", "user_delete"].filter(
   can,
@@ -166,7 +166,7 @@ async function handleSave() {
           placeholder="请选择角色"
           clearable
           :options="roles"
-          :props="{ label: 'name', value: 'role_key' }"
+          :props="{ label: 'name', value: 'key' }"
         />
       </p-item>
     </p-search>
