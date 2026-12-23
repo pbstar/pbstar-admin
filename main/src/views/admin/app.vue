@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { destroyApp, startApp } from "wujie";
+import { clearAssetsCache, destroyApp, startApp } from "wujie";
 import LayoutLoading from "@/components/layout/layout-loading.vue";
 import AppLoadError from "@/components/layout/app-load-error.vue";
 import { hasPermission, expireSession, getUserInfo } from "@/session";
@@ -18,7 +18,7 @@ const route = useRoute();
 const router = useRouter();
 const container = ref<HTMLElement>();
 const loading = ref(false);
-const failed = ref(false);
+const errorMessage = ref("");
 // 切换子应用时重建挂载容器，并使旧应用的异步回调失效。
 const mountVersion = ref(0);
 // Wujie 会清理与实例同名的查询参数，实例名不能占用宿主的应用路由键。
@@ -31,11 +31,16 @@ const subscriptions = new Set<() => void>();
 let key = "";
 let navigate: NavigatePage | undefined;
 let request = 0;
+let loadTimer: number | undefined;
 
-function fail(error: unknown) {
+function fail(error: unknown, message = "子应用加载失败") {
   console.error(`子应用 ${key} 加载失败`, error);
-  failed.value = true;
+  errorMessage.value = message;
   loading.value = false;
+  // 站点默认页也可能被 Wujie 缓存，重试时需要重新获取入口。
+  const { appUrl } = route.meta;
+  if (typeof appUrl === "string") clearAssetsCache(appUrl);
+  dispose();
 }
 
 function resetPage() {
@@ -48,20 +53,26 @@ async function showPage() {
   const { [key]: path, ...query } = route.query;
   if (!navigate || typeof path !== "string") return;
   const id = resetPage();
-  failed.value = false;
-  loading.value = true;
   try {
     await navigate(path, query);
-    if (id === request) loading.value = false;
+    if (id !== request) return;
+    clearTimeout(loadTimer);
+    loading.value = false;
   } catch (error) {
     if (id === request) fail(error);
   }
 }
 
 function dispose() {
+  clearTimeout(loadTimer);
   mountVersion.value++;
   resetPage();
-  if (key && !navigate) destroyApp(instanceName(key));
+  if (key && (!navigate || errorMessage.value)) {
+    const name = instanceName(key);
+    cached.delete(name);
+    void destroyApp(name);
+  }
+  key = "";
   navigate = undefined;
 }
 
@@ -102,14 +113,19 @@ function mountProps(id: number): MicroAppRuntime {
 async function syncRoute() {
   const { appKey, appUrl } = route.meta;
   if (typeof appKey !== "string" || typeof appUrl !== "string") return;
-  if (key === appKey && navigate) return showPage();
-  if (key === appKey && loading.value) return;
+  if (key === appKey && !navigate) return;
+  if (key && key !== appKey) dispose();
 
-  dispose();
-  const id = mountVersion.value;
   key = appKey;
-  failed.value = false;
+  errorMessage.value = "";
   loading.value = true;
+  clearTimeout(loadTimer);
+  loadTimer = window.setTimeout(() => {
+    fail("等待页面就绪超过 10 秒", "子应用加载超时");
+  }, 10_000);
+  if (navigate) return showPage();
+
+  const id = mountVersion.value;
   await nextTick();
   if (!container.value || mountVersion.value !== id) return;
   await mountApp(appUrl, container.value, id);
@@ -117,15 +133,21 @@ async function syncRoute() {
 
 function mountApp(appUrl: string, el: HTMLElement, id: number) {
   const onError = (error: unknown) => {
-    if (id === mountVersion.value && !failed.value) fail(error);
+    if (id === mountVersion.value) fail(error);
   };
+  // 公共入口在挂载时同步调用 onReady，普通 HTML 不会。
+  const checkReady = () => {
+    if (!navigate) onError(new Error("子应用未调用 onReady"));
+  };
+  // 无脚本的默认页可能让 startApp 一直等待，在脚本队列末尾也检查一次。
+  const jsAfterLoaders = [{ callback: checkReady }];
   return startApp({
     name: instanceName(key),
     url: appUrl,
     el,
     // 用户正在等待页面，连续重排时浏览器可能一直不调度空闲回调。
     fiber: false,
-    plugins: [{ jsIgnores: [mermaidScript] }],
+    plugins: [{ jsIgnores: [mermaidScript], jsAfterLoaders }],
     props: mountProps(id),
     loadError(url, error) {
       // 编辑器的可选 CDN 资源离线时，仍允许编辑和预览普通 Markdown。
@@ -133,7 +155,9 @@ function mountApp(appUrl: string, el: HTMLElement, id: number) {
         return;
       onError(error);
     },
-  }).catch(onError);
+  })
+    .then(checkReady)
+    .catch(onError);
 }
 
 watch(() => route.fullPath, syncRoute, { immediate: true });
@@ -146,12 +170,16 @@ onBeforeUnmount(() => {
 <template>
   <div class="subapp-container">
     <div
-      v-show="!failed"
+      v-show="!errorMessage"
       :key="mountVersion"
       ref="container"
       class="subapp"
     ></div>
-    <AppLoadError v-if="failed" @retry="syncRoute" />
+    <AppLoadError
+      v-if="errorMessage"
+      :message="errorMessage"
+      @retry="syncRoute"
+    />
     <LayoutLoading v-if="loading" />
   </div>
 </template>
