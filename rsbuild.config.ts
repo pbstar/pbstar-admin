@@ -4,7 +4,6 @@ import {
   type RsbuildPluginAPI,
 } from "@rsbuild/core";
 import { pluginVue } from "@rsbuild/plugin-vue";
-import { pluginSass } from "@rsbuild/plugin-sass";
 import { distZipPlugin } from "./develop/plugins/dist-zip-plugin";
 import apps from "./apps/apps.json" with { type: "json" };
 
@@ -39,7 +38,6 @@ const createAppConfig = ({
 export default defineConfig({
   plugins: [
     pluginVue(),
-    pluginSass(),
     distZipPlugin(),
     !!PBSTAR_DEV_APP && {
       name: "dev-ready",
