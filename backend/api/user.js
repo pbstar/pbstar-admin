@@ -14,6 +14,48 @@ export function getList(db, input) {
   return { ...result, list: result.list.map(publicUser) };
 }
 
+function permissionGroups(items, permissions = "") {
+  const keys = new Set(permissions.split(","));
+  const groups = new Map();
+  for (const item of items) {
+    if (item.type === "group") continue;
+    if (permissions !== "all" && !keys.has(item.key)) continue;
+    if (!groups.has(item.groupId)) {
+      const { id, appKey, name } = find(items, item.groupId);
+      groups.set(id, { id, appKey, name, menus: [], buttons: [] });
+    }
+    const group = groups.get(item.groupId);
+    if (item.type === "menu") group.menus.push(item.name);
+    else group.buttons.push(item.name);
+  }
+  return [...groups.values()];
+}
+
+export function getPermissionList(db, input, token) {
+  const viewer = currentUser(db, token);
+  const roles = new Map(db.roles.map((role) => [role.key, role]));
+  const keys = roles.get(viewer.role)?.permissions ?? "";
+  check(
+    keys === "all" || keys.split(",").includes("system_userPermission"),
+    "无权查询用户权限",
+    403,
+  );
+  const username = text(input.username ?? "");
+  const users = db.users.filter(
+    (user) => !username || user.username === username,
+  );
+  const { list, total } = page(users, input, ["name"]);
+  return {
+    total,
+    list: list.map(({ name, username, role }) => ({
+      name,
+      username,
+      roleName: roles.get(role)?.name ?? role,
+      groups: permissionGroups(db.permissions, roles.get(role)?.permissions),
+    })),
+  };
+}
+
 export function getAllList(db) {
   return db.users.map(({ id, name }) => ({ id, name }));
 }

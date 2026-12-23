@@ -24,6 +24,7 @@ post("/main/notice/markRead", notice.markRead);
 post("/main/notice/markAllRead", notice.markAllRead);
 
 post("/system/user/getList", user.getList);
+post("/system/user/getPermissionList", user.getPermissionList);
 get("/system/user/getAllList", user.getAllList);
 get("/system/user/getDetail", user.getDetail);
 post("/system/user/create", user.create);
