@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ElButton, ElEmpty, ElInput, ElSelect, vLoading } from "element-plus";
-import { computed, onBeforeMount, ref } from "vue";
+import { computed, onBeforeMount, onBeforeUnmount, ref, watch } from "vue";
 import { getUserDetail, type UserPayload } from "@/api/user";
 import type { RoleOption } from "@/api/role";
 import { PItem } from "@Pcomponents";
@@ -22,6 +22,16 @@ const roleName = computed(
 );
 const ready = ref(props.type === "add");
 const error = ref("");
+
+const { emitEvent, onEvent, isDrawer, hasPermission } = window.$wujie!.props;
+if (view.value && !isDrawer && hasPermission("system_userPermission")) {
+  // 先打开详情或先打开权限查询，都只同步当前正在查看的账号。
+  const sendUsername = () => {
+    if (ready.value) emitEvent("system:user-viewed", detailInfo.value.username);
+  };
+  watch(ready, sendUsername);
+  onBeforeUnmount(onEvent("system:permission-query-ready", sendUsername));
+}
 
 async function load() {
   if (ready.value) return;
