@@ -1,4 +1,4 @@
-import type { MenuItem } from "@Passets/constants/apps";
+import type { MenuItem } from "./config";
 
 export const HOME_PATH = "/admin/pHome";
 

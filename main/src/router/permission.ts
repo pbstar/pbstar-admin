@@ -31,6 +31,7 @@ export function setupRouterGuards(router: Router) {
       return "/403";
     }
     to.meta.pageTitle = page.name;
+    to.meta.keepTab = page.keepTab ?? true;
     to.meta.activeMenu = page.activeMenu ?? page.url;
   });
 }

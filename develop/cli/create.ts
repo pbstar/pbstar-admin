@@ -1,4 +1,4 @@
-import type { AppInfo } from "@Passets/constants/apps";
+import type { AppInfo } from "@Pmain/navigation/config";
 import { menuPages } from "./menus";
 import { input, select } from "@inquirer/prompts";
 import { navIcons } from "@Pmain/navigation/icons";
@@ -71,7 +71,7 @@ async function readOptions() {
     theme,
     message: "应用图标",
     default: "Menu",
-    choices: [...navIcons.keys()],
+    choices: Object.keys(navIcons),
   });
   return { appKey, name, icon };
 }

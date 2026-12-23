@@ -2,7 +2,8 @@ import { computed } from "vue";
 import { useRoute, type LocationQuery } from "vue-router";
 import { can } from "@/session";
 import { appPath, readMenus } from "./menus";
-import { apps, type AppInfo, type MenuItem } from "@Passets/constants/apps";
+import { apps } from "@Passets/constants/apps";
+import type { AppInfo, MenuItem } from "./config";
 
 export interface NavItem extends MenuItem {
   id: string;
@@ -45,7 +46,7 @@ function navigation(app: AppInfo) {
   let entry = "";
 
   function visible(item: NavItem): NavItem[] {
-    if (item.hidden) return [];
+    if (item.showInMenu === false) return [];
     if (item.children?.length) {
       const children = item.children.flatMap(visible);
       return children.length ? [{ ...item, children }] : [];

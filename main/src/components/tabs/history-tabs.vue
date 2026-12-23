@@ -6,13 +6,26 @@ import {
   ElIcon,
 } from "element-plus";
 import { Close, House, MoreFilled } from "@element-plus/icons-vue";
-import { onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  shallowRef,
+  watch,
+} from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { HOME_PATH } from "@/navigation/menus";
 
 const route = useRoute();
 const router = useRouter();
-const tabs = ref<{ name: string; path: string }[]>([]);
+const keptTabs = ref<{ name: string; path: string }[]>([]);
+// 临时页签只在当前地址展示，离开后无需清理历史记录。
+const tabs = computed(() => {
+  const { pageTitle, keepTab } = route.meta;
+  if (keepTab !== false || typeof pageTitle !== "string") return keptTabs.value;
+  return [...keptTabs.value, { name: pageTitle, path: route.fullPath }];
+});
 const moreTabs = shallowRef<typeof tabs.value>([]);
 const strip = ref<HTMLElement>();
 const observer = new ResizeObserver(fitTabs);
@@ -50,21 +63,18 @@ function fitTabs() {
 watch(
   () => route.fullPath,
   (path) => {
-    const name = route.meta.pageTitle;
-    if (
-      typeof name === "string" &&
-      !tabs.value.some((tab) => tab.path === path)
-    ) {
-      tabs.value.push({ name, path });
-    }
+    const { pageTitle, keepTab } = route.meta;
+    if (keepTab === false || typeof pageTitle !== "string") return;
+    if (keptTabs.value.some((tab) => tab.path === path)) return;
+    keptTabs.value.push({ name: pageTitle, path });
   },
   { immediate: true },
 );
 
 function close(path: string) {
-  tabs.value = tabs.value.filter((tab) => tab.path !== path);
+  keptTabs.value = keptTabs.value.filter((tab) => tab.path !== path);
   if (route.fullPath === path)
-    router.push(tabs.value.at(-1)?.path ?? HOME_PATH);
+    void router.push(keptTabs.value.at(-1)?.path ?? HOME_PATH);
 }
 </script>
 

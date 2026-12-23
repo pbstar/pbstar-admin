@@ -4,6 +4,7 @@ import {
   type RsbuildPluginAPI,
 } from "@rsbuild/core";
 import { pluginVue } from "@rsbuild/plugin-vue";
+import type { AppInfo } from "./main/src/navigation/config";
 import { distZipPlugin } from "./develop/plugins/dist-zip-plugin";
 import apps from "./apps/apps.json" with { type: "json" };
 
@@ -24,10 +25,7 @@ const mainConfig: EnvironmentConfig = {
   resolve: { alias: { "@": "./main/src" } },
 };
 
-const createAppConfig = ({
-  appKey,
-  name,
-}: (typeof apps)[number]): EnvironmentConfig => ({
+const createAppConfig = ({ appKey, name }: AppInfo): EnvironmentConfig => ({
   html: { title: name },
   source: { entry: { index: "./apps/main.ts" } },
   output: { distPath: { root: `./develop/dist/${appKey}` } },
