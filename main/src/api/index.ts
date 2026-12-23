@@ -1,13 +1,5 @@
 import request from "@Passets/request";
-
-export interface UserInfo {
-  id: number;
-  name: string;
-  avatar: string;
-  username: string;
-  role: string;
-  permissions: string;
-}
+import type { UserInfo } from "@Passets/types/user";
 
 export type LoginResult = UserInfo & { token: string };
 
@@ -16,7 +8,7 @@ export interface DashboardStats {
   roleCount: number;
 }
 
-export interface UpdateMyInfoPayload {
+interface UpdateMyInfoPayload {
   name?: string;
   avatar?: string;
   username?: string;

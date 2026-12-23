@@ -23,7 +23,7 @@ import {
 } from "@/api/person";
 import { PTable, PSearch, PTitle, PDrawer, PDialog, PItem } from "@Pcomponents";
 import { healthOptions, sexOptions, getOptionLabel } from "@/constants/person";
-import type { PageResult } from "@Passets/request";
+import type { PageResult } from "@Passets/types/page";
 import Detail from "./detail.vue";
 
 const Column = ElTableColumn<PersonItem>;

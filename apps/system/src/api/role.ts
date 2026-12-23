@@ -1,4 +1,5 @@
-import request, { type PageParams, type PageResult } from "@Passets/request";
+import request from "@Passets/request";
+import type { PageParams, PageResult } from "@Passets/types/page";
 
 export interface RoleItem {
   id: number;

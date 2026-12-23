@@ -1,18 +1,18 @@
 import type { Router } from "vue-router";
 import { ElMessage } from "element-plus";
 import { restoreSession, userInfo } from "@/session";
-import { sessionToken } from "@Passets/request/session";
+import { readSession } from "@/session/storage";
 import { resolvePage } from "@/navigation/apps";
 
 export function setupRouterGuards(router: Router) {
   router.beforeEach(async (to) => {
     if (["/login", "/403"].includes(to.path)) return true;
-    const token = sessionToken();
-    if (!token) return "/login";
+    const session = readSession();
+    if (!session) return "/login";
     if (!to.matched.some((record) => record.name === "admin")) return true;
     if (!userInfo.value) {
-      const status = await restoreSession(token);
-      if (status === "stale") return sessionToken() ? false : "/login";
+      const status = await restoreSession(session);
+      if (status === "stale") return readSession() ? false : "/login";
       if (status === "unavailable") {
         to.meta.loadError = "暂时无法恢复登录，请检查网络后重试";
         return true;

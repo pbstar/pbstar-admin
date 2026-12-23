@@ -3,17 +3,17 @@ import { ElConfigProvider } from "element-plus";
 import zhCn from "element-plus/es/locale/lang/zh-cn";
 import "element-plus/dist/index.css";
 import "@Passets/css/base.css";
-import { setUnauthorizedHandler } from "@Passets/request";
+import { bindSession } from "@Pmain/session/http";
 
 let app: App | undefined;
 
 function mount() {
   const { onReady, onUnauthorized } = window.$wujie!.props;
   const page = shallowRef<VNode>();
-  setUnauthorizedHandler(onUnauthorized);
   app = createApp({
     render: () => h(ElConfigProvider, { locale: zhCn }, () => page.value),
   });
+  app.onUnmount(bindSession(onUnauthorized));
   app.mount("#root");
 
   // 只有宿主记录浏览器历史。切换过快时，旧页面即使下载完成也不再渲染。

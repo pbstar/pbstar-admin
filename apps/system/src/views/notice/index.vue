@@ -21,7 +21,7 @@ import {
 import { PTable, PSearch, PTitle, PDrawer, PItem } from "@Pcomponents";
 import { noticeTypes } from "@/constants/notice";
 import { can } from "@/permissions";
-import type { PageResult } from "@Passets/request";
+import type { PageResult } from "@Passets/types/page";
 import Detail from "./detail.vue";
 
 const Column = ElTableColumn<NoticeItem>;
