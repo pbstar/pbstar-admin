@@ -10,7 +10,10 @@ import {
 import { currentUser, hashPassword, publicUser, revoke } from "../auth.js";
 
 export function getList(db, input) {
-  const result = page(db.users, input, ["name", "username", "role"]);
+  const users = input.role
+    ? db.users.filter((user) => user.role === input.role)
+    : db.users;
+  const result = page(users, input, ["name", "username"]);
   return { ...result, list: result.list.map(publicUser) };
 }
 
@@ -41,9 +44,9 @@ export function getPermissionList(db, input, token) {
     403,
   );
   const username = text(input.username ?? "");
-  const users = db.users.filter(
-    (user) => !username || user.username === username,
-  );
+  const users = username
+    ? db.users.filter((user) => user.username === username)
+    : db.users;
   const { list, total } = page(users, input, ["name"]);
   return {
     total,
