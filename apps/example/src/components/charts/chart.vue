@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from "vue";
+import { onBeforeUnmount, onMounted, useTemplateRef } from "vue";
 import { init, use, type ECharts, type EChartsCoreOption } from "echarts/core";
 import { BarChart, LineChart, PieChart } from "echarts/charts";
 import {
@@ -22,7 +22,7 @@ use([
 ]);
 
 const props = defineProps<{ option: EChartsCoreOption }>();
-const container = ref<HTMLDivElement>();
+const container = useTemplateRef("container");
 let chart: ECharts | undefined;
 const observer = new ResizeObserver(() => chart?.resize());
 

@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  ref,
+  useTemplateRef,
+  watch,
+} from "vue";
 import { useRouter, type LocationQuery } from "vue-router";
 import { bus, clearAssetsCache, destroyApp, startApp } from "wujie";
 import LayoutLoading from "@/components/layout/layout-loading.vue";
@@ -26,7 +33,7 @@ const appUrl = computed(() =>
     ? `http://localhost:${props.app.devPort}/`
     : props.app.proUrl,
 );
-const container = ref<HTMLElement>();
+const container = useTemplateRef("container");
 const loading = ref(false);
 const errorMessage = ref("");
 // 切换子应用时重建挂载容器，并使旧应用的异步回调失效。
