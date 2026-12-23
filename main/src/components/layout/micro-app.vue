@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, ref, watch } from "vue";
-import { useRoute, useRouter } from "vue-router";
-import { clearAssetsCache, destroyApp, startApp } from "wujie";
+import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
+import { useRouter, type LocationQuery } from "vue-router";
+import { bus, clearAssetsCache, destroyApp, startApp } from "wujie";
 import LayoutLoading from "@/components/layout/layout-loading.vue";
 import AppLoadError from "@/components/layout/app-load-error.vue";
 import { hasPermission, expireSession, getUserInfo } from "@/session";
 import { appPath } from "@/navigation/menus";
-import { emitEvent, onEvent } from "@/micro/events";
+import type { AppInfo } from "@/navigation/config";
+import { emitEvent, onEvent, OPEN_DRAWER, OPEN_PAGE } from "@/micro/events";
 import { apps } from "@Passets/constants/apps";
 import type {
   AppEventHandler,
@@ -14,15 +15,25 @@ import type {
   NavigatePage,
 } from "@/micro/props";
 
-const route = useRoute();
+const props = defineProps<{
+  app: AppInfo;
+  query: LocationQuery;
+  isDrawer?: boolean;
+}>();
 const router = useRouter();
+const appUrl = computed(() =>
+  import.meta.env.DEV
+    ? `http://localhost:${props.app.devPort}/`
+    : props.app.proUrl,
+);
 const container = ref<HTMLElement>();
 const loading = ref(false);
 const errorMessage = ref("");
 // 切换子应用时重建挂载容器，并使旧应用的异步回调失效。
 const mountVersion = ref(0);
-// Wujie 会清理与实例同名的查询参数，实例名不能占用宿主的应用路由键。
-const instanceName = (key: string) => `micro-${key}`;
+// 同一个应用可同时在两处运行，实例名也要避开宿主的路由参数名。
+const instanceName = (key: string) =>
+  `${props.isDrawer ? "drawer" : "micro"}-${key}`;
 // Mermaid 依赖原生脚本作用域，交给 iframe 直接加载。
 const mermaidScript =
   /^https:\/\/unpkg\.com\/mermaid@[\d.]+\/dist\/mermaid\.min\.js$/;
@@ -38,8 +49,7 @@ function fail(error: unknown, message = "子应用加载失败") {
   errorMessage.value = message;
   loading.value = false;
   // 站点默认页也可能被 Wujie 缓存，重试时需要重新获取入口。
-  const { appUrl } = route.meta;
-  if (typeof appUrl === "string") clearAssetsCache(appUrl);
+  clearAssetsCache(appUrl.value);
   dispose();
 }
 
@@ -50,7 +60,7 @@ function resetPage() {
 }
 
 async function showPage() {
-  const { [key]: path, ...query } = route.query;
+  const { [key]: path, ...query } = props.query;
   if (!navigate || typeof path !== "string") return;
   const id = resetPage();
   try {
@@ -88,10 +98,16 @@ function subscribe(name: string, handler: AppEventHandler) {
 function mountProps(id: number): MicroAppRuntime {
   const active = () => mountVersion.value === id;
   return {
+    isDrawer: props.isDrawer,
     getUserInfo: () => (active() ? getUserInfo() : null),
     hasPermission,
+    openDrawer(page) {
+      if (!active()) return;
+      bus.$emit(OPEN_DRAWER, page && { ...page, appKey: page.appKey ?? key });
+    },
     openPage({ path, appKey = key, query }) {
       if (!active()) return;
+      if (props.isDrawer) bus.$emit(OPEN_PAGE);
       const known = apps.some((app) => app.appKey === appKey);
       void router.push(known ? appPath(appKey, path, query) : "/404");
     },
@@ -110,9 +126,8 @@ function mountProps(id: number): MicroAppRuntime {
   };
 }
 
-async function syncRoute() {
-  const { appKey, appUrl } = route.meta;
-  if (typeof appKey !== "string" || typeof appUrl !== "string") return;
+async function loadPage() {
+  const { appKey } = props.app;
   if (key === appKey && !navigate) return;
   if (key && key !== appKey) dispose();
 
@@ -128,10 +143,10 @@ async function syncRoute() {
   const id = mountVersion.value;
   await nextTick();
   if (!container.value || mountVersion.value !== id) return;
-  await mountApp(appUrl, container.value, id);
+  await mountApp(container.value, id);
 }
 
-function mountApp(appUrl: string, el: HTMLElement, id: number) {
+function mountApp(el: HTMLElement, id: number) {
   const onError = (error: unknown) => {
     if (id === mountVersion.value) fail(error);
   };
@@ -143,7 +158,7 @@ function mountApp(appUrl: string, el: HTMLElement, id: number) {
   const jsAfterLoaders = [{ callback: checkReady }];
   return startApp({
     name: instanceName(key),
-    url: appUrl,
+    url: appUrl.value,
     el,
     // 用户正在等待页面，连续重排时浏览器可能一直不调度空闲回调。
     fiber: false,
@@ -160,7 +175,7 @@ function mountApp(appUrl: string, el: HTMLElement, id: number) {
     .catch(onError);
 }
 
-watch(() => route.fullPath, syncRoute, { immediate: true });
+watch([() => props.app, () => props.query], loadPage, { immediate: true });
 onBeforeUnmount(() => {
   dispose();
   cached.forEach((name) => destroyApp(name));
@@ -178,7 +193,7 @@ onBeforeUnmount(() => {
     <AppLoadError
       v-if="errorMessage"
       :message="errorMessage"
-      @retry="syncRoute"
+      @retry="loadPage"
     />
     <LayoutLoading v-if="loading" />
   </div>

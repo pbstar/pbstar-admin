@@ -3,6 +3,7 @@ import { useRoute, type LocationQuery } from "vue-router";
 import { hasPermission } from "@/session";
 import { appPath, readMenus } from "./menus";
 import { apps } from "@Passets/constants/apps";
+import { drawerPages } from "@/config/drawer";
 import type { AppInfo, MenuItem } from "./config";
 
 export interface NavItem extends MenuItem {
@@ -10,26 +11,49 @@ export interface NavItem extends MenuItem {
   children?: NavItem[];
 }
 
-function buildMenu(appKey: string) {
+const pagesByKey = new Map<
+  string,
+  { app: AppInfo; key: string; name: string; path: string; icon?: string }
+>();
+
+function buildMenu(app: AppInfo) {
+  const { appKey } = app;
   const items = readMenus(appKey);
   if (!items) return;
   const pages = new Map<string, NavItem>();
 
-  function build(item: MenuItem): NavItem {
+  function build(item: MenuItem, parentIcon?: string): NavItem {
+    const icon = item.icon ?? parentIcon;
     const node = {
       ...item,
       id: item.key ?? item.name,
       url: item.url && appPath(appKey, item.url),
       activeMenu: item.activeMenu && appPath(appKey, item.activeMenu),
-      children: item.children?.map(build),
+      children: item.children?.map((child) => build(child, icon)),
     };
-    if (item.url) pages.set(item.url, node);
+    if (item.url && item.key) {
+      pages.set(item.url, node);
+      pagesByKey.set(item.key, {
+        app,
+        key: item.key,
+        name: item.name,
+        path: item.url,
+        icon,
+      });
+    }
     return node;
   }
-  return { tree: items.map(build), pages };
+  return { tree: items.map((item) => build(item)), pages };
 }
 
-const menus = new Map(apps.map(({ appKey }) => [appKey, buildMenu(appKey)]));
+const menus = new Map(apps.map((app) => [app.appKey, buildMenu(app)]));
+
+export const visibleDrawerPages = computed(() =>
+  drawerPages.flatMap((key) => {
+    const page = pagesByKey.get(key);
+    return page && hasPermission(key) ? [page] : [];
+  }),
+);
 
 // 隐藏页也参与路由匹配和鉴权，业务参数不影响页面匹配。
 export function resolvePage(key: string, query: LocationQuery) {

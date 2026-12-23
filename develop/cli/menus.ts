@@ -1,6 +1,8 @@
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import type { AppInfo, MenuItem } from "@Pmain/navigation/config";
+import { drawerPages } from "@Pmain/config/drawer";
+import registry from "@Papps/apps.json" with { type: "json" };
 import { root } from "./registry";
 
 type Page = { key: string; name: string };
@@ -63,4 +65,11 @@ export function menuPages(dir: string, keys = new Set<string>()): Page[] {
 export function validateMenus(apps: AppInfo[]) {
   const keys = new Set<string>();
   for (const { appKey } of apps) menuPages(join(root, "apps", appKey), keys);
+  // 单独构建子应用时，其他应用的菜单不在本次检查范围内。
+  if (apps.length !== registry.length) return;
+  if (new Set(drawerPages).size !== drawerPages.length)
+    throw Error("抽屉页面配置中有重复的菜单 key");
+  for (const key of drawerPages) {
+    if (!keys.has(key)) throw Error(`抽屉页面未找到对应的菜单：${key}`);
+  }
 }

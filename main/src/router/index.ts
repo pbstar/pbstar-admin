@@ -7,16 +7,12 @@ import { apps } from "@Passets/constants/apps";
 import { HOME_PATH } from "@/navigation/menus";
 import { setupRouterGuards } from "./permission";
 
-const appsRouter: RouteRecordRaw[] = apps.map(
-  ({ appKey, devPort, proUrl }) => ({
-    path: appKey,
-    component: () => import("@/views/admin/app.vue"),
-    meta: {
-      appKey,
-      appUrl: import.meta.env.DEV ? `http://localhost:${devPort}/` : proUrl,
-    },
-  }),
-);
+const appsRouter: RouteRecordRaw[] = apps.map((app) => ({
+  path: app.appKey,
+  component: () => import("@/components/layout/micro-app.vue"),
+  meta: { appKey: app.appKey },
+  props: (route) => ({ app, query: route.query }),
+}));
 
 const router = createRouter({
   history: createWebHistory(),

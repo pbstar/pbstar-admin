@@ -1,8 +1,10 @@
 import { bus } from "wujie";
 import type { AppEventHandler } from "./props";
 
-// 业务事件与无界内部事件隔离，不保留历史消息。
-const eventKey = (name: string) => `pbstar:${name}`;
+// 业务事件统一加独立前缀，避免同名广播触发工作台操作。
+const eventKey = (name: string) => `pbstar:business:${name}`;
+export const OPEN_DRAWER = "pbstar:internal:openDrawer";
+export const OPEN_PAGE = "pbstar:internal:openPage";
 
 export function emitEvent(name: string, payload?: unknown) {
   bus.$emit(eventKey(name), payload);
