@@ -4,11 +4,13 @@ import {
   ElButton,
   ElEmpty,
   ElIcon,
+  ElMessage,
   ElPopover,
   vLoading,
 } from "element-plus";
 import { Bell } from "@element-plus/icons-vue";
 import { ref, onMounted, onUnmounted } from "vue";
+import { onEvent } from "@/micro/events";
 import {
   getMyNoticeList,
   getNoticeUnreadCount,
@@ -51,9 +53,10 @@ async function refresh() {
 
 async function read(item?: MyNoticeItem) {
   if (item?.isRead || loading.value) return;
-  const request = item ? markNoticeRead({ id: item.id }) : markAllNoticeRead();
+  const request = item ? markNoticeRead(item.id) : markAllNoticeRead();
   const res = await request.catch(() => null);
-  if (res?.code !== 200) return refresh();
+  if (!res) return;
+  if (res.code !== 200) return ElMessage.error(res.msg || "标记已读失败");
   if (item) item.isRead = true;
   else noticeList.value.forEach((notice) => (notice.isRead = true));
   void fetchUnreadCount();
@@ -66,11 +69,13 @@ function poll() {
   timer = setInterval(fetchUnreadCount, 10 * 60 * 1000);
 }
 
+const stopListening = onEvent("system:notice-changed", fetchUnreadCount);
 onMounted(() => {
   poll();
   document.addEventListener("visibilitychange", poll);
 });
 onUnmounted(() => {
+  stopListening();
   clearInterval(timer);
   document.removeEventListener("visibilitychange", poll);
 });

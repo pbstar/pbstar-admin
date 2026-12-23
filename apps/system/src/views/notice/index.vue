@@ -24,7 +24,7 @@ import type { PageResult } from "@Passets/types/page";
 import Detail from "./detail.vue";
 
 const Column = ElTableColumn<NoticeItem>;
-const { hasPermission } = window.$wujie!.props;
+const { hasPermission, emitEvent } = window.$wujie!.props;
 const canView = hasPermission("notice_view");
 const canEdit = hasPermission("notice_edit");
 const canDelete = hasPermission("notice_delete");
@@ -84,6 +84,7 @@ async function handleDelete(row: NoticeItem) {
   if (!res) return;
   if (res.code !== 200) return ElMessage.error(res.msg || "删除失败");
   ElMessage.success("删除成功");
+  emitEvent("system:notice-changed");
   if (page.value.list.length === 1 && pageNumber.value > 1) pageNumber.value--;
   else initTable();
 }
@@ -101,6 +102,7 @@ async function handleSave() {
   if (!res) return;
   if (res.code !== 200) return ElMessage.error(res.msg || "保存失败");
   ElMessage.success("保存成功");
+  emitEvent("system:notice-changed");
   isDetail.value = false;
   initTable();
 }
