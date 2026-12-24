@@ -45,7 +45,8 @@
     {"id":37,"appKey":"example","type":"group","groupId":0,"key":"","name":"外部网站","remark":""},
     {"id":38,"appKey":"example","type":"menu","groupId":37,"key":"example_juejinHome","name":"掘金首页","remark":""},
     {"id":39,"appKey":"example","type":"menu","groupId":37,"key":"example_juejinPins","name":"沸点","remark":""},
-    {"id":40,"appKey":"system","type":"menu","groupId":1,"key":"system_userPermission","name":"用户权限查询","remark":""}
+    {"id":40,"appKey":"system","type":"menu","groupId":1,"key":"system_userPermission","name":"用户权限查询","remark":""},
+    {"id":41,"appKey":"example","type":"menu","groupId":37,"key":"example_youdaoTranslate","name":"有道翻译","remark":""}
   ],
   "persons": [
     {"id":1,"name":"张三","age":28,"sex":"1","ethnic":"汉族","isHealthy":"1"},

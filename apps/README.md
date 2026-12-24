@@ -206,7 +206,10 @@ emitEvent("system:permission-query-ready");
 
 ## 外部网站
 
-「示例应用 → 外部网站」下的[掘金首页](example/src/views/website/home/index.vue)和[沸点](example/src/views/website/pins/index.vue)是两个独立菜单，可分别授权。按[菜单配置](example/src/menus.json)填写子应用路径，外部地址写在各自页面的 iframe 中。
+在[菜单配置](example/src/menus.json)中填写子应用路径，外部地址写在页面的 iframe 中。每个页面可单独授权。
+
+- [掘金首页](example/src/views/website/home/index.vue)和[沸点](example/src/views/website/pins/index.vue)从「示例应用 → 外部网站」打开。
+- [有道翻译](example/src/views/website/youdao/index.vue)设置了 `isPanel: true`，只在[快捷面板](#快捷面板)中打开。
 
 ```vue
 <template>

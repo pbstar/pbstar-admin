@@ -46,6 +46,12 @@
         "key": "example_juejinPins",
         "name": "沸点",
         "url": "/website/pins"
+      },
+      {
+        "key": "example_youdaoTranslate",
+        "name": "有道翻译",
+        "url": "/website/youdao",
+        "isPanel": true
       }
     ]
   }
