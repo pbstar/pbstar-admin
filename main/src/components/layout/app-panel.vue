@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PIcon } from "@Pcomponents";
 import {
   computed,
   nextTick,
@@ -10,21 +11,17 @@ import {
 } from "vue";
 import type { LocationQuery } from "vue-router";
 import { bus } from "wujie";
-import { ElButton, ElIcon, ElMessage } from "element-plus";
+import { ElButton, ElMessage } from "element-plus";
 import {
   ArrowLeft,
-  ArrowRight,
   Close,
-  Files,
   FullScreen,
   Minus,
   ScaleToOriginal,
-  TopLeft,
 } from "@element-plus/icons-vue";
 import { OPEN_PAGE, OPEN_PANEL } from "@/micro/events";
 import type { OpenPageOptions } from "@/micro/props";
 import { visiblePanelPages as pages } from "@/navigation/apps";
-import { navIcon } from "@/navigation/icons";
 import { appQuery } from "@/navigation/menus";
 import MicroApp from "./micro-app.vue";
 
@@ -185,13 +182,11 @@ onBeforeUnmount(() => {
     @click="state === 'minimized' ? restore() : open()"
   >
     <template v-if="state === 'minimized'">
-      <el-icon :size="19">
-        <component :is="selecting || !page ? Files : navIcon(page.icon)" />
-      </el-icon>
+      <p-icon :name="selecting || !page ? 'Files' : page.icon" :size="19" />
       <span>{{ title }}<small>已最小化</small></span>
-      <el-icon :size="16"><TopLeft /></el-icon>
+      <p-icon :size="16" name="TopLeft" />
     </template>
-    <el-icon v-else :size="22"><Files /></el-icon>
+    <p-icon v-else :size="22" name="Files" />
   </button>
   <!-- 最小化时保持子应用挂载，关闭时释放实例。 -->
   <aside
@@ -254,10 +249,10 @@ onBeforeUnmount(() => {
         type="button"
         @click="open({ appKey: item.app.appKey, path: item.path })"
       >
-        <el-icon :size="20"><component :is="navIcon(item.icon)" /></el-icon>
+        <p-icon :name="item.icon" :size="20" />
         <span>{{ item.name }}</span>
         <small v-if="item.key === current?.key">上次打开</small>
-        <el-icon :size="14"><ArrowRight /></el-icon>
+        <p-icon :size="14" name="ArrowRight" />
       </button>
     </nav>
     <template v-if="!fullscreen">

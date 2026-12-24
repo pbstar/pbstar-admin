@@ -1,11 +1,6 @@
 <script setup lang="ts">
-import {
-  ElDropdown,
-  ElDropdownItem,
-  ElDropdownMenu,
-  ElIcon,
-} from "element-plus";
-import { Close, House, MoreFilled } from "@element-plus/icons-vue";
+import { PIcon } from "@Pcomponents";
+import { ElDropdown, ElDropdownItem, ElDropdownMenu } from "element-plus";
 import {
   computed,
   onBeforeUnmount,
@@ -91,7 +86,7 @@ function close(path: string) {
       :to="HOME_PATH"
       aria-label="首页"
     >
-      <el-icon size="16"><House /></el-icon><span>首页</span>
+      <p-icon size="16" name="House" /><span>首页</span>
     </RouterLink>
     <div ref="strip" class="tab-strip">
       <div
@@ -118,7 +113,7 @@ function close(path: string) {
           :aria-label="'关闭' + tab.name"
           @click="close(tab.path)"
         >
-          <el-icon size="12"><Close /></el-icon>
+          <p-icon size="12" name="Close" />
         </button>
       </div>
       <el-dropdown
@@ -135,7 +130,7 @@ function close(path: string) {
           aria-label="更多页签"
           title="更多页签"
         >
-          <el-icon size="16"><MoreFilled /></el-icon>
+          <p-icon size="16" name="MoreFilled" />
         </button>
         <template #dropdown>
           <el-dropdown-menu>

@@ -40,17 +40,20 @@
       {
         "key": "example_juejinHome",
         "name": "掘金首页",
-        "url": "/website/home"
+        "url": "/website/home",
+        "icon": "https://lf-web-assets.juejin.cn/obj/juejin-web/xitu_juejin_web/static/favicons/favicon-32x32.png"
       },
       {
         "key": "example_juejinPins",
         "name": "沸点",
-        "url": "/website/pins"
+        "url": "/website/pins",
+        "icon": "https://lf-web-assets.juejin.cn/obj/juejin-web/xitu_juejin_web/static/favicons/favicon-32x32.png"
       },
       {
         "key": "example_youdaoTranslate",
         "name": "有道翻译",
         "url": "/website/youdao",
+        "icon": "https://ydlunacommon-cdn.nosdn.127.net/31cf4b56e6c0b3af668aa079de1a898c.png",
         "isPanel": true
       }
     ]

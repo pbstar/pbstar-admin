@@ -1,8 +1,6 @@
 <script setup lang="ts">
-import { ElIcon } from "element-plus";
-import { Right, Select } from "@element-plus/icons-vue";
+import { PIcon } from "@Pcomponents";
 import type { AppItem } from "@/navigation/apps";
-import { navIcon } from "@/navigation/icons";
 
 defineProps<{ app: AppItem; current?: boolean; compact?: boolean }>();
 </script>
@@ -16,17 +14,18 @@ defineProps<{ app: AppItem; current?: boolean; compact?: boolean }>();
     :to="current ? $route.fullPath : app.entry"
   >
     <span class="app-icon" aria-hidden="true">
-      <el-icon :size="compact ? 20 : 22"
-        ><component :is="navIcon(app.icon)"
-      /></el-icon>
+      <p-icon :name="app.icon" :size="compact ? 20 : 22" />
     </span>
     <span class="entry-text">
       <span class="entry-name">{{ app.name }}</span>
       <small>{{ app.summary }}</small>
     </span>
-    <el-icon class="indicator" aria-hidden="true" size="14">
-      <Select v-if="current" /><Right v-else />
-    </el-icon>
+    <p-icon
+      class="indicator"
+      aria-hidden="true"
+      size="14"
+      :name="current ? 'Select' : 'Right'"
+    />
   </RouterLink>
 </template>
 

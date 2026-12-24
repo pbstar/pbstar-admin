@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ElIcon, ElMenu } from "element-plus";
-import { Expand, Fold } from "@element-plus/icons-vue";
+import { PIcon } from "@Pcomponents";
+import { ElMenu } from "element-plus";
 import { computed, ref } from "vue";
 import { useCurrentApp } from "@/navigation/apps";
 import { HOME_PATH } from "@/navigation/menus";
@@ -29,7 +29,7 @@ const items = computed(() => currentApp.value?.tree ?? [home]);
       :aria-expanded="!collapsed"
       @click="collapsed = !collapsed"
     >
-      <el-icon size="16"><Expand v-if="collapsed" /><Fold v-else /></el-icon>
+      <p-icon size="16" :name="collapsed ? 'Expand' : 'Fold'" />
       <span v-if="!collapsed">收起侧栏</span>
     </button>
   </nav>
