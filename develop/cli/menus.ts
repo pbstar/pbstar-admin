@@ -1,10 +1,18 @@
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import type { AppInfo, MenuItem } from "@Pmain/navigation/config";
+import { builtInIcons, isRemoteIcon } from "../../components/p-icon/icons";
 import { root } from "./registry";
 
 type Page = { key: string; name: string };
 const workspaceFields = ["showInMenu", "activeMenu", "keepTab"];
+
+function validateIcon(file: string, name: string, icon: string) {
+  if (!builtInIcons.has(icon) && !isRemoteIcon(icon))
+    throw Error(
+      `${file} ${name} 图标无效：${icon}，请填写 Element Plus 图标名或 HTTP(S) 图片地址`,
+    );
+}
 
 function validateOptions(file: string, item: MenuItem) {
   if (typeof item?.name !== "string" || !item.name.trim())
@@ -44,6 +52,7 @@ function readPages(file: string) {
   const pages: MenuItem[] = [];
   function visit(item: MenuItem) {
     validateOptions(file, item);
+    if (item.icon !== undefined) validateIcon(file, item.name, item.icon);
     if (item.children?.length) item.children.forEach(visit);
     else pages.push(item);
   }
@@ -84,5 +93,8 @@ export function menuPages(dir: string, keys = new Set<string>()): Page[] {
 
 export function validateMenus(apps: AppInfo[]) {
   const keys = new Set<string>();
-  for (const { appKey } of apps) menuPages(join(root, "apps", appKey), keys);
+  for (const { appKey, name, icon } of apps) {
+    validateIcon("apps/apps.json", name, icon);
+    menuPages(join(root, "apps", appKey), keys);
+  }
 }
