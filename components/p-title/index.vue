@@ -1,16 +1,12 @@
 <script setup lang="ts">
-import { ElIcon } from "element-plus";
-import type { Component } from "vue";
+import PIcon from "../p-icon/index.vue";
 
-defineProps<{ title: string; icon?: Component }>();
+defineProps<{ title: string; icon?: string }>();
 </script>
 
 <template>
   <header class="p-title">
-    <h1>
-      <el-icon v-if="icon" :size="18"><component :is="icon" /></el-icon
-      >{{ title }}
-    </h1>
+    <h1><p-icon v-if="icon" :name="icon" :size="18" />{{ title }}</h1>
     <div v-if="$slots.default"><slot /></div>
   </header>
 </template>

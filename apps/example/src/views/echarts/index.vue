@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { PieChart } from "@element-plus/icons-vue";
 import { PTitle } from "@Pcomponents";
 import Chart from "@/components/charts/chart.vue";
 import { days, counts, sources } from "@/constants/charts";
@@ -55,7 +54,7 @@ const charts = [
 
 <template>
   <div class="p-page">
-    <p-title title="图表" :icon="PieChart" />
+    <p-title title="图表" icon="PieChart" />
     <div class="charts">
       <section v-for="chart in charts" :key="chart.title">
         <h2>{{ chart.title }}</h2>

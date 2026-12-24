@@ -8,7 +8,7 @@ import {
   ElTableColumn,
   ElTag,
 } from "element-plus";
-import { Bell, Plus } from "@element-plus/icons-vue";
+import { Plus } from "@element-plus/icons-vue";
 import { ref, shallowRef, useTemplateRef, watch } from "vue";
 import {
   getNoticeList,
@@ -114,7 +114,7 @@ async function handleSave() {
 
 <template>
   <div class="p-list-page">
-    <p-title title="通知管理" :icon="Bell">
+    <p-title title="通知管理" icon="Bell">
       <el-button
         v-if="hasPermission('notice_add')"
         type="primary"

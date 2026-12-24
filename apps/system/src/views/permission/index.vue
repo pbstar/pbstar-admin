@@ -9,7 +9,7 @@ import {
   ElTableColumn,
   ElTag,
 } from "element-plus";
-import { Menu, Plus } from "@element-plus/icons-vue";
+import { Plus } from "@element-plus/icons-vue";
 import { onBeforeMount, ref, useTemplateRef } from "vue";
 import {
   getPermissionList,
@@ -102,7 +102,7 @@ async function handleSave() {
 
 <template>
   <div class="p-list-page">
-    <p-title title="权限管理" :icon="Menu">
+    <p-title title="权限管理" icon="Menu">
       <el-button
         type="primary"
         :icon="Plus"

@@ -9,7 +9,7 @@ import {
   ElSelect,
   ElTableColumn,
 } from "element-plus";
-import { Plus, User } from "@element-plus/icons-vue";
+import { Plus } from "@element-plus/icons-vue";
 import {
   computed,
   onBeforeMount,
@@ -137,7 +137,7 @@ async function handleSave() {
 
 <template>
   <div class="p-list-page">
-    <p-title title="用户管理" :icon="User">
+    <p-title title="用户管理" icon="User">
       <el-button
         v-if="hasPermission('user_add')"
         :disabled="!roles.length"

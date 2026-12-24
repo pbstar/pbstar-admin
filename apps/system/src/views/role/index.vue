@@ -7,7 +7,7 @@ import {
   ElPagination,
   ElTableColumn,
 } from "element-plus";
-import { Avatar, Plus } from "@element-plus/icons-vue";
+import { Plus } from "@element-plus/icons-vue";
 import { ref, shallowRef, useTemplateRef, watch } from "vue";
 import {
   getRoleList,
@@ -112,7 +112,7 @@ async function handleSave() {
 
 <template>
   <div class="p-list-page">
-    <p-title title="角色管理" :icon="Avatar">
+    <p-title title="角色管理" icon="Avatar">
       <el-button
         v-if="hasPermission('role_add')"
         type="primary"

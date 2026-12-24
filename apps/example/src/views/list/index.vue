@@ -11,7 +11,7 @@ import {
   ElTableColumn,
   ElTag,
 } from "element-plus";
-import { Plus, User } from "@element-plus/icons-vue";
+import { Plus } from "@element-plus/icons-vue";
 import { ref, shallowRef, useTemplateRef, watch } from "vue";
 import {
   getPersonList,
@@ -114,7 +114,7 @@ async function handleSave() {
 
 <template>
   <div class="p-list-page">
-    <p-title title="用户列表" :icon="User">
+    <p-title title="用户列表" icon="User">
       <el-button :disabled="loading || !!error" @click="showSummary = true"
         >弹窗示例</el-button
       >
