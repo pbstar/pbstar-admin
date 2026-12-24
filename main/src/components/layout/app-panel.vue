@@ -128,7 +128,7 @@ function open(options?: OpenPageOptions) {
       )
     : page.value;
   if (!pages.value.length || (options && !target)) {
-    ElMessage.warning("该页面不是面板页或无权访问");
+    ElMessage.warning("该页面未配置为面板页，或你没有访问权限");
     return;
   }
   if (target && (target !== page.value || options?.query)) {
@@ -205,8 +205,8 @@ onBeforeUnmount(() => {
         text
         circle
         :icon="ArrowLeft"
-        title="返回快捷面板"
-        aria-label="返回快捷面板"
+        title="返回页面列表"
+        aria-label="返回页面列表"
         @click="selecting = true"
       />
       <h2>{{ title }}</h2>
