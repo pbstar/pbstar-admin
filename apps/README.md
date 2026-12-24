@@ -2,11 +2,13 @@
 
 先按[快速开始](../README.md#快速开始)启动项目，从[主应用](http://localhost:8800)登录。需要独立应用时先[创建应用](../develop/README.md#创建应用)。
 
-[新增页面](#新增页面) · [菜单与页签](#菜单与页签) · [登录用户与权限](#登录用户与权限) · [跳转与传参](#跳转与传参) · [快捷面板](#快捷面板) · [应用间通信](#应用间通信) · [外部网站](#外部网站) · [列表与表单](#列表与表单)
+[新增页面](#新增页面) · [菜单与页签](#菜单与页签) · [登录用户与权限](#登录用户与权限) · [跳转与传参](#跳转与传参) · [快捷面板](#快捷面板) · [应用间通信](#应用间通信) · [外部网站](#外部网站) · [常用页面示例](#常用页面示例)
 
 ## 新增页面
 
 **1. 创建页面**
+
+`@` 指向当前子应用的 `src`。页面放在 `views`，接口和业务类型放在 `api`，共用选项放在 `constants`，应用内复用的组件放在 `components`。
 
 以「部门管理」为例，在 `apps/system/src/views/department/index.vue` 创建页面，对应菜单路径 `/department`，无需注册路由。
 
@@ -167,15 +169,13 @@ function showPermissions(username: string) {
 }
 ```
 
-[用户权限查询](system/src/views/user-permission/index.vue)支持按姓名模糊查询、按账号精确查询。没有查询条件时不发请求。
-
 在面板内调用 `openPanel` 可切换面板页。调用 `openPage` 会在主工作区打开普通页，同时让面板退出全屏。
 
 ## 应用间通信
 
-`emitEvent` 实时广播，`onEvent` 返回取消监听的方法。最小化的面板仍能接收事件，已卸载的页面不会补收。
+`emitEvent` 实时广播，`onEvent` 返回取消监听的方法，页面卸载时调用它。最小化的面板仍能接收事件，已卸载的页面不会补收。
 
-在「系统应用 → 用户管理」点击「查看」，[用户详情](system/src/views/user/detail.vue)加载后会广播账号，快捷面板的「用户权限查询」随即查询。若先打开详情，查询页挂载后会通知详情页再发一次账号。
+在「系统应用 → 用户管理」点击「查看」，[用户详情](system/src/views/user/detail.vue)加载后会广播账号，快捷面板的[用户权限查询](system/src/views/user-permission/index.vue)随即查询。若先打开详情，查询页挂载后会通知详情页再发一次账号。
 
 ```ts
 // view 表示查看模式，ready 在详情加载成功后变为 true
@@ -228,9 +228,7 @@ emitEvent("system:permission-query-ready");
 >
 ```
 
-## 列表与表单
-
-`@` 指向当前子应用的 `src`。页面放在 `views`，接口和业务类型放在 `api`，共用选项放在 `constants`，应用内复用的组件放在 `components`。
+## 常用页面示例
 
 | 场景 | 参考代码 |
 | --- | --- |
@@ -238,5 +236,3 @@ emitEvent("system:permission-query-ready");
 | 抽屉编辑、保存、删除确认 | [共享组件](../components/README.md) · [通知列表](system/src/views/notice/index.vue) · [通知表单](system/src/views/notice/detail.vue) |
 | 下拉选项、权限树 | [角色筛选](system/src/views/user/index.vue) · [角色表单](system/src/views/role/detail.vue) |
 | 数据展示与编辑器 | [图表](example/src/views/echarts/index.vue) · [大屏](example/src/views/big-screen/index.vue) · [Markdown](example/src/views/editor/md/index.vue) · [富文本](example/src/views/editor/rt/index.vue) |
-
-切换页面或参数时会重新创建页面，定时器和手动注册的监听要在卸载时清理。

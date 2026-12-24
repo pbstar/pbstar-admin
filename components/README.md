@@ -8,7 +8,7 @@
 | [PSearch](p-search/index.vue) | 插槽放筛选项。监听 `@search` 和 `@reset`，由页面处理条件和页码 |
 | [PTable](p-table/index.vue) | 传 `data`、`loading` 和 `error`，监听 `@retry`。自带序号列，其余列使用 `el-table-column` |
 | [PItem](p-item/index.vue) | `label` 设置标签，`required` 显示必填标记。查看模式传 `view` 和 `text` |
-| [PDrawer](p-drawer/index.vue) | 当前页面内的表单抽屉。跨页面查看请用[快捷面板](../apps/README.md#快捷面板) |
+| [PDrawer](p-drawer/index.vue) | 当前页面内的表单抽屉 |
 | [PDialog](p-dialog/index.vue) | 居中弹窗，适合查看摘要或填写少量字段 |
 
 ## 表格和分页
@@ -28,14 +28,12 @@ import { ElButton } from "element-plus";
 import { PDialog, PItem } from "@Pcomponents";
 
 const open = ref(false);
-const { getUserInfo } = window.$wujie!.props;
-const user = getUserInfo();
 </script>
 
 <template>
-  <el-button @click="open = true">查看账号</el-button>
-  <p-dialog v-model="open" title="当前账号">
-    <p-item label="姓名" view :text="user?.name" />
+  <el-button @click="open = true">查看详情</el-button>
+  <p-dialog v-model="open" title="部门详情">
+    <p-item label="部门名称" view text="研发部" />
     <template #footer>
       <el-button @click="open = false">关闭</el-button>
     </template>
