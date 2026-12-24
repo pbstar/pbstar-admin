@@ -1,5 +1,14 @@
 # 更新日志
 
+## v0.6.2 2026-12-24
+
+- 新增[快捷面板](apps/README.md#快捷面板)，可与主工作区同时使用，支持拖动、调整大小、全屏和最小化。菜单设置 `isPanel: true` 后，用户可通过悬浮按钮或 `openPanel()` 打开已授权的面板页。
+- 新增[用户权限查询](apps/README.md#应用间通信)。在面板中打开查询页后，查看用户详情即可同步查询该用户的权限。新增[外部网站示例](apps/README.md#外部网站)，在主工作区嵌入掘金，在快捷面板中嵌入有道翻译。
+- 导航和 [PTitle](components/README.md#图标和标题) 统一使用 `PIcon`，支持全部 Element Plus 图标和远程图片。CLI 支持搜索图标和校验图标配置。
+- 子应用加载失败或超过 10 秒未就绪时显示提示，支持重试。修复演示后端按角色筛选用户时的误匹配。
+
+从 v0.6.1 升级时，`PTitle` 的图标改传字符串，例如将 `:icon="User"` 改为 `icon="User"`。Element Plus 按钮的写法不变。使用用户权限查询时，请同步更新[演示后端](backend/README.md)或实现 `POST /system/user/getPermissionList`，并授予 `system_userPermission` 菜单权限。
+
 ## v0.6.1 2026-12-23
 
 - 子应用可通过 `getUserInfo()` 读取登录用户，用 `hasPermission(key)` 判断菜单和按钮权限。`openPage({ path, query, appKey })` 支持跨应用跳转。用 `emitEvent` 和 `onEvent` 收发实时消息，见[子应用开发指南](apps/README.md)。
