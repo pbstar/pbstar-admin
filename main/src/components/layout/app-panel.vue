@@ -21,9 +21,9 @@ import {
   ScaleToOriginal,
   TopLeft,
 } from "@element-plus/icons-vue";
-import { OPEN_DRAWER, OPEN_PAGE } from "@/micro/events";
+import { OPEN_PAGE, OPEN_PANEL } from "@/micro/events";
 import type { OpenPageOptions } from "@/micro/props";
-import { visibleDrawerPages as pages } from "@/navigation/apps";
+import { visiblePanelPages as pages } from "@/navigation/apps";
 import { navIcon } from "@/navigation/icons";
 import { appQuery } from "@/navigation/menus";
 import MicroApp from "./micro-app.vue";
@@ -38,11 +38,90 @@ const state = ref<"closed" | "open" | "minimized">("closed");
 const fullscreen = ref(false);
 const selecting = ref(false);
 const title = computed(() =>
-  selecting.value || !page.value ? "快捷工作台" : page.value.name,
+  selecting.value || !page.value ? "快捷面板" : page.value.name,
 );
 const label = computed(() =>
-  state.value === "minimized" ? `恢复${title.value}` : "打开快捷工作台",
+  state.value === "minimized" ? `恢复${title.value}` : "打开快捷面板",
 );
+
+const edges = ["n", "s", "w", "e", "nw", "ne", "sw", "se"];
+const minWidth = 400;
+const minHeight = 320;
+const viewport = ref({ width: window.innerWidth, height: window.innerHeight });
+const bounds = shallowRef<{
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}>();
+
+function clamp(value: number, min: number, max: number) {
+  return Math.max(min, Math.min(value, max));
+}
+
+// 全屏和浏览器缩放只改变显示范围，保留用户上次调整的窗口位置和大小。
+const panelStyle = computed(() => {
+  if (fullscreen.value) return;
+  const { width: screenWidth, height: screenHeight } = viewport.value;
+  const box = bounds.value;
+  const width = Math.min(screenWidth, Math.max(minWidth, box?.width ?? 600));
+  const height = Math.min(
+    screenHeight,
+    Math.max(minHeight, box?.height ?? 600),
+  );
+  const maxLeft = screenWidth - width;
+  const maxTop = screenHeight - height;
+  const left = clamp(box?.left ?? maxLeft - 24, 0, maxLeft);
+  const top = clamp(box?.top ?? maxTop / 2, 0, maxTop);
+  return {
+    left: `${left}px`,
+    top: `${top}px`,
+    width: `${width}px`,
+    height: `${height}px`,
+  };
+});
+
+function updateViewport() {
+  viewport.value = { width: window.innerWidth, height: window.innerHeight };
+}
+
+function startDrag(event: PointerEvent, edge = "") {
+  if (fullscreen.value || event.button !== 0 || !event.isPrimary) return;
+  if ((event.target as Element).closest("button")) return;
+  event.preventDefault();
+  const handle = event.currentTarget as HTMLElement;
+  const start = panel.value!.getBoundingClientRect();
+  // 指针移入子应用后仍由标题栏或缩放手柄接收事件。
+  handle.setPointerCapture(event.pointerId);
+  handle.onpointermove = (move) => {
+    if (move.pointerId !== event.pointerId) return;
+    const dx = move.clientX - event.clientX;
+    const dy = move.clientY - event.clientY;
+    bounds.value = dragBounds(start, edge, dx, dy);
+  };
+  handle.onlostpointercapture = () => {
+    handle.onpointermove = null;
+  };
+}
+
+function dragBounds(start: DOMRect, edge: string, dx: number, dy: number) {
+  const { width, height } = viewport.value;
+  let { left, top, right, bottom } = start;
+  if (!edge) {
+    return {
+      left: clamp(left + dx, 0, width - start.width),
+      top: clamp(top + dy, 0, height - start.height),
+      width: start.width,
+      height: start.height,
+    };
+  }
+  // 缩放时固定对边，避免达到最小尺寸后窗口跟着指针移动。
+  if (edge.includes("w")) left = clamp(left + dx, 0, right - minWidth);
+  if (edge.includes("e")) right = clamp(right + dx, left + minWidth, width);
+  if (edge.includes("n")) top = clamp(top + dy, 0, bottom - minHeight);
+  if (edge.includes("s")) bottom = clamp(bottom + dy, top + minHeight, height);
+  return { left, top, width: right - left, height: bottom - top };
+}
 
 function open(options?: OpenPageOptions) {
   const target = options
@@ -52,7 +131,7 @@ function open(options?: OpenPageOptions) {
       )
     : page.value;
   if (!pages.value.length || (options && !target)) {
-    ElMessage.warning("该页面不是抽屉页或无权访问");
+    ElMessage.warning("该页面不是面板页或无权访问");
     return;
   }
   if (target && (target !== page.value || options?.query)) {
@@ -84,10 +163,12 @@ function exitFullscreen() {
   fullscreen.value = false;
 }
 
-bus.$on(OPEN_DRAWER, open);
+window.addEventListener("resize", updateViewport);
+bus.$on(OPEN_PANEL, open);
 bus.$on(OPEN_PAGE, exitFullscreen);
 onBeforeUnmount(() => {
-  bus.$off(OPEN_DRAWER, open);
+  window.removeEventListener("resize", updateViewport);
+  bus.$off(OPEN_PANEL, open);
   bus.$off(OPEN_PAGE, exitFullscreen);
 });
 </script>
@@ -118,18 +199,19 @@ onBeforeUnmount(() => {
     v-show="state === 'open'"
     ref="panel"
     tabindex="-1"
-    class="app-drawer"
+    class="app-panel"
     :class="{ fullscreen }"
+    :style="panelStyle"
     :aria-label="title"
   >
-    <header>
+    <header @pointerdown="startDrag($event)">
       <el-button
         v-if="page && !selecting"
         text
         circle
         :icon="ArrowLeft"
-        title="返回工作台"
-        aria-label="返回工作台"
+        title="返回快捷面板"
+        aria-label="返回快捷面板"
         @click="selecting = true"
       />
       <h2>{{ title }}</h2>
@@ -154,7 +236,7 @@ onBeforeUnmount(() => {
         circle
         :icon="Close"
         title="关闭"
-        aria-label="关闭抽屉"
+        aria-label="关闭快捷面板"
         @click="hide('closed')"
       />
     </header>
@@ -162,7 +244,7 @@ onBeforeUnmount(() => {
       v-if="page && current && !selecting"
       :app="page.app"
       :query="current.query"
-      is-drawer
+      is-panel
     />
     <nav v-else aria-label="选择页面">
       <h3>选择页面</h3>
@@ -178,121 +260,17 @@ onBeforeUnmount(() => {
         <el-icon :size="14"><ArrowRight /></el-icon>
       </button>
     </nav>
+    <template v-if="!fullscreen">
+      <span
+        v-for="edge in edges"
+        :key="edge"
+        class="resize"
+        :class="edge"
+        aria-hidden="true"
+        @pointerdown="startDrag($event, edge)"
+      ></span>
+    </template>
   </aside>
 </template>
 
-<style scoped>
-.launcher,
-nav button {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  border: 1px solid var(--border);
-  font: inherit;
-  background: var(--surface);
-  border-radius: var(--radius-lg);
-  cursor: pointer;
-}
-.launcher {
-  position: fixed;
-  inset: auto var(--space-4) 20% auto;
-  z-index: 10;
-  justify-content: center;
-  box-shadow: 0 4px 16px #0f172a1f;
-}
-.launcher:not(.minimized) {
-  width: 46px;
-  height: 46px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--primary);
-  color: white;
-}
-.launcher:not(.minimized):hover {
-  background: var(--primary-text);
-}
-.launcher.minimized {
-  height: 56px;
-  padding: 0 var(--space-3) 0 var(--space-2);
-  color: var(--primary);
-  font-size: var(--font-size-md);
-  font-weight: 600;
-}
-.minimized small {
-  display: block;
-  color: var(--text-secondary);
-  font-weight: 400;
-}
-.app-drawer {
-  position: fixed;
-  inset: 0 0 0 auto;
-  z-index: 10;
-  display: grid;
-  grid-template: var(--header-height) minmax(0, 1fr) / minmax(0, 1fr);
-  width: min(600px, 100vw);
-  background: var(--surface);
-  border-left: 1px solid var(--border);
-  box-shadow: -6px 0 24px #0f172a1a;
-  outline: none;
-}
-.app-drawer.fullscreen {
-  width: 100%;
-  border: none;
-}
-header {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  padding: 0 var(--space-3);
-  border-bottom: 1px solid var(--border);
-}
-header .el-button {
-  margin: 0;
-  font-size: var(--font-size-lg);
-}
-h2 {
-  padding-left: var(--space-2);
-  font-size: var(--font-size-lg);
-}
-h2,
-button span {
-  flex: auto;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  text-align: left;
-  color: var(--text);
-}
-.minimized span {
-  max-width: min(10em, 55vw);
-}
-nav {
-  overflow: auto;
-  padding: var(--space-5);
-  background: var(--background);
-}
-h3 {
-  color: var(--text-secondary);
-  font-size: var(--font-size-md);
-  font-weight: 500;
-}
-nav button {
-  width: 100%;
-  margin-top: var(--space-3);
-  padding: var(--space-4);
-  color: var(--text-secondary);
-}
-.launcher.minimized:hover,
-nav button:hover {
-  border-color: var(--primary-light);
-  color: var(--primary);
-}
-.minimized .el-icon:first-child,
-nav button .el-icon:first-child {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-md);
-  color: var(--primary-text);
-  background: var(--primary-bg);
-}
-</style>
+<style scoped src="./app-panel.css"></style>

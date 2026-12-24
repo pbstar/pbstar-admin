@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import AppDrawer from "@/components/layout/app-drawer.vue";
+import AppPanel from "@/components/layout/app-panel.vue";
 import AppHeader from "@/components/header/app-header.vue";
 import SideNav from "@/components/sidebar/side-nav.vue";
 import HistoryTabs from "@/components/tabs/history-tabs.vue";
@@ -14,7 +14,7 @@ import HistoryTabs from "@/components/tabs/history-tabs.vue";
       <div class="page-frame"><RouterView /></div>
     </main>
   </div>
-  <AppDrawer />
+  <AppPanel />
 </template>
 
 <style scoped>

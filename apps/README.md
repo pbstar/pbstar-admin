@@ -2,7 +2,7 @@
 
 先按[快速开始](../README.md#快速开始)启动项目，从[主应用](http://localhost:8800)登录。需要独立应用时先[创建应用](../develop/README.md#创建应用)。
 
-[新增页面](#新增页面) · [菜单与页签](#菜单与页签) · [登录用户与权限](#登录用户与权限) · [跳转与传参](#跳转与传参) · [快捷工作台](#快捷工作台) · [应用间通信](#应用间通信) · [外部网站](#外部网站) · [列表与表单](#列表与表单)
+[新增页面](#新增页面) · [菜单与页签](#菜单与页签) · [登录用户与权限](#登录用户与权限) · [跳转与传参](#跳转与传参) · [快捷面板](#快捷面板) · [应用间通信](#应用间通信) · [外部网站](#外部网站) · [列表与表单](#列表与表单)
 
 ## 新增页面
 
@@ -61,7 +61,7 @@ import { PTitle } from "@Pcomponents";
 
 | 页面字段 | 默认值 | 何时修改 |
 | --- | --- | --- |
-| `isDrawer` | `false` | 只在[快捷工作台](#快捷工作台)中打开的页面设为 `true` |
+| `isPanel` | `false` | 只在[快捷面板](#快捷面板)中打开的页面设为 `true` |
 | `showInMenu` | `true` | 普通页设为 `false` 可隐藏侧栏入口，仍可通过 `openPage` 打开 |
 | `activeMenu` | 当前路径 | 详情页填本应用内可见的列表路径，让侧栏保持高亮 |
 | `keepTab` | `true` | 临时页设为 `false`，离开后移除页签，浏览器仍可后退 |
@@ -93,7 +93,7 @@ const user = getUserInfo();
 
 ## 跳转与传参
 
-`openPage` 在主工作区打开普通页，`openDrawer` 在右侧工作台打开抽屉页。两者共用 `OpenPageOptions`。
+`openPage` 在主工作区打开普通页，`openPanel` 在快捷面板打开页面。两者共用 `OpenPageOptions`。
 
 | 参数 | 用法 |
 | --- | --- |
@@ -115,7 +115,7 @@ function showList() {
 }
 ```
 
-`openPage` 会将参数写入地址栏，`openDrawer` 只在工作台内保留参数。两者都通过页面的 `query` 属性传值，数字会转成字符串。地址栏中的同名参数可能解析为数组。建议只传记录 ID，由[详情页](example/src/views/list/detail/index.vue)查询数据。
+`openPage` 会将参数写入地址栏，`openPanel` 只在面板内保留参数。两者都通过页面的 `query` 属性传值，数字会转成字符串。地址栏中的同名参数可能解析为数组。建议只传记录 ID，由[详情页](example/src/views/list/detail/index.vue)查询数据。
 
 ```vue
 <script setup lang="ts">
@@ -133,32 +133,33 @@ const id = typeof query?.id === "string" ? Number(query.id) : 0;
 
 独立编辑页可设置 `keepTab: false`。保存成功后调用 `openPage({ path: "/list" })` 返回本应用列表，保存失败时留在原页。
 
-## 快捷工作台
+## 快捷面板
 
-抽屉默认宽 600px，浮在主工作区右侧，可切换全屏。首次点击悬浮按钮或调用 `openDrawer()` 时显示选页列表。进入页面后，点击左上角的返回按钮可重新选择。
+首次点击右侧悬浮按钮或调用 `openPanel()` 时显示选页列表。进入页面后，点击左上角的返回按钮可重新选择。
 
-- **最小化**保留页面状态，点击右侧「已最小化」卡片即可恢复。
-- **关闭**卸载页面。再次打开时沿用上次的页面和参数，刷新或退出登录后回到选页列表。
+- **移动和缩放**。悬浮窗默认大小为 600 × 600 像素。拖动标题栏移动窗口，拖动边框或四角调整大小。退出全屏后恢复原来的位置和大小。
+- **最小化**。保留页面状态，点击右侧「已最小化」卡片即可恢复。
+- **关闭**。卸载页面。再次打开时沿用上次的页面、参数、位置和大小。刷新或退出登录后恢复默认设置，回到选页列表。
 
-在子应用的 `src/menus.json` 中给页面加上 `isDrawer: true`，按菜单 `key` 授权即可。例如[系统应用的用户权限查询](system/src/menus.json)。
+在子应用的 `src/menus.json` 中给页面加上 `isPanel: true`，按菜单 `key` 授权即可。例如[系统应用的用户权限查询](system/src/menus.json)。
 
 ```json
 {
   "key": "system_userPermission",
   "name": "用户权限查询",
   "url": "/user-permission",
-  "isDrawer": true,
+  "isPanel": true,
   "icon": "User"
 }
 ```
 
-抽屉页不显示在侧栏，也不生成页签。请省略 `showInMenu`、`activeMenu` 和 `keepTab`。工作台按[应用清单](apps.json)和菜单顺序列出已授权的抽屉页，没有可用页面时隐藏入口。
+面板页不显示在侧栏，也不生成页签。请省略 `showInMenu`、`activeMenu` 和 `keepTab`。快捷面板按[应用清单](apps.json)和菜单顺序列出已授权的面板页，没有可用页面时隐藏入口。
 
 ```ts
-const { openDrawer } = window.$wujie!.props;
+const { openPanel } = window.$wujie!.props;
 
 function showPermissions(username: string) {
-  openDrawer({
+  openPanel({
     appKey: "system",
     path: "/user-permission",
     query: { username },
@@ -168,13 +169,13 @@ function showPermissions(username: string) {
 
 [用户权限查询](system/src/views/user-permission/index.vue)支持按姓名模糊查询、按账号精确查询。没有查询条件时不发请求。
 
-在抽屉内调用 `openDrawer` 可切换抽屉页。调用 `openPage` 会在主工作区打开普通页，并让全屏抽屉恢复默认宽度。
+在面板内调用 `openPanel` 可切换面板页。调用 `openPage` 会在主工作区打开普通页，同时让面板退出全屏。
 
 ## 应用间通信
 
-`emitEvent` 实时广播，`onEvent` 返回取消监听的方法。最小化的抽屉仍能接收事件，已卸载的页面不会补收。
+`emitEvent` 实时广播，`onEvent` 返回取消监听的方法。最小化的面板仍能接收事件，已卸载的页面不会补收。
 
-在「系统应用 → 用户管理」点击「查看」，[用户详情](system/src/views/user/detail.vue)加载后会广播账号，工作台的「用户权限查询」随即查询。若先打开详情，查询页挂载后会通知详情页再发一次账号。
+在「系统应用 → 用户管理」点击「查看」，[用户详情](system/src/views/user/detail.vue)加载后会广播账号，快捷面板的「用户权限查询」随即查询。若先打开详情，查询页挂载后会通知详情页再发一次账号。
 
 ```ts
 // view 表示查看模式，ready 在详情加载成功后变为 true

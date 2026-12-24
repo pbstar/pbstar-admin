@@ -10,7 +10,7 @@ export interface NavItem extends MenuItem {
   children?: NavItem[];
 }
 
-interface DrawerPage {
+interface PanelPage {
   app: AppInfo;
   key: string;
   name: string;
@@ -22,16 +22,16 @@ function buildMenu(app: AppInfo) {
   const source = readMenus(app.appKey);
   if (!source) return;
   const pages = new Map<string, NavItem>();
-  const drawers: DrawerPage[] = [];
+  const panels: PanelPage[] = [];
 
   function build(items: MenuItem[], parentIcon?: string) {
     const tree: NavItem[] = [];
     for (const item of items) {
       const { key, name, url, activeMenu, children } = item;
       const icon = item.icon ?? parentIcon;
-      // 抽屉页只进入工作台。隐藏的普通页仍可通过 openPage 访问。
-      if (item.isDrawer) {
-        if (key && url) drawers.push({ app, key, name, path: url, icon });
+      // 面板页不加入主工作区的路由和侧栏。隐藏的普通页仍可通过 openPage 访问。
+      if (item.isPanel) {
+        if (key && url) panels.push({ app, key, name, path: url, icon });
         continue;
       }
       const node: NavItem = {
@@ -46,13 +46,13 @@ function buildMenu(app: AppInfo) {
     }
     return tree;
   }
-  return { tree: build(source), pages, drawers };
+  return { tree: build(source), pages, panels };
 }
 
 const menus = new Map(apps.map((app) => [app.appKey, buildMenu(app)]));
-const drawerPages = [...menus.values()].flatMap((menu) => menu?.drawers ?? []);
-export const visibleDrawerPages = computed(() =>
-  drawerPages.filter((page) => hasPermission(page.key)),
+const panelPages = [...menus.values()].flatMap((menu) => menu?.panels ?? []);
+export const visiblePanelPages = computed(() =>
+  panelPages.filter((page) => hasPermission(page.key)),
 );
 
 // 业务参数不影响页面匹配。

@@ -14,7 +14,7 @@ import AppLoadError from "@/components/layout/app-load-error.vue";
 import { hasPermission, expireSession, getUserInfo } from "@/session";
 import { appPath } from "@/navigation/menus";
 import type { AppInfo } from "@/navigation/config";
-import { emitEvent, onEvent, OPEN_DRAWER, OPEN_PAGE } from "@/micro/events";
+import { emitEvent, onEvent, OPEN_PAGE, OPEN_PANEL } from "@/micro/events";
 import { apps } from "@Passets/constants/apps";
 import type {
   AppEventHandler,
@@ -25,7 +25,7 @@ import type {
 const props = defineProps<{
   app: AppInfo;
   query: LocationQuery;
-  isDrawer?: boolean;
+  isPanel?: boolean;
 }>();
 const router = useRouter();
 const appUrl = computed(() =>
@@ -40,7 +40,7 @@ const errorMessage = ref("");
 const mountVersion = ref(0);
 // 同一个应用可同时在两处运行，实例名也要避开宿主的路由参数名。
 const instanceName = (key: string) =>
-  `${props.isDrawer ? "drawer" : "micro"}-${key}`;
+  `${props.isPanel ? "panel" : "micro"}-${key}`;
 // Mermaid 依赖原生脚本作用域，交给 iframe 直接加载。
 const mermaidScript =
   /^https:\/\/unpkg\.com\/mermaid@[\d.]+\/dist\/mermaid\.min\.js$/;
@@ -107,13 +107,13 @@ function mountProps(id: number): MicroAppRuntime {
   return {
     getUserInfo: () => (active() ? getUserInfo() : null),
     hasPermission,
-    openDrawer(page) {
+    openPanel(page) {
       if (!active()) return;
-      bus.$emit(OPEN_DRAWER, page && { ...page, appKey: page.appKey ?? key });
+      bus.$emit(OPEN_PANEL, page && { ...page, appKey: page.appKey ?? key });
     },
     openPage({ path, appKey = key, query }) {
       if (!active()) return;
-      if (props.isDrawer) bus.$emit(OPEN_PAGE);
+      if (props.isPanel) bus.$emit(OPEN_PAGE);
       const known = apps.some((app) => app.appKey === appKey);
       void router.push(known ? appPath(appKey, path, query) : "/404");
     },

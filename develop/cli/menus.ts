@@ -11,19 +11,19 @@ function validateOptions(file: string, item: MenuItem) {
     throw Error(`${file} 缺少名称`);
   if (item.children !== undefined && !Array.isArray(item.children))
     throw Error(`${file} ${item.name} children 须为菜单数组`);
-  for (const field of ["isDrawer", "showInMenu", "keepTab"] as const) {
+  for (const field of ["isPanel", "showInMenu", "keepTab"] as const) {
     if (item[field] !== undefined && typeof item[field] !== "boolean")
       throw Error(`${file} ${item.name} ${field} 须为布尔值`);
   }
   const group = item.children?.length;
-  if (!group && !item.isDrawer) return;
+  if (!group && !item.isPanel) return;
   const fields = group
-    ? ["url", "isDrawer", ...workspaceFields]
+    ? ["url", "isPanel", ...workspaceFields]
     : workspaceFields;
   const conflict = fields.find((field) => field in item);
   if (conflict)
     throw Error(
-      `${file} ${group ? "分组" : "抽屉页"} ${item.name} 不能配置 ${conflict}`,
+      `${file} ${group ? "分组" : "面板页"} ${item.name} 不能配置 ${conflict}`,
     );
 }
 
@@ -31,7 +31,7 @@ function validateActiveMenus(file: string, paths: Map<string, MenuItem>) {
   for (const { name, activeMenu } of paths.values()) {
     if (activeMenu === undefined) continue;
     const target = paths.get(activeMenu);
-    if (!target || target.isDrawer || target.showInMenu === false)
+    if (!target || target.isPanel || target.showInMenu === false)
       throw Error(
         `${file} ${name} activeMenu 须指向本应用的可见菜单 ${activeMenu}`,
       );
