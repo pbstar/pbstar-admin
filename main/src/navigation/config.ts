@@ -7,6 +7,7 @@ export interface MenuItem {
   name: string;
   url?: string;
   icon?: string;
+  isPanel?: boolean;
   showInMenu?: boolean;
   activeMenu?: string;
   keepTab?: boolean;

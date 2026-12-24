@@ -16,9 +16,12 @@
 | 场景 | 接口约定 |
 | --- | --- |
 | 登录 | `POST /main/login` 接收 `username`、`password`，返回 `data.token` 和[用户字段](../assets/types/user.ts)。后续请求头携带 `token` |
+| 刷新后恢复登录 | `POST /main/loginByToken` 从请求头读取 `token`，返回与登录相同的数据 |
 | 普通请求 | GET 使用查询参数，POST 使用 JSON。响应为 `{ code, msg, data }`，业务成功码为 `200` |
 | 分页 | 请求传 `pageNumber` 和 `pageSize`，返回 `data: { list, total }` |
 | 角色选项 | `GET /system/role/getAllList` 返回 `{ id, name, key }` 数组，`key` 对应用户的 `role` |
+| 用户管理 | `POST /system/user/getList` 按姓名、账号模糊匹配，按角色标识精确匹配 |
+| 用户权限查询 | `POST /system/user/getPermissionList` 需要 `system_userPermission` 权限。姓名模糊匹配，账号精确匹配。按用户分页，返回角色和分组下的菜单、操作权限 |
 | 登录失效 | 返回 HTTP 401，前端统一处理 |
 
 业务接口需在服务端校验身份和权限。前端调用示例见[请求与错误处理](../assets/README.md#请求)。

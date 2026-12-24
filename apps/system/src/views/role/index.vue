@@ -7,8 +7,8 @@ import {
   ElPagination,
   ElTableColumn,
 } from "element-plus";
-import { Avatar, Plus } from "@element-plus/icons-vue";
-import { ref, shallowRef, watch } from "vue";
+import { Plus } from "@element-plus/icons-vue";
+import { ref, shallowRef, useTemplateRef, watch } from "vue";
 import {
   getRoleList,
   createRole,
@@ -23,24 +23,28 @@ import Detail from "./detail.vue";
 
 const Column = ElTableColumn<RoleItem>;
 const { hasPermission } = window.$wujie!.props;
-const detailTitles = { add: "新增角色", edit: "编辑角色", view: "角色详情" };
-const detailType = ref<keyof typeof detailTitles>("add");
+const detailTitles: Record<string, string> = {
+  add: "新增角色",
+  edit: "编辑角色",
+  view: "角色详情",
+};
+const detailType = ref("add");
 const detailId = ref(0);
-const isDetail = ref(false);
+const detailOpen = ref(false);
 const saving = ref(false);
-const detailRef = ref<InstanceType<typeof Detail>>();
+const detailRef = useTemplateRef("detailRef");
 
-const searchValue = ref<RoleFilters>({});
+const filters = ref<RoleFilters>({});
 const pageNumber = ref(1);
 const pageSize = ref(10);
 const page = shallowRef<PageResult<RoleItem>>({ list: [], total: 0 });
 const loading = ref(false);
 const error = ref("");
 
-async function initTable() {
+async function reload() {
   loading.value = true;
   const res = await getRoleList({
-    ...searchValue.value,
+    ...filters.value,
     pageNumber: pageNumber.value,
     pageSize: pageSize.value,
   }).catch(() => null);
@@ -49,16 +53,16 @@ async function initTable() {
   page.value = res?.code === 200 ? res.data : { list: [], total: 0 };
 }
 
-watch([pageNumber, pageSize], initTable, { immediate: true });
+watch([pageNumber, pageSize], reload, { immediate: true });
 
-function toSearch() {
-  if (pageNumber.value === 1) initTable();
+function search() {
+  if (pageNumber.value === 1) reload();
   else pageNumber.value = 1;
 }
 
-function toReset() {
-  searchValue.value = {};
-  toSearch();
+function reset() {
+  filters.value = {};
+  search();
 }
 
 function permissionSummary(permissions: string) {
@@ -66,10 +70,10 @@ function permissionSummary(permissions: string) {
   return `${permissions.split(",").filter(Boolean).length} 项权限`;
 }
 
-function openDetail(mode: typeof detailType.value, id = 0) {
+function openDetail(mode: string, id = 0) {
   detailType.value = mode;
   detailId.value = id;
-  isDetail.value = true;
+  detailOpen.value = true;
 }
 
 async function handleDelete(row: RoleItem) {
@@ -85,7 +89,7 @@ async function handleDelete(row: RoleItem) {
   if (res.code !== 200) return ElMessage.error(res.msg || "删除失败");
   ElMessage.success("删除成功");
   if (page.value.list.length === 1 && pageNumber.value > 1) pageNumber.value--;
-  else initTable();
+  else reload();
 }
 
 async function handleSave() {
@@ -101,14 +105,14 @@ async function handleSave() {
   if (!res) return;
   if (res.code !== 200) return ElMessage.error(res.msg || "保存失败");
   ElMessage.success("保存成功");
-  isDetail.value = false;
-  initTable();
+  detailOpen.value = false;
+  reload();
 }
 </script>
 
 <template>
   <div class="p-list-page">
-    <p-title title="角色管理" :icon="Avatar">
+    <p-title title="角色管理" icon="Avatar">
       <el-button
         v-if="hasPermission('role_add')"
         type="primary"
@@ -118,17 +122,17 @@ async function handleSave() {
       >
     </p-title>
 
-    <p-search @search="toSearch" @reset="toReset">
+    <p-search @search="search" @reset="reset">
       <p-item label="角色名称">
         <el-input
-          v-model="searchValue.name"
+          v-model="filters.name"
           placeholder="请输入角色名称"
           clearable
         />
       </p-item>
       <p-item label="角色标识">
         <el-input
-          v-model="searchValue.key"
+          v-model="filters.key"
           placeholder="请输入角色标识"
           clearable
         />
@@ -140,7 +144,7 @@ async function handleSave() {
       :index-offset="(pageNumber - 1) * pageSize"
       :loading="loading"
       :error="error"
-      @retry="initTable"
+      @retry="reload"
     >
       <Column prop="name" label="角色名称" />
       <Column prop="key" label="角色标识" />
@@ -180,7 +184,7 @@ async function handleSave() {
       :total="page.total"
     />
 
-    <p-drawer v-model="isDetail" :title="detailTitles[detailType]">
+    <p-drawer v-model="detailOpen" :title="detailTitles[detailType]">
       <Detail
         :key="`${detailType}-${detailId}`"
         ref="detailRef"
@@ -188,7 +192,7 @@ async function handleSave() {
         :id="detailId"
       />
       <template #footer>
-        <el-button @click="isDetail = false">{{
+        <el-button @click="detailOpen = false">{{
           detailType === "view" ? "关闭" : "取消"
         }}</el-button>
         <el-button

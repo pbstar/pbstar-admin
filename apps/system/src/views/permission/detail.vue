@@ -19,7 +19,7 @@ import { permissionTypes } from "@/constants/permission";
 import { PItem } from "@Pcomponents";
 
 const props = defineProps<{
-  type: "add" | "edit" | "view";
+  type: string;
   id: number;
   appKey: string;
 }>();
@@ -44,11 +44,15 @@ async function load() {
     getPermissionList({ appKey: props.appKey, type: "group" }),
     props.type === "add" ? null : getPermissionDetail(props.id),
   ]).catch(() => null);
-  if (!result || result[0].code !== 200) {
-    error.value = result?.[0].msg || "加载分组失败";
+  if (!result) {
+    error.value = "加载失败，请重试";
     return;
   }
   const [options, res] = result;
+  if (options.code !== 200) {
+    error.value = options.msg || "加载分组失败";
+    return;
+  }
   groups.value = options.data;
   if (res && (res.code !== 200 || !res.data)) {
     error.value = res.msg || "加载详情失败";
@@ -77,9 +81,9 @@ defineExpose({ ready, getFormValue });
 </script>
 
 <template>
-  <el-empty v-if="error" :description="error"
-    ><el-button @click="load">重试</el-button></el-empty
-  >
+  <el-empty v-if="error" :description="error">
+    <el-button @click="load">重试</el-button>
+  </el-empty>
   <div v-else v-loading="!ready" class="p-form-fields">
     <p-item
       label="类型"

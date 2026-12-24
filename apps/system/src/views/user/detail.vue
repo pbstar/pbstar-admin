@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { ElButton, ElEmpty, ElInput, ElSelect, vLoading } from "element-plus";
-import { computed, onBeforeMount, ref } from "vue";
+import { computed, onBeforeMount, onBeforeUnmount, ref, watch } from "vue";
 import { getUserDetail, type UserPayload } from "@/api/user";
 import type { RoleOption } from "@/api/role";
 import { PItem } from "@Pcomponents";
 
 const props = defineProps<{
-  type: "add" | "edit" | "view";
+  type: string;
   id: number;
   roles: RoleOption[];
 }>();
@@ -22,6 +22,17 @@ const roleName = computed(
 );
 const ready = ref(props.type === "add");
 const error = ref("");
+
+const { emitEvent, onEvent, hasPermission } = window.$wujie!.props;
+if (view.value && hasPermission("system_userPermission")) {
+  // 先打开详情或先打开权限查询，都只同步当前正在查看的账号。
+  const sendUsername = () => {
+    if (ready.value) emitEvent("system:user-viewed", detailInfo.value.username);
+  };
+  watch(ready, sendUsername);
+  const stop = onEvent("system:permission-query-ready", sendUsername);
+  onBeforeUnmount(stop);
+}
 
 async function load() {
   if (ready.value) return;
@@ -40,9 +51,9 @@ defineExpose({ ready, detailInfo });
 </script>
 
 <template>
-  <el-empty v-if="error" :description="error"
-    ><el-button @click="load">重试</el-button></el-empty
-  >
+  <el-empty v-if="error" :description="error">
+    <el-button @click="load">重试</el-button>
+  </el-empty>
   <div v-else v-loading="!ready" class="p-form-fields">
     <p-item label="姓名" required :view="view" :text="detailInfo.name">
       <el-input v-model="detailInfo.name" placeholder="请输入姓名" />

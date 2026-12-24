@@ -1,13 +1,12 @@
 <script setup lang="ts">
-import { ElIcon } from "element-plus";
-import { Loading } from "@element-plus/icons-vue";
+import { PIcon } from "@Pcomponents";
 
 defineProps<{ isFixed?: boolean }>();
 </script>
 
 <template>
   <div role="status" class="loading" :class="{ fixed: isFixed }">
-    <el-icon class="is-loading" size="24"><Loading /></el-icon>
+    <p-icon class="is-loading" size="24" name="Loading" />
     加载中…
   </div>
 </template>

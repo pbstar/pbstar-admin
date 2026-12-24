@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount } from "vue";
+import { useTemplateRef, onMounted, onBeforeUnmount } from "vue";
 import { createFitView, type FitViewController } from "fitview";
 import { graphic } from "echarts/core";
 import Chart from "@/components/charts/chart.vue";
 import { days, counts, sources } from "@/constants/charts";
 
-const fitviewRef = ref<HTMLElement>();
+const fitviewRef = useTemplateRef("fitviewRef");
 let view: FitViewController | undefined;
 onMounted(() => {
   view = createFitView({ el: fitviewRef.value! });

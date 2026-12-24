@@ -9,8 +9,15 @@ import {
   ElSelect,
   ElTableColumn,
 } from "element-plus";
-import { Plus, User } from "@element-plus/icons-vue";
-import { computed, onBeforeMount, ref, shallowRef, watch } from "vue";
+import { Plus } from "@element-plus/icons-vue";
+import {
+  computed,
+  onBeforeMount,
+  ref,
+  shallowRef,
+  useTemplateRef,
+  watch,
+} from "vue";
 import {
   getUserList,
   createUser,
@@ -34,31 +41,28 @@ const roleNames = computed(
 const canView = hasPermission("user_view");
 const canEdit = hasPermission("user_edit");
 const canDelete = hasPermission("user_delete");
-const detailTitles = { add: "新增用户", edit: "编辑用户", view: "用户详情" };
-const detailType = ref<keyof typeof detailTitles>("add");
+const detailTitles: Record<string, string> = {
+  add: "新增用户",
+  edit: "编辑用户",
+  view: "用户详情",
+};
+const detailType = ref("add");
 const detailId = ref(0);
-const isDetail = ref(false);
+const detailOpen = ref(false);
 const saving = ref(false);
-const detailRef = ref<InstanceType<typeof Detail>>();
+const detailRef = useTemplateRef("detailRef");
 
-const searchValue = ref<UserFilters>({});
+const filters = ref<UserFilters>({});
 const pageNumber = ref(1);
 const pageSize = ref(10);
 const page = shallowRef<PageResult<UserItem>>({ list: [], total: 0 });
 const loading = ref(false);
 const error = ref("");
 
-async function loadRoles() {
-  rolesFailed.value = false;
-  const res = await getAllRoles().catch(() => null);
-  if (res?.code === 200) roles.value = res.data;
-  else rolesFailed.value = true;
-}
-
-async function initTable() {
+async function reload() {
   loading.value = true;
   const res = await getUserList({
-    ...searchValue.value,
+    ...filters.value,
     pageNumber: pageNumber.value,
     pageSize: pageSize.value,
   }).catch(() => null);
@@ -67,23 +71,31 @@ async function initTable() {
   page.value = res?.code === 200 ? res.data : { list: [], total: 0 };
 }
 
-onBeforeMount(loadRoles);
-watch([pageNumber, pageSize], initTable, { immediate: true });
+watch([pageNumber, pageSize], reload, { immediate: true });
 
-function toSearch() {
-  if (pageNumber.value === 1) initTable();
+async function loadRoles() {
+  rolesFailed.value = false;
+  const res = await getAllRoles().catch(() => null);
+  if (res?.code === 200) roles.value = res.data;
+  else rolesFailed.value = true;
+}
+
+onBeforeMount(loadRoles);
+
+function search() {
+  if (pageNumber.value === 1) reload();
   else pageNumber.value = 1;
 }
 
-function toReset() {
-  searchValue.value = {};
-  toSearch();
+function reset() {
+  filters.value = {};
+  search();
 }
 
-function openDetail(mode: typeof detailType.value, id = 0) {
+function openDetail(mode: string, id = 0) {
   detailType.value = mode;
   detailId.value = id;
-  isDetail.value = true;
+  detailOpen.value = true;
 }
 
 async function handleDelete(row: UserItem) {
@@ -99,7 +111,7 @@ async function handleDelete(row: UserItem) {
   if (res.code !== 200) return ElMessage.error(res.msg || "删除失败");
   ElMessage.success("删除成功");
   if (page.value.list.length === 1 && pageNumber.value > 1) pageNumber.value--;
-  else initTable();
+  else reload();
 }
 
 async function handleSave() {
@@ -118,14 +130,14 @@ async function handleSave() {
   if (!res) return;
   if (res.code !== 200) return ElMessage.error(res.msg || "保存失败");
   ElMessage.success("保存成功");
-  isDetail.value = false;
-  initTable();
+  detailOpen.value = false;
+  reload();
 }
 </script>
 
 <template>
   <div class="p-list-page">
-    <p-title title="用户管理" :icon="User">
+    <p-title title="用户管理" icon="User">
       <el-button
         v-if="hasPermission('user_add')"
         :disabled="!roles.length"
@@ -136,17 +148,13 @@ async function handleSave() {
       >
     </p-title>
 
-    <p-search @search="toSearch" @reset="toReset">
+    <p-search @search="search" @reset="reset">
       <p-item label="姓名">
-        <el-input
-          v-model="searchValue.name"
-          placeholder="请输入姓名"
-          clearable
-        />
+        <el-input v-model="filters.name" placeholder="请输入姓名" clearable />
       </p-item>
       <p-item label="账号">
         <el-input
-          v-model="searchValue.username"
+          v-model="filters.username"
           placeholder="请输入账号"
           clearable
         />
@@ -157,7 +165,7 @@ async function handleSave() {
         >
         <el-select
           v-else
-          v-model="searchValue.role"
+          v-model="filters.role"
           :disabled="!roles.length"
           placeholder="请选择角色"
           clearable
@@ -172,7 +180,7 @@ async function handleSave() {
       :index-offset="(pageNumber - 1) * pageSize"
       :loading="loading"
       :error="error"
-      @retry="initTable"
+      @retry="reload"
     >
       <Column prop="name" label="姓名" min-width="150">
         <template #default="{ row }">
@@ -227,7 +235,7 @@ async function handleSave() {
       :total="page.total"
     />
 
-    <p-drawer v-model="isDetail" :title="detailTitles[detailType]">
+    <p-drawer v-model="detailOpen" :title="detailTitles[detailType]">
       <Detail
         :key="`${detailType}-${detailId}`"
         ref="detailRef"
@@ -236,7 +244,7 @@ async function handleSave() {
         :roles="roles"
       />
       <template #footer>
-        <el-button @click="isDetail = false">{{
+        <el-button @click="detailOpen = false">{{
           detailType === "view" ? "关闭" : "取消"
         }}</el-button>
         <el-button

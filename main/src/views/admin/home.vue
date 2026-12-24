@@ -1,18 +1,17 @@
 <script setup lang="ts">
-import { ElEmpty, ElIcon } from "element-plus";
-import { Avatar, DataAnalysis, Grid, User } from "@element-plus/icons-vue";
+import { ElEmpty } from "element-plus";
 import { computed, ref, onMounted } from "vue";
-import { PTitle } from "@Pcomponents";
+import { PIcon, PTitle } from "@Pcomponents";
 import { getDashboardStats, type DashboardStats } from "@/api";
 import { visibleApps } from "@/navigation/apps";
-import { apps as appList } from "@Passets/constants/apps";
+import { apps } from "@Passets/constants/apps";
 import AppEntry from "@/components/header/app-entry.vue";
 
 const totals = ref<DashboardStats>();
 const metrics = computed(() => [
-  { label: "用户数", value: totals.value?.userCount, icon: User },
-  { label: "应用数", value: appList.length, icon: Grid },
-  { label: "角色数", value: totals.value?.roleCount, icon: Avatar },
+  { label: "用户数", value: totals.value?.userCount, icon: "User" },
+  { label: "应用数", value: apps.length, icon: "Grid" },
+  { label: "角色数", value: totals.value?.roleCount, icon: "Avatar" },
 ]);
 
 onMounted(async () => {
@@ -23,13 +22,10 @@ onMounted(async () => {
 
 <template>
   <div class="p-page">
-    <p-title title="数据概览" :icon="DataAnalysis" />
+    <p-title title="数据概览" icon="DataAnalysis" />
     <dl class="metrics">
       <div v-for="metric in metrics" :key="metric.label" class="metric">
-        <dt>
-          <el-icon size="16"><component :is="metric.icon" /></el-icon
-          >{{ metric.label }}
-        </dt>
+        <dt><p-icon :name="metric.icon" size="16" />{{ metric.label }}</dt>
         <dd>{{ metric.value ?? "—" }}</dd>
       </div>
     </dl>

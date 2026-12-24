@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { EditPen } from "@element-plus/icons-vue";
 import { onBeforeUnmount, ref, shallowRef } from "vue";
 import { Editor, Toolbar } from "@wangeditor-next/editor-for-vue";
 import type { IDomEditor } from "@wangeditor-next/editor";
@@ -13,7 +12,7 @@ onBeforeUnmount(() => editor.value?.destroy());
 
 <template>
   <div class="p-page">
-    <p-title title="富文本编辑器" :icon="EditPen" />
+    <p-title title="富文本编辑器" icon="EditPen" />
     <div class="editor">
       <Toolbar class="toolbar" :editor="editor" />
       <Editor class="body" v-model="html" @onCreated="editor = $event" />

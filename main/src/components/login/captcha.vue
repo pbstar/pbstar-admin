@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { onMounted, useTemplateRef } from "vue";
 
 const emit = defineEmits<{ change: [code: string] }>();
-const canvas = ref<HTMLCanvasElement>();
+const canvas = useTemplateRef("canvas");
 const random = (max: number) => Math.floor(Math.random() * max);
 
 function refresh() {

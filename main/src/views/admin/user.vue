@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ElAvatar, ElButton, ElInput, ElMessage } from "element-plus";
-import { User } from "@element-plus/icons-vue";
 import { ref } from "vue";
 import { useRouter } from "vue-router";
 import { updateMyInfo } from "@/api";
@@ -29,7 +28,7 @@ async function save() {
 
 <template>
   <div class="p-page">
-    <p-title title="个人资料" :icon="User" />
+    <p-title title="个人资料" icon="User" />
     <form class="p-form-fields" @submit.prevent="save">
       <div class="identity">
         <el-avatar :size="56" :src="avatar || defaultAvatar">{{

@@ -13,6 +13,7 @@ export interface MicroAppProps {
   getUserInfo: () => Readonly<UserInfo> | null;
   hasPermission: (key: string) => boolean;
   openPage: (options: OpenPageOptions) => void;
+  openPanel: (options?: OpenPageOptions) => void;
   emitEvent: (name: string, payload?: unknown) => void;
   onEvent: (name: string, handler: AppEventHandler) => () => void;
 }

@@ -1,7 +1,7 @@
 import type { AppInfo } from "@Pmain/navigation/config";
 import { menuPages } from "./menus";
-import { input, select } from "@inquirer/prompts";
-import { navIcons } from "@Pmain/navigation/icons";
+import { input, search, select } from "@inquirer/prompts";
+import { builtInIcons, isRemoteIcon } from "../../components/p-icon/icons";
 import {
   closeSync,
   mkdirSync,
@@ -67,11 +67,18 @@ async function readOptions() {
       validate: (value) => Boolean(value.trim()) || "不能为空",
     })
   ).trim();
-  const icon = await select({
+  const icons = [...builtInIcons.keys()];
+  const icon = await search({
     theme,
-    message: "应用图标",
+    message: "应用图标（搜索名称或粘贴图片地址）",
     default: "Menu",
-    choices: Object.keys(navIcons),
+    source: (term = "") => {
+      const value = term.trim();
+      if (isRemoteIcon(value)) return [value];
+      return icons.filter((name) =>
+        name.toLowerCase().includes(value.toLowerCase()),
+      );
+    },
   });
   return { appKey, name, icon };
 }

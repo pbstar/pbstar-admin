@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { ElEmpty, ElIcon, ElPopover } from "element-plus";
-import { ArrowDown } from "@element-plus/icons-vue";
+import { PIcon } from "@Pcomponents";
+import { ElEmpty, ElPopover } from "element-plus";
 import { useCurrentApp, visibleApps } from "@/navigation/apps";
-import { navIcon } from "@/navigation/icons";
 import AppEntry from "./app-entry.vue";
 
 const currentApp = useCurrentApp();
@@ -30,11 +29,9 @@ const currentApp = useCurrentApp();
           currentApp ? '切换应用，当前为' + currentApp.name : '切换应用'
         "
       >
-        <el-icon size="16"
-          ><component :is="navIcon(currentApp?.icon)"
-        /></el-icon>
+        <p-icon :name="currentApp?.icon" size="16" />
         <span class="name">{{ currentApp?.name || "切换应用" }}</span>
-        <el-icon class="chevron" size="12"><ArrowDown /></el-icon>
+        <p-icon class="chevron" size="12" name="ArrowDown" />
       </button>
     </template>
     <template #default="{ hide }">

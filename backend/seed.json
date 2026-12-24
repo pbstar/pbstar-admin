@@ -6,7 +6,7 @@
   ],
   "roles": [
     {"id":1,"name":"超级管理员","key":"admin","permissions":"all"},
-    {"id":2,"name":"普通管理员","key":"common","permissions":"system_user,user_add,user_edit,user_view,system_role,example_list,example_list_detail,example_echarts,example_editorMd,system_notice,notice_add,notice_edit,notice_view,notice_delete"},
+    {"id":2,"name":"普通管理员","key":"common","permissions":"system_user,user_add,user_edit,user_view,system_userPermission,system_role,example_list,example_list_detail,example_echarts,example_editorMd,system_notice,notice_add,notice_edit,notice_view,notice_delete"},
     {"id":3,"name":"普通用户","key":"user","permissions":"system_user,user_view,example_list,example_list_detail"}
   ],
   "permissions": [
@@ -41,7 +41,12 @@
     {"id":27,"appKey":"example","type":"menu","groupId":22,"key":"example_bigScreen","name":"数据大屏","remark":""},
     {"id":34,"appKey":"out-app","type":"group","groupId":0,"key":"","name":"外部应用","remark":""},
     {"id":35,"appKey":"out-app","type":"menu","groupId":34,"key":"out-app_list","name":"列表","remark":""},
-    {"id":36,"appKey":"example","type":"menu","groupId":18,"key":"example_list_detail","name":"用户详情","remark":""}
+    {"id":36,"appKey":"example","type":"menu","groupId":18,"key":"example_list_detail","name":"用户详情","remark":""},
+    {"id":37,"appKey":"example","type":"group","groupId":0,"key":"","name":"外部网站","remark":""},
+    {"id":38,"appKey":"example","type":"menu","groupId":37,"key":"example_juejinHome","name":"掘金首页","remark":""},
+    {"id":39,"appKey":"example","type":"menu","groupId":37,"key":"example_juejinPins","name":"沸点","remark":""},
+    {"id":40,"appKey":"system","type":"menu","groupId":1,"key":"system_userPermission","name":"用户权限查询","remark":""},
+    {"id":41,"appKey":"example","type":"menu","groupId":37,"key":"example_youdaoTranslate","name":"有道翻译","remark":""}
   ],
   "persons": [
     {"id":1,"name":"张三","age":28,"sex":"1","ethnic":"汉族","isHealthy":"1"},

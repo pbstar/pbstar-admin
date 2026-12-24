@@ -1,11 +1,6 @@
 <script setup lang="ts">
-import {
-  ElDropdown,
-  ElDropdownItem,
-  ElDropdownMenu,
-  ElIcon,
-} from "element-plus";
-import { ArrowDown } from "@element-plus/icons-vue";
+import { PIcon } from "@Pcomponents";
+import { ElDropdown, ElDropdownItem, ElDropdownMenu } from "element-plus";
 import { logout as requestLogout } from "@/api";
 import { useRouter } from "vue-router";
 import { logout, userInfo } from "@/session";
@@ -44,7 +39,7 @@ async function signOut() {
             height="28"
           />
           <span>{{ userInfo?.name || "管理员" }}</span>
-          <el-icon size="12"><ArrowDown /></el-icon>
+          <p-icon size="12" name="ArrowDown" />
         </button>
         <template #dropdown>
           <el-dropdown-menu>

@@ -1,17 +1,13 @@
 <script setup lang="ts">
-import {
-  ElDropdown,
-  ElDropdownItem,
-  ElDropdownMenu,
-  ElIcon,
-} from "element-plus";
-import { Close, House, MoreFilled } from "@element-plus/icons-vue";
+import { PIcon } from "@Pcomponents";
+import { ElDropdown, ElDropdownItem, ElDropdownMenu } from "element-plus";
 import {
   computed,
   onBeforeUnmount,
   onMounted,
   ref,
   shallowRef,
+  useTemplateRef,
   watch,
 } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -19,15 +15,16 @@ import { HOME_PATH } from "@/navigation/menus";
 
 const route = useRoute();
 const router = useRouter();
-const keptTabs = ref<{ name: string; path: string }[]>([]);
+type Tab = { name: string; path: string };
+const keptTabs = ref<Tab[]>([]);
 // 临时页签只在当前地址展示，离开后无需清理历史记录。
 const tabs = computed(() => {
   const { pageTitle, keepTab } = route.meta;
   if (keepTab !== false || typeof pageTitle !== "string") return keptTabs.value;
   return [...keptTabs.value, { name: pageTitle, path: route.fullPath }];
 });
-const moreTabs = shallowRef<typeof tabs.value>([]);
-const strip = ref<HTMLElement>();
+const moreTabs = shallowRef<Tab[]>([]);
+const strip = useTemplateRef("strip");
 const observer = new ResizeObserver(fitTabs);
 onMounted(() => observer.observe(strip.value!));
 onBeforeUnmount(() => observer.disconnect());
@@ -36,7 +33,8 @@ watch([() => route.fullPath, () => tabs.value.length], fitTabs, {
 });
 
 function fitTabs() {
-  const bar = strip.value!;
+  const bar = strip.value;
+  if (!bar) return;
   const style = getComputedStyle(bar);
   const gap = parseFloat(style.columnGap);
   const moreWidth = parseFloat(style.getPropertyValue("--more-size"));
@@ -53,11 +51,13 @@ function fitTabs() {
   // 先给当前页签和更多按钮留足空间，再按打开顺序放入完整页签。
   const active = tabs.value.findIndex((tab) => tab.path === route.fullPath);
   space -= (widths[active] ?? 0) + moreWidth + gap;
-  moreTabs.value = tabs.value.filter((_, index) => {
-    if (index === active) return false;
+  const folded: Tab[] = [];
+  for (const [index, tab] of tabs.value.entries()) {
+    if (index === active) continue;
     space -= widths[index];
-    return space < 0;
-  });
+    if (space < 0) folded.push(tab);
+  }
+  moreTabs.value = folded;
 }
 
 watch(
@@ -86,7 +86,7 @@ function close(path: string) {
       :to="HOME_PATH"
       aria-label="首页"
     >
-      <el-icon size="16"><House /></el-icon><span>首页</span>
+      <p-icon size="16" name="House" /><span>首页</span>
     </RouterLink>
     <div ref="strip" class="tab-strip">
       <div
@@ -113,7 +113,7 @@ function close(path: string) {
           :aria-label="'关闭' + tab.name"
           @click="close(tab.path)"
         >
-          <el-icon size="12"><Close /></el-icon>
+          <p-icon size="12" name="Close" />
         </button>
       </div>
       <el-dropdown
@@ -130,7 +130,7 @@ function close(path: string) {
           aria-label="更多页签"
           title="更多页签"
         >
-          <el-icon size="16"><MoreFilled /></el-icon>
+          <p-icon size="16" name="MoreFilled" />
         </button>
         <template #dropdown>
           <el-dropdown-menu>

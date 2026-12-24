@@ -1,14 +1,13 @@
 <script setup lang="ts">
+import { PIcon } from "@Pcomponents";
 import {
   ElBadge,
   ElButton,
   ElEmpty,
-  ElIcon,
   ElMessage,
   ElPopover,
   vLoading,
 } from "element-plus";
-import { Bell } from "@element-plus/icons-vue";
 import { ref, onMounted, onUnmounted } from "vue";
 import { onEvent } from "@/micro/events";
 import {
@@ -23,7 +22,7 @@ const unreadCount = ref(0);
 const noticeList = ref<MyNoticeItem[]>([]);
 const loading = ref(false);
 const failed = ref(false);
-let timer: ReturnType<typeof setInterval> | undefined;
+let timer: number | undefined;
 
 function formatTime(time: string) {
   const minutes = Math.floor(
@@ -66,7 +65,7 @@ function poll() {
   clearInterval(timer);
   if (document.hidden) return;
   void fetchUnreadCount();
-  timer = setInterval(fetchUnreadCount, 10 * 60 * 1000);
+  timer = window.setInterval(fetchUnreadCount, 10 * 60 * 1000);
 }
 
 const stopListening = onEvent("system:notice-changed", fetchUnreadCount);
@@ -96,7 +95,7 @@ onUnmounted(() => {
         :aria-label="'通知，' + unreadCount + ' 条未读'"
       >
         <el-badge :value="unreadCount" :hidden="!unreadCount" :max="99">
-          <el-icon size="18"><Bell /></el-icon>
+          <p-icon size="18" name="Bell" />
         </el-badge>
       </button>
     </template>
