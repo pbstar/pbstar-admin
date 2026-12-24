@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ElDrawer, ElIcon } from "element-plus";
+import { ElDrawer } from "element-plus";
 import { ref } from "vue";
-import { FullScreen, ScaleToOriginal } from "@element-plus/icons-vue";
+import PIcon from "../p-icon/index.vue";
 
 const open = defineModel<boolean>({ required: true });
 defineProps<{ title: string }>();
@@ -26,9 +26,7 @@ const fullscreen = ref(false);
         :aria-pressed="fullscreen"
         @click="fullscreen = !fullscreen"
       >
-        <el-icon
-          ><ScaleToOriginal v-if="fullscreen" /><FullScreen v-else
-        /></el-icon>
+        <p-icon :name="fullscreen ? 'ScaleToOriginal' : 'FullScreen'" />
       </button>
     </template>
     <slot />
