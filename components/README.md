@@ -4,12 +4,31 @@
 
 | 组件 | 常用写法 |
 | --- | --- |
-| [PTitle](p-title/index.vue) | `title` 设置标题，`icon` 传图标组件，默认插槽放操作按钮 |
+| [PIcon](p-icon/index.vue) | `name` 填写 Element Plus 图标名或远程图片地址 |
+| [PTitle](p-title/index.vue) | `title` 设置标题，`icon` 与 `PIcon` 的 `name` 写法相同，默认插槽放操作按钮 |
 | [PSearch](p-search/index.vue) | 插槽放筛选项。监听 `@search` 和 `@reset`，由页面处理条件和页码 |
 | [PTable](p-table/index.vue) | 传 `data`、`loading` 和 `error`，监听 `@retry`。自带序号列，其余列使用 `el-table-column` |
 | [PItem](p-item/index.vue) | `label` 设置标签，`required` 显示必填标记。查看模式传 `view` 和 `text` |
 | [PDrawer](p-drawer/index.vue) | 当前页面内的表单抽屉 |
 | [PDialog](p-dialog/index.vue) | 居中弹窗，适合查看摘要或填写少量字段 |
+
+## 图标和标题
+
+```vue
+<script setup lang="ts">
+import { PIcon, PTitle } from "@Pcomponents";
+</script>
+
+<template>
+  <p-title title="用户管理" icon="User" />
+  <p-icon name="Setting" :size="20" color="#2563eb" />
+  <p-icon
+    name="https://ydlunacommon-cdn.nosdn.127.net/31cf4b56e6c0b3af668aa079de1a898c.png"
+  />
+</template>
+```
+
+`size` 默认跟随字号，`color` 只对内置图标生效。远程图片请填写完整的 HTTP 或 HTTPS 地址。图标不存在或图片加载失败时显示 `Grid`。
 
 ## 表格和分页
 

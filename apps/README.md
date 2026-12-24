@@ -19,14 +19,14 @@ import { PTitle } from "@Pcomponents";
 
 <template>
   <div class="p-page">
-    <p-title title="部门管理" />
+    <p-title title="部门管理" icon="OfficeBuilding" />
   </div>
 </template>
 ```
 
 **2. 添加菜单**
 
-将以下配置追加到 [system/src/menus.json](system/src/menus.json) 数组。`key` 是全局唯一的权限标识，不能用 `all`，也不能包含逗号或空白字符。`url` 在当前应用内唯一。`icon` 可省略，取值见[可用图标](../main/src/navigation/icons.ts)。
+将以下配置追加到 [system/src/menus.json](system/src/menus.json) 数组。`key` 是全局唯一的权限标识，不能用 `all`，也不能包含逗号或空白字符。`url` 在当前应用内唯一。`icon` 可省略，写法见[导航图标](#导航图标)。
 
 ```json
 {
@@ -67,6 +67,17 @@ import { PTitle } from "@Pcomponents";
 | `showInMenu` | `true` | 普通页设为 `false` 可隐藏侧栏入口，仍可通过 `openPage` 打开 |
 | `activeMenu` | 当前路径 | 详情页填本应用内可见的列表路径，让侧栏保持高亮 |
 | `keepTab` | `true` | 临时页设为 `false`，离开后移除页签，浏览器仍可后退 |
+
+### 导航图标
+
+[应用清单](apps.json)和子应用的 `src/menus.json` 都用 `icon` 配置图标。菜单分组、普通页和快捷面板页写法相同。
+
+| 图标来源 | 配置示例 | 用法 |
+| --- | --- | --- |
+| [Element Plus 图标库](https://element-plus.org/zh-CN/component/icon.html) | `"icon": "Cpu"` | 直接填组件名，区分大小写，无需注册 |
+| 远程图片 | `"icon": "https://example.com/icon.jpg"` | 填写完整的 HTTP 或 HTTPS 图片地址，推荐 HTTPS |
+
+[掘金和有道翻译](example/src/menus.json)都使用远程图标。页面内的 [PIcon 和 PTitle](../components/README.md#图标和标题) 也支持这两种写法。
 
 ## 登录用户与权限
 
