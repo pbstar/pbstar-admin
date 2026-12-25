@@ -13,9 +13,8 @@ import LayoutLoading from "@/components/layout/layout-loading.vue";
 import AppLoadError from "@/components/layout/app-load-error.vue";
 import { hasPermission, expireSession, getUserInfo } from "@/session";
 import { appPath } from "@/navigation/menus";
-import type { AppInfo } from "@/navigation/config";
 import { emitEvent, onEvent, OPEN_PAGE, OPEN_PANEL } from "@/micro/events";
-import { apps } from "@Passets/constants/apps";
+import { apps, type AppInfo } from "@Papps/manifest";
 import type {
   AppEventHandler,
   MicroAppRuntime,

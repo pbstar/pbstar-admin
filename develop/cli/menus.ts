@@ -1,6 +1,6 @@
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import type { AppInfo, MenuItem } from "@Pmain/navigation/config";
+import type { AppInfo, MenuItem } from "@Papps/manifest";
 import { builtInIcons, isRemoteIcon } from "../../components/p-icon/icons";
 import { root } from "./registry";
 

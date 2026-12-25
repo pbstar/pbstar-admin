@@ -1,4 +1,4 @@
-import type { AppInfo } from "@Pmain/navigation/config";
+import type { AppInfo } from "@Papps/manifest";
 import { menuPages } from "./menus";
 import { input, search, select } from "@inquirer/prompts";
 import { builtInIcons, isRemoteIcon } from "../../components/p-icon/icons";

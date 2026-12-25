@@ -4,7 +4,7 @@ import { computed, ref, onMounted } from "vue";
 import { PIcon, PTitle } from "@Pcomponents";
 import { getDashboardStats, type DashboardStats } from "@/api";
 import { visibleApps } from "@/navigation/apps";
-import { apps } from "@Passets/constants/apps";
+import { apps } from "@Papps/manifest";
 import AppEntry from "@/components/header/app-entry.vue";
 
 const totals = ref<DashboardStats>();

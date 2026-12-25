@@ -1,4 +1,6 @@
-import type { apps } from "@Passets/constants/apps";
+import apps from "./apps.json" with { type: "json" };
+
+export { apps };
 
 export type AppInfo = (typeof apps)[number];
 

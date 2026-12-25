@@ -2,7 +2,7 @@ import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { checkbox } from "@inquirer/prompts";
 import { program } from "commander";
-import apps from "@Papps/apps.json" with { type: "json" };
+import { apps } from "@Papps/manifest";
 import {
   root,
   validateRegistry,

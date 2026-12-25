@@ -68,6 +68,16 @@ import { PTitle } from "@Pcomponents";
 | `activeMenu` | 当前路径 | 详情页填本应用内可见的列表路径，让侧栏保持高亮 |
 | `keepTab` | `true` | 临时页设为 `false`，离开后移除页签，浏览器仍可后退 |
 
+### 应用清单
+
+在 [apps.json](apps.json) 中维护应用信息。页面需要展示应用名称时，从 [`@Papps/manifest`](manifest.ts) 读取清单。清单包含所有已登记的应用，不能用于判断用户权限。
+
+```ts
+import { apps } from "@Papps/manifest";
+
+const appNames = new Map(apps.map((app) => [app.appKey, app.name]));
+```
+
 ### 导航图标
 
 [应用清单](apps.json)和子应用的 `src/menus.json` 都用 `icon` 配置图标。菜单分组、普通页和快捷面板页写法相同。
