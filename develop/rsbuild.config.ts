@@ -4,9 +4,8 @@ import {
   type RsbuildPluginAPI,
 } from "@rsbuild/core";
 import { pluginVue } from "@rsbuild/plugin-vue";
-import type { AppInfo } from "./main/src/navigation/config";
-import { distZipPlugin } from "./develop/plugins/dist-zip-plugin";
-import apps from "./apps/apps.json" with { type: "json" };
+import { distZipPlugin } from "./plugins/dist-zip-plugin";
+import { apps, type AppInfo } from "../apps/manifest";
 
 const { PUBLIC_TITLE, PUBLIC_API_BASE_URL, PBSTAR_DEV_APP } = process.env;
 const title = PUBLIC_TITLE || "PbstarAdmin";

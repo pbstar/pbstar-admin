@@ -10,8 +10,8 @@ import { computed, ref, onBeforeMount } from "vue";
 import { getPermissionList, type PermissionItem } from "@/api/permission";
 import { getRoleDetail, type RoleItem, type RolePayload } from "@/api/role";
 import { PItem } from "@Pcomponents";
-import { permissionRows, type PermissionRow } from "@/permissions";
-import { apps } from "@Passets/constants/apps";
+import { permissionRows, type PermissionRow } from "@/utils/permission";
+import { apps } from "@Papps/manifest";
 
 // 表单多选使用数组，提交时再拼成接口要求的字符串。
 type RoleForm = Omit<RoleItem, "permissions"> & { permissions: string[] };

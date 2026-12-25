@@ -2,7 +2,7 @@ import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { checkbox } from "@inquirer/prompts";
 import { program } from "commander";
-import apps from "@Papps/apps.json" with { type: "json" };
+import { apps } from "@Papps/manifest";
 import {
   root,
   validateRegistry,
@@ -37,18 +37,24 @@ function reportStartup(pending: Set<string>, key: string, time: number | null) {
   }
 }
 
-function startServer(key: string, open: boolean) {
-  const args = [
-    "dev",
+function rsbuildArgs(mode: Mode, key: string) {
+  return [
+    rsbuildBin,
+    mode,
+    "--config",
+    "develop/rsbuild.config.ts",
     "--environment",
     key,
-    "--port",
-    String(ports.get(key)),
     "--log-level",
     "warn",
   ];
+}
+
+function startServer(key: string, open: boolean) {
+  const args = rsbuildArgs("dev", key);
+  args.push("--port", String(ports.get(key)));
   if (open) args.push("--open");
-  const child = spawn(process.execPath, [rsbuildBin, ...args], {
+  const child = spawn(process.execPath, args, {
     stdio: ["inherit", "inherit", "inherit", "ipc"],
     cwd: root,
     env: { ...process.env, PBSTAR_DEV_APP: key },
@@ -150,14 +156,10 @@ async function run(mode: Mode, value?: string) {
   targets.forEach(validateReleaseApp);
   validateMenus(targets);
   for (const key of keys) {
-    execFileSync(
-      process.execPath,
-      [rsbuildBin, "build", "--environment", key, "--log-level", "warn"],
-      {
-        stdio: "inherit",
-        cwd: root,
-      },
-    );
+    execFileSync(process.execPath, rsbuildArgs("build", key), {
+      stdio: "inherit",
+      cwd: root,
+    });
   }
   ok(`已构建 ${keys.length} 个应用`);
 }

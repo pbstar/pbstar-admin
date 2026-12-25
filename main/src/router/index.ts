@@ -3,7 +3,7 @@ import {
   createWebHistory,
   type RouteRecordRaw,
 } from "vue-router";
-import { apps } from "@Passets/constants/apps";
+import { apps } from "@Papps/manifest";
 import { HOME_PATH } from "@/navigation/menus";
 import { setupRouterGuards } from "./permission";
 

@@ -2,6 +2,8 @@
 
 在仓库根目录执行。应用标识见 [apps.json](../apps/apps.json)，多个标识用英文逗号分隔。
 
+开发和构建共用 [Rsbuild 配置](rsbuild.config.ts)。入口、别名和输出路径均以仓库根目录为基准。
+
 | 命令 | 用途 |
 | --- | --- |
 | `pnpm run dev --apps example` | 启动主应用和示例应用 |

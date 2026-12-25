@@ -4,13 +4,10 @@
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "strict": true,
-    "jsx": "preserve",
-    "esModuleInterop": true,
     "skipLibCheck": true,
-    "resolveJsonModule": true,
     "isolatedModules": true,
     "noEmit": true,
-    "types": ["@rsbuild/core/types"],
+    "types": [],
     "paths": {
       "@/*": ["${configDir}/src/*"],
       "@Pcomponents": ["./components/index.ts"],
@@ -19,5 +16,5 @@
       "@Pmain/*": ["./main/src/*"]
     }
   },
-  "include": ["assets", "components", "env.d.ts"]
+  "include": ["assets", "components", "develop/rsbuild.d.ts"]
 }

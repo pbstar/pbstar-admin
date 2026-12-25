@@ -2,8 +2,7 @@ import { computed } from "vue";
 import { useRoute, type LocationQuery } from "vue-router";
 import { hasPermission } from "@/session";
 import { appPath, readMenus } from "./menus";
-import { apps } from "@Passets/constants/apps";
-import type { AppInfo, MenuItem } from "./config";
+import { apps, type AppInfo, type MenuItem } from "@Papps/manifest";
 
 export interface NavItem extends MenuItem {
   id: string;

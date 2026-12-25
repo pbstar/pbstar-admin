@@ -3,7 +3,8 @@
   "include": [
     "${configDir}/src",
     "main.ts",
-    "../env.d.ts",
+    "env.d.ts",
+    "../develop/rsbuild.d.ts",
     "../components",
     "../assets"
   ]

@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { input, select } from "@inquirer/prompts";
 import { program } from "commander";
-import apps from "@Papps/apps.json" with { type: "json" };
+import { apps } from "@Papps/manifest";
 import { availableApps, root } from "./registry";
 import { accent, banner, fail, info, ok, theme } from "./ui";
 

@@ -17,13 +17,6 @@ importers:
       vue:
         specifier: ^3.5.41
         version: 3.5.41(typescript@5.9.3)
-    devDependencies:
-      '@rsbuild/core':
-        specifier: ^2.3.10
-        version: 2.3.10(core-js@3.47.0)
-      '@rsbuild/plugin-vue':
-        specifier: ^2.0.1
-        version: 2.0.1(@rsbuild/core@2.3.10(core-js@3.47.0))(@rspack/core@2.3.7(@swc/helpers@0.5.24))(vue@3.5.41(typescript@5.9.3))
 
   apps/example:
     dependencies:
@@ -56,10 +49,19 @@ importers:
   components: {}
 
   develop:
-    dependencies:
+    devDependencies:
       '@inquirer/prompts':
         specifier: ^8.5.2
         version: 8.5.2(@types/node@22.20.1)
+      '@rsbuild/core':
+        specifier: ^2.3.10
+        version: 2.3.10(core-js@3.47.0)
+      '@rsbuild/plugin-vue':
+        specifier: ^2.0.1
+        version: 2.0.1(@rsbuild/core@2.3.10(core-js@3.47.0))(@rspack/core@2.3.7(@swc/helpers@0.5.24))(vue@3.5.41(typescript@5.9.3))
+      '@types/node':
+        specifier: ^22.20.1
+        version: 22.20.1
       chalk:
         specifier: ^5.6.2
         version: 5.6.2
@@ -78,10 +80,6 @@ importers:
       prettier-plugin-markdown-compact-tables:
         specifier: ^1.0.1
         version: 1.0.1(prettier@3.10.3)
-    devDependencies:
-      '@types/node':
-        specifier: ^22.20.1
-        version: 22.20.1
       tsx:
         specifier: ^4.23.12
         version: 4.23.12

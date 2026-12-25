@@ -1,5 +1,13 @@
 # 更新日志
 
+## v0.6.3 2026-12-25
+
+- 主应用、子应用和 CLI 统一从 [`@Papps/manifest`](apps/README.md#应用清单) 导入应用清单及 `AppInfo`、`MenuItem` 类型。应用信息仍在 [apps.json](apps/apps.json) 中维护。
+- [Rsbuild 配置](develop/rsbuild.config.ts)和构建依赖移至 `develop`，开发命令、环境变量文件位置和构建产物路径保持不变。
+- 精简 TypeScript 配置，Wujie 全局声明仅在子应用中生效。系统应用的权限分组逻辑移至 `src/utils/permission.ts`。
+
+从 v0.6.2 升级时，在仓库根目录运行 `pnpm install`。业务代码如有 `import { apps } from "@Passets/constants/apps"`，请将导入路径改为 `@Papps/manifest`。后端接口和数据库无需调整。
+
 ## v0.6.2 2026-12-24
 
 - 新增[快捷面板](apps/README.md#快捷面板)，可与主工作区同时使用，支持拖动、调整大小、全屏和最小化。菜单设置 `isPanel: true` 后，用户可通过悬浮按钮或 `openPanel()` 打开已授权的面板页。

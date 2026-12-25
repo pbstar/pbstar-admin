@@ -1,6 +1,6 @@
 # 请求与公共类型
 
-主应用和子应用通过 `@Passets` 共用请求方法、类型、[应用清单](constants/apps.ts)和[样式变量](css/variables.css)。单个应用的接口和业务类型放在自己的 `src/api`。
+主应用和子应用通过 `@Passets` 共用请求方法、类型和[样式变量](css/variables.css)。单个应用的接口和业务类型放在自己的 `src/api`。
 
 ## 请求
 

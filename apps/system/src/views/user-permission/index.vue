@@ -9,7 +9,7 @@ import {
 } from "element-plus";
 import { onBeforeUnmount, ref, shallowRef, watch } from "vue";
 import { PItem, PSearch } from "@Pcomponents";
-import { apps } from "@Passets/constants/apps";
+import { apps } from "@Papps/manifest";
 import type { PageQuery, PageResult } from "@Passets/types/page";
 import {
   getUserPermissions,

@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import apps from "@Papps/apps.json" with { type: "json" };
+import { apps } from "@Papps/manifest";
 import { copyTemplate } from "./copy-template";
 import { validateMenus, menuPages } from "./menus";
 import { prettierArgs } from "./prettier";

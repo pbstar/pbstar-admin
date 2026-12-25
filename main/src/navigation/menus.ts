@@ -1,5 +1,5 @@
 import type { OpenPageOptions } from "../micro/props";
-import type { MenuItem } from "./config";
+import type { MenuItem } from "@Papps/manifest";
 
 export const HOME_PATH = "/admin/pHome";
 

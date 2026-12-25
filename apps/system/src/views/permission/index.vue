@@ -22,8 +22,8 @@ import {
 import { PTable, PSearch, PTitle, PDrawer, PItem } from "@Pcomponents";
 import { permissionTypes } from "@/constants/permission";
 import Detail from "./detail.vue";
-import { permissionRows, type PermissionRow } from "@/permissions";
-import { apps } from "@Passets/constants/apps";
+import { permissionRows, type PermissionRow } from "@/utils/permission";
+import { apps } from "@Papps/manifest";
 
 const Column = ElTableColumn<PermissionRow>;
 

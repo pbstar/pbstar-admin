@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { AppInfo } from "@Pmain/navigation/config";
+import type { AppInfo } from "@Papps/manifest";
 import { warn } from "./ui";
 
 export const root = fileURLToPath(new URL("../../", import.meta.url));
