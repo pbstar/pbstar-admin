@@ -1,6 +1,4 @@
-interface ImportMetaEnv {
-  readonly PUBLIC_TITLE?: string;
-}
+/// <reference path="./develop/rsbuild.d.ts" />
 
 interface Window {
   $wujie?: { props: import("@Pmain/micro/props").MicroAppProps };

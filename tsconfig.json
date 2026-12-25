@@ -7,7 +7,7 @@
     "skipLibCheck": true,
     "isolatedModules": true,
     "noEmit": true,
-    "types": ["@rsbuild/core/types"],
+    "types": [],
     "paths": {
       "@/*": ["${configDir}/src/*"],
       "@Pcomponents": ["./components/index.ts"],
