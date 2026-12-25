@@ -22,7 +22,7 @@ import {
 import { PTable, PSearch, PTitle, PDrawer, PItem } from "@Pcomponents";
 import { permissionTypes } from "@/constants/permission";
 import Detail from "./detail.vue";
-import { permissionRows, type PermissionRow } from "@/permissions";
+import { permissionRows, type PermissionRow } from "@/utils/permission";
 import { apps } from "@Papps/manifest";
 
 const Column = ElTableColumn<PermissionRow>;
