@@ -12,19 +12,17 @@
     "check": "tsx ./cli/check.ts",
     "format": "tsx ./cli/format.ts"
   },
-  "dependencies": {
+  "devDependencies": {
     "@inquirer/prompts": "^8.5.2",
+    "@rsbuild/core": "^2.3.10",
+    "@rsbuild/plugin-vue": "^2.0.1",
+    "@types/node": "^22.20.1",
     "chalk": "^5.6.2",
     "commander": "^14.0.3",
     "dayjs": "^1.11.21",
     "jszip": "^3.10.1",
     "prettier": "^3.10.3",
-    "prettier-plugin-markdown-compact-tables": "^1.0.1"
-  },
-  "devDependencies": {
-    "@rsbuild/core": "^2.3.10",
-    "@rsbuild/plugin-vue": "^2.0.1",
-    "@types/node": "^22.20.1",
+    "prettier-plugin-markdown-compact-tables": "^1.0.1",
     "tsx": "^4.23.12",
     "typescript": "^5.9.3",
     "vue-tsc": "^3.3.9"
