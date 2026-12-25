@@ -16,5 +16,5 @@
       "@Pmain/*": ["./main/src/*"]
     }
   },
-  "include": ["assets", "components", "env.d.ts"]
+  "include": ["assets", "components", "develop/rsbuild.d.ts"]
 }

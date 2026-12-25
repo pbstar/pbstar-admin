@@ -1,4 +1,4 @@
 {
   "extends": "../tsconfig.json",
-  "include": ["src", "../components", "../assets", "../env.d.ts"]
+  "include": ["src", "../components", "../assets", "../develop/rsbuild.d.ts"]
 }
