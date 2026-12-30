@@ -1,5 +1,13 @@
 # 更新日志
 
+## v0.6.4 2026-12-30
+
+- `PTable` 集成分页和跨页序号，统一列表查询与刷新逻辑。
+- 点击通知可展开全文并标记已读，再次点击收起。
+- 优化导航、页签、快捷面板和表单的窄屏布局。
+
+升级时，`PTable` 的 `index-offset` 改用[分页绑定](components/README.md#表格和分页)，`PItem` 的 `view` 改为 `is-view`。
+
 ## v0.6.3 2026-12-25
 
 - 主应用、子应用和 CLI 统一从 [`@Papps/manifest`](apps/README.md#应用清单) 导入应用清单及 `AppInfo`、`MenuItem` 类型。应用信息仍在 [apps.json](apps/apps.json) 中维护。

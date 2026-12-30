@@ -1,12 +1,4 @@
-import {
-  check,
-  find,
-  insert,
-  page,
-  remove as removeRows,
-  save,
-  text,
-} from "../db.js";
+import { check, find, insert, page, removeRows, save, text } from "../db.js";
 import { currentUser } from "../auth.js";
 
 const now = () =>
@@ -88,10 +80,13 @@ export function getUnreadCount(db, input, token) {
 }
 
 function mark(db, userId, items) {
-  for (const item of items) {
-    if (!item.isRead)
-      insert(db.noticeReads, { noticeId: item.id, userId, readTime: now() });
-  }
+  const unread = items.filter((item) => !item.isRead);
+  if (!unread.length) return;
+  const readTime = now();
+  insert(
+    db.noticeReads,
+    unread.map(({ id }) => ({ noticeId: id, userId, readTime })),
+  );
   save(db);
 }
 

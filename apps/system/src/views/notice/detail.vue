@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import {
-  ElButton,
-  ElEmpty,
   ElInput,
+  ElMessage,
   ElOption,
   ElSelect,
+  ElTag,
   vLoading,
 } from "element-plus";
 import { computed, ref, onBeforeMount } from "vue";
@@ -14,7 +14,7 @@ import { PItem } from "@Pcomponents";
 import { noticeTypes } from "@/constants/notice";
 
 const props = defineProps<{ type: string; id: number }>();
-const view = computed(() => props.type === "view");
+const isView = computed(() => props.type === "view");
 const detailInfo = ref<NoticePayload>({
   title: "",
   content: "",
@@ -23,7 +23,7 @@ const detailInfo = ref<NoticePayload>({
 });
 const userList = ref<UserOption[]>([]);
 const receiverNames = computed(() => {
-  if (!view.value) return;
+  if (!isView.value) return;
   const names = new Map(userList.value.map(({ id, name }) => [id, name]));
   return detailInfo.value.receiverIds
     .map((id) => names.get(id) ?? id)
@@ -31,48 +31,45 @@ const receiverNames = computed(() => {
 });
 
 const ready = ref(false);
-const error = ref("");
-async function load() {
-  error.value = "";
+const loading = ref(true);
+
+onBeforeMount(async () => {
   const result = await Promise.all([
     getAllUsers(),
     props.type === "add" ? null : getNoticeDetail(props.id),
   ]).catch(() => null);
-  if (!result) {
-    error.value = "加载失败，请重试";
-    return;
-  }
+  loading.value = false;
+  if (!result) return;
   const [options, res] = result;
-  if (options.code !== 200) {
-    error.value = options.msg || "获取接收人失败";
-    return;
-  }
+  if (options.code !== 200)
+    return ElMessage.error(options.msg || "获取接收人失败");
   userList.value = options.data;
-  if (res && (res.code !== 200 || !res.data)) {
-    error.value = res.msg || "加载详情失败";
-    return;
+  if (res) {
+    if (res.code !== 200) return ElMessage.error(res.msg || "加载详情失败");
+    detailInfo.value = res.data;
   }
-  if (res) detailInfo.value = res.data;
   ready.value = true;
-}
+});
 
-onBeforeMount(load);
 defineExpose({ ready, detailInfo });
 </script>
 
 <template>
-  <el-empty v-if="error" :description="error">
-    <el-button @click="load">重试</el-button>
-  </el-empty>
-  <div v-else v-loading="!ready" class="p-form-fields">
-    <p-item label="通知标题" required :view="view" :text="detailInfo.title">
+  <div v-if="loading || ready" v-loading="loading">
+    <p-item
+      label="通知标题"
+      required
+      :is-view="isView"
+      :text="detailInfo.title"
+    >
       <el-input v-model="detailInfo.title" placeholder="请输入通知标题" />
     </p-item>
-    <p-item
-      label="通知类型"
-      :view="view"
-      :text="noticeTypes[detailInfo.type]?.label ?? detailInfo.type"
-    >
+    <p-item label="通知类型" :is-view="isView">
+      <template #view>
+        <el-tag :type="noticeTypes[detailInfo.type].tag">
+          {{ noticeTypes[detailInfo.type].label }}
+        </el-tag>
+      </template>
       <el-select v-model="detailInfo.type" placeholder="请选择通知类型">
         <el-option
           v-for="(item, value) in noticeTypes"
@@ -82,7 +79,7 @@ defineExpose({ ready, detailInfo });
         />
       </el-select>
     </p-item>
-    <p-item label="接收人" required :view="view" :text="receiverNames">
+    <p-item label="接收人" required :is-view="isView" :text="receiverNames">
       <el-select
         v-model="detailInfo.receiverIds"
         multiple
@@ -95,7 +92,7 @@ defineExpose({ ready, detailInfo });
         :props="{ label: 'name', value: 'id' }"
       />
     </p-item>
-    <p-item label="通知内容" :view="view" :text="detailInfo.content">
+    <p-item label="通知内容" :is-view="isView" :text="detailInfo.content">
       <el-input
         v-model="detailInfo.content"
         type="textarea"

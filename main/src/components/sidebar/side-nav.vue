@@ -7,13 +7,13 @@ import { HOME_PATH } from "@/navigation/menus";
 import MenuTree from "./menu-tree.vue";
 
 const currentApp = useCurrentApp();
-const collapsed = ref(false);
+const collapsed = ref(window.innerWidth <= 900);
 const home = { id: "home", name: "首页", url: HOME_PATH, icon: "House" };
 const items = computed(() => currentApp.value?.tree ?? [home]);
 </script>
 
 <template>
-  <nav class="sidebar" :class="{ collapsed }" aria-label="侧栏导航">
+  <nav class="sidebar" :class="{ collapsed }">
     <el-menu
       router
       :default-active="String($route.meta.activeMenu ?? $route.fullPath)"
@@ -22,13 +22,7 @@ const items = computed(() => currentApp.value?.tree ?? [home]);
     >
       <MenuTree v-for="item in items" :key="item.id" :node="item" />
     </el-menu>
-    <button
-      type="button"
-      class="collapse-btn"
-      :aria-label="collapsed ? '展开侧栏' : '收起侧栏'"
-      :aria-expanded="!collapsed"
-      @click="collapsed = !collapsed"
-    >
+    <button type="button" class="collapse-btn" @click="collapsed = !collapsed">
       <p-icon size="16" :name="collapsed ? 'Expand' : 'Fold'" />
       <span v-if="!collapsed">收起侧栏</span>
     </button>
@@ -37,6 +31,7 @@ const items = computed(() => currentApp.value?.tree ?? [home]);
 
 <style scoped>
 .sidebar {
+  min-height: 0;
   width: var(--sider-width);
   display: flex;
   flex-direction: column;
@@ -54,6 +49,7 @@ const items = computed(() => currentApp.value?.tree ?? [home]);
 .sidebar > .el-menu {
   flex: 1;
   overflow: auto;
+  overscroll-behavior: contain;
   width: 100%;
   padding: var(--space-3) var(--space-2);
   border: 0;
@@ -80,7 +76,13 @@ const items = computed(() => currentApp.value?.tree ?? [home]);
 .sidebar.collapsed :deep(.el-icon) {
   margin: 0;
 }
+.sidebar:not(.collapsed) :deep(.menu-label) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .collapse-btn {
+  flex: none;
   display: flex;
   align-items: center;
   gap: var(--space-2);

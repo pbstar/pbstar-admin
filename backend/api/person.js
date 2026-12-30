@@ -1,11 +1,4 @@
-import {
-  check,
-  find,
-  insert,
-  page,
-  remove as removeRows,
-  save,
-} from "../db.js";
+import { check, find, insert, page, removeRows, save } from "../db.js";
 
 export function getList(db, input) {
   return page(db.persons, input, ["name", "age", "sex", "ethnic", "isHealthy"]);

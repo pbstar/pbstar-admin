@@ -11,6 +11,7 @@
     "paths": {
       "@/*": ["${configDir}/src/*"],
       "@Pcomponents": ["./components/index.ts"],
+      "@Pcomponents/*": ["./components/*"],
       "@Passets/*": ["./assets/*"],
       "@Papps/*": ["./apps/*"],
       "@Pmain/*": ["./main/src/*"]

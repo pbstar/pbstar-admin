@@ -20,27 +20,75 @@
 }
 .el-radio,
 .el-checkbox {
-  margin-right: 20px;
+  margin-right: var(--content-spacing);
 }
 
 .p-drawer > .el-drawer__header,
 .p-dialog > .el-dialog__header {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: var(--space-1);
   margin: 0;
-  padding: var(--space-4) var(--space-5);
+  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-5);
   border-bottom: 1px solid var(--border);
 }
 .p-drawer > .el-drawer__header h2,
 .p-dialog > .el-dialog__header .el-dialog__title {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
   color: var(--text);
   font-size: var(--font-size-xl);
   font-weight: 600;
 }
+.p-drawer :is(.p-drawer-fullscreen, .el-drawer__close-btn),
+.p-dialog .el-dialog__headerbtn {
+  position: static;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-lg);
+  color: var(--text-secondary);
+  background: transparent;
+  cursor: pointer;
+}
+.p-dialog .el-dialog__close {
+  color: inherit;
+}
+.p-drawer :is(.p-drawer-fullscreen, .el-drawer__close-btn):hover,
+.p-dialog .el-dialog__headerbtn:hover {
+  color: var(--primary);
+  background: var(--hover);
+}
+.p-drawer :is(.p-drawer-fullscreen, .el-drawer__close-btn):focus-visible,
+.p-dialog .el-dialog__headerbtn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
 .p-drawer > .el-drawer__body,
 .p-dialog > .el-dialog__body {
+  overflow: auto;
+  min-height: 0;
   padding: var(--space-5);
 }
 .p-drawer > .el-drawer__footer,
 .p-dialog > .el-dialog__footer {
-  padding: 14px var(--space-5);
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5);
   border-top: 1px solid var(--border);
+}
+.p-drawer > .el-drawer__footer > .el-button + .el-button,
+.p-dialog > .el-dialog__footer > .el-button + .el-button {
+  margin-left: 0;
 }

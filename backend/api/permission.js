@@ -1,12 +1,4 @@
-import {
-  check,
-  filter,
-  find,
-  insert,
-  remove as removeRows,
-  save,
-  text,
-} from "../db.js";
+import { check, filter, find, insert, removeRows, save, text } from "../db.js";
 
 export function getList(db, input) {
   const rows = db.permissions.filter(

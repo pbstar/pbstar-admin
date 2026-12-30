@@ -15,15 +15,14 @@ const fullscreen = ref(false);
     :title="title"
     append-to-body
     destroy-on-close
-    :size="fullscreen ? '100%' : 'min(520px, 100%)'"
+    :size="fullscreen ? '100%' : 'min(var(--overlay-width), 100%)'"
     @closed="fullscreen = false"
   >
     <template #header="{ titleId }">
       <h2 :id="titleId">{{ title }}</h2>
       <button
+        class="p-drawer-fullscreen"
         type="button"
-        :aria-label="fullscreen ? '退出全屏' : '全屏'"
-        :aria-pressed="fullscreen"
         @click="fullscreen = !fullscreen"
       >
         <p-icon :name="fullscreen ? 'ScaleToOriginal' : 'FullScreen'" />
@@ -33,22 +32,3 @@ const fullscreen = ref(false);
     <template v-if="$slots.footer" #footer><slot name="footer" /></template>
   </el-drawer>
 </template>
-
-<style>
-.p-drawer .el-drawer__header button {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-sm);
-  color: var(--text-secondary);
-  background: transparent;
-  cursor: pointer;
-}
-.p-drawer .el-drawer__header button:hover {
-  color: var(--primary);
-  background: var(--hover);
-}
-</style>

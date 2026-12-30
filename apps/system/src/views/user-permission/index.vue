@@ -9,6 +9,7 @@ import {
 } from "element-plus";
 import { onBeforeUnmount, ref, shallowRef, watch } from "vue";
 import { PItem, PSearch } from "@Pcomponents";
+import { useTableRequest } from "@Pcomponents/p-table/useTableRequest";
 import { apps } from "@Papps/manifest";
 import type { PageQuery, PageResult } from "@Passets/types/page";
 import {
@@ -27,9 +28,21 @@ const form = ref<PermissionFilters>({
 const filters = shallowRef<PermissionFilters>();
 const pageNumber = ref(1);
 const pageSize = 10;
-const page = shallowRef<PageResult<UserPermissions>>({ list: [], total: 0 });
-const loading = ref(false);
-const error = ref("");
+const {
+  data: page,
+  loading,
+  error,
+  reload,
+} = useTableRequest<PageResult<UserPermissions>>(
+  () =>
+    filters.value &&
+    getUserPermissions({
+      ...filters.value,
+      pageNumber: pageNumber.value,
+      pageSize,
+    }),
+  { list: [], total: 0 },
+);
 
 function search() {
   const name = form.value.name?.trim();
@@ -43,25 +56,7 @@ function reset(username = "") {
   search();
 }
 
-async function load() {
-  if (!filters.value) {
-    page.value = { list: [], total: 0 };
-    error.value = "";
-    loading.value = false;
-    return;
-  }
-  loading.value = true;
-  const res = await getUserPermissions({
-    ...filters.value,
-    pageNumber: pageNumber.value,
-    pageSize,
-  }).catch(() => null);
-  loading.value = false;
-  error.value = res?.code === 200 ? "" : res?.msg || "查询失败";
-  page.value = res?.code === 200 ? res.data : { list: [], total: 0 };
-}
-
-watch([pageNumber, filters], load);
+watch([pageNumber, filters], reload);
 if (query) search();
 
 // 详情可能已打开，先订阅再请求当前账号。
@@ -74,7 +69,7 @@ emitEvent("system:permission-query-ready");
 
 <template>
   <div class="p-list-page">
-    <p-search @search="search" @reset="reset()">
+    <p-search :loading="loading" @search="search" @reset="reset()">
       <p-item label="姓名">
         <el-input v-model.trim="form.name" placeholder="请输入姓名" clearable />
       </p-item>
@@ -87,9 +82,9 @@ emitEvent("system:permission-query-ready");
       </p-item>
     </p-search>
     <el-empty v-if="!filters" description="输入姓名或完整账号，查询用户权限" />
-    <section v-else v-loading="loading" aria-label="用户权限列表">
+    <section v-else v-loading="loading">
       <el-empty v-if="error" :description="error">
-        <el-button @click="load">重试</el-button>
+        <el-button @click="reload">重试</el-button>
       </el-empty>
       <el-empty
         v-else-if="!loading && !page.total"
@@ -123,7 +118,7 @@ emitEvent("system:permission-query-ready");
       </article>
     </section>
     <el-pagination
-      v-if="filters"
+      v-if="filters && !error"
       hide-on-single-page
       v-model:current-page="pageNumber"
       :page-size="pageSize"
@@ -150,6 +145,7 @@ article + article {
 }
 header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-3);

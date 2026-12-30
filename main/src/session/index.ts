@@ -11,18 +11,11 @@ import {
   type Session,
 } from "./storage";
 
-export const userInfo = shallowRef<UserInfo | null>(null);
+export const userInfo = shallowRef<Readonly<UserInfo> | null>(null);
 const permissions = computed(
   () =>
     new Set(userInfo.value?.permissions?.split(",").map((item) => item.trim())),
 );
-
-export function getUserInfo(): Readonly<UserInfo> | null {
-  if (!userInfo.value) return null;
-  // 只暴露约定字段，避免登录接口新增的私有数据随响应透传给子应用。
-  const { id, name, avatar, username, role, permissions } = userInfo.value;
-  return Object.freeze({ id, name, avatar, username, role, permissions });
-}
 
 export function hasPermission(key: string) {
   return (
@@ -31,12 +24,18 @@ export function hasPermission(key: string) {
   );
 }
 
-export function startSession(
-  { token, ...user }: LoginResult,
-  version?: string,
-) {
+export function startSession(data: LoginResult, version?: string) {
+  const { token, id, name, avatar, username, role, permissions } = data;
   saveSession(token, version);
-  userInfo.value = user;
+  // 只向子应用暴露约定字段，避免透传登录接口的私有数据。
+  userInfo.value = Object.freeze({
+    id,
+    name,
+    avatar,
+    username,
+    role,
+    permissions,
+  });
 }
 
 export function logout(router: Router) {

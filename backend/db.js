@@ -41,11 +41,12 @@ export function find(rows, id) {
 }
 
 export function insert(rows, fields) {
-  const id = rows.reduce((max, row) => Math.max(max, row.id), 0) + 1;
-  rows.push({ id, ...fields });
+  const records = Array.isArray(fields) ? fields : [fields];
+  let id = rows.reduce((max, row) => Math.max(max, row.id), 0);
+  for (const record of records) rows.push({ id: ++id, ...record });
 }
 
-export function remove(rows, ids) {
+export function removeRows(rows, ids) {
   check(
     Array.isArray(ids) && ids.length && ids.every(Number.isSafeInteger),
     "请选择要删除的记录",

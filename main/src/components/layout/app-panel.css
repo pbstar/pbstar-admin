@@ -28,6 +28,7 @@ nav button {
   background: var(--primary-text);
 }
 .launcher.minimized {
+  max-width: calc(100vw - 2 * var(--space-4));
   height: 56px;
   padding: 0 var(--space-3) 0 var(--space-2);
   color: var(--primary);
@@ -68,13 +69,14 @@ header {
   gap: var(--space-1);
   padding: 0 var(--space-3);
   border-bottom: 1px solid var(--border);
+  user-select: none;
 }
 .app-panel:not(.fullscreen) header {
   touch-action: none;
-  user-select: none;
   cursor: move;
 }
 header .el-button {
+  flex: none;
   margin: 0;
   font-size: var(--font-size-lg);
 }
@@ -85,6 +87,7 @@ h2 {
 h2,
 button span {
   flex: auto;
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -96,6 +99,7 @@ button span {
 }
 nav {
   overflow: auto;
+  overscroll-behavior: contain;
   padding: var(--space-5);
   background: var(--background);
 }
@@ -109,6 +113,23 @@ nav button {
   margin-top: var(--space-3);
   padding: var(--space-4);
   color: var(--text-secondary);
+}
+nav button span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+nav small,
+button .el-icon {
+  flex: none;
+}
+@media (max-width: 400px) {
+  nav,
+  nav button {
+    padding: var(--space-3);
+  }
+  header {
+    padding: 0 var(--space-1);
+  }
 }
 .launcher.minimized:hover,
 nav button:hover {

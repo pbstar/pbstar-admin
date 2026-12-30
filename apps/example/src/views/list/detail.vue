@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import {
-  ElButton,
-  ElEmpty,
   ElInput,
+  ElMessage,
   ElInputNumber,
   ElSelect,
+  ElTag,
   vLoading,
 } from "element-plus";
 import { computed, ref, onBeforeMount } from "vue";
@@ -18,7 +18,7 @@ import {
 } from "@/constants/person";
 
 const props = defineProps<{ type: string; id: number }>();
-const view = computed(() => props.type === "view");
+const isView = computed(() => props.type === "view");
 const detailInfo = ref<PersonPayload>({
   name: "",
   age: 0,
@@ -28,32 +28,27 @@ const detailInfo = ref<PersonPayload>({
 });
 
 const ready = ref(props.type === "add");
-const error = ref("");
-async function load() {
-  error.value = "";
+const loading = ref(!ready.value);
+
+onBeforeMount(async () => {
   if (ready.value) return;
   const res = await getPersonDetail(props.id).catch(() => null);
-  if (res?.code !== 200 || !res.data) {
-    error.value = res?.msg || "加载详情失败";
-    return;
-  }
+  loading.value = false;
+  if (!res) return;
+  if (res.code !== 200) return ElMessage.error(res.msg || "加载详情失败");
   detailInfo.value = res.data;
   ready.value = true;
-}
+});
 
-onBeforeMount(load);
 defineExpose({ ready, detailInfo });
 </script>
 
 <template>
-  <el-empty v-if="error" :description="error">
-    <el-button @click="load">重试</el-button>
-  </el-empty>
-  <div v-else v-loading="!ready" class="p-form-fields">
-    <p-item label="姓名" required :view="view" :text="detailInfo.name">
+  <div v-if="loading || ready" v-loading="loading" :class="{ profile: isView }">
+    <p-item label="姓名" required :is-view="isView" :text="detailInfo.name">
       <el-input v-model="detailInfo.name" placeholder="请输入姓名" />
     </p-item>
-    <p-item label="年龄" required :view="view" :text="detailInfo.age">
+    <p-item label="年龄" required :is-view="isView" :text="detailInfo.age">
       <el-input-number
         v-model="detailInfo.age"
         controls-position="right"
@@ -63,7 +58,7 @@ defineExpose({ ready, detailInfo });
     <p-item
       label="性别"
       required
-      :view="view"
+      :is-view="isView"
       :text="getOptionLabel(sexOptions, detailInfo.sex)"
     >
       <el-select
@@ -72,7 +67,7 @@ defineExpose({ ready, detailInfo });
         :options="sexOptions"
       />
     </p-item>
-    <p-item label="民族" :view="view" :text="detailInfo.ethnic">
+    <p-item label="民族" :is-view="isView" :text="detailInfo.ethnic">
       <el-select
         v-model="detailInfo.ethnic"
         filterable
@@ -81,12 +76,12 @@ defineExpose({ ready, detailInfo });
         :options="ethnicOptions"
       />
     </p-item>
-    <p-item
-      label="是否健康"
-      required
-      :view="view"
-      :text="getOptionLabel(healthOptions, detailInfo.isHealthy)"
-    >
+    <p-item label="是否健康" required :is-view="isView">
+      <template v-if="detailInfo.isHealthy" #view>
+        <el-tag :type="detailInfo.isHealthy === '1' ? 'success' : 'info'">
+          {{ getOptionLabel(healthOptions, detailInfo.isHealthy) }}
+        </el-tag>
+      </template>
       <el-select
         v-model="detailInfo.isHealthy"
         placeholder="请选择"
@@ -95,3 +90,15 @@ defineExpose({ ready, detailInfo });
     </p-item>
   </div>
 </template>
+
+<style scoped>
+.profile {
+  --p-item-spacing: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 118px), 1fr));
+  gap: var(--space-5);
+  padding: var(--space-5);
+  border-radius: var(--radius-md);
+  background: var(--background);
+}
+</style>

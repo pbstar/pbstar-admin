@@ -29,8 +29,8 @@ onMounted(async () => {
         <dd>{{ metric.value ?? "—" }}</dd>
       </div>
     </dl>
-    <section aria-labelledby="my-apps">
-      <h2 id="my-apps">我的应用</h2>
+    <section>
+      <h2>我的应用</h2>
       <div class="app-grid">
         <AppEntry v-for="app in visibleApps" :key="app.appKey" :app="app" />
       </div>
@@ -40,6 +40,9 @@ onMounted(async () => {
 </template>
 
 <style scoped>
+.p-page {
+  container-type: inline-size;
+}
 .metrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -70,6 +73,31 @@ onMounted(async () => {
   font-size: 30px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+@container (max-width: 360px) {
+  .metrics {
+    grid-template-columns: 1fr;
+    padding: var(--space-1) var(--space-3);
+  }
+  .metric {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding: var(--space-2) 0;
+  }
+  .metric + .metric {
+    border-left: 0;
+    border-top: 1px solid var(--primary-light);
+  }
+  .metric dt {
+    flex: none;
+  }
+  .metric dd {
+    margin: 0;
+    font-size: var(--font-size-xl);
+  }
 }
 h2 {
   margin: 0 0 var(--space-3);

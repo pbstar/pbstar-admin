@@ -2,6 +2,16 @@
 
 主应用和子应用通过 `@Passets` 共用请求方法、类型和[样式变量](css/variables.css)。单个应用的接口和业务类型放在自己的 `src/api`。
 
+## 公共样式
+
+[基础布局](css/base.css) 定义页面容器和列表分页布局。[表单字段](../components/README.md#表单字段)默认由 `PItem` 控制间距。[Element Plus 样式](css/element.css) 统一抽屉和弹窗的标题栏、关闭按钮、主体和页脚。调整公共样式时，在 [variables.css](css/variables.css) 修改对应变量。
+
+| 变量 | 用途 | 默认值 |
+| --- | --- | --- |
+| `--content-spacing` | 页面内边距、表单字段和单选框、复选框间距 | `20px` |
+| `--overlay-width` | 抽屉和弹窗的默认宽度 | `520px` |
+| `--table-row-hover` | 表格行悬停背景色 | `#f5f8ff` |
+
 ## 请求
 
 从 `@Passets/request` 导入 `request`。接口路径直接写后端路径，请求会自动带上 `/api` 前缀和当前登录令牌。以[人员接口](../apps/example/src/api/person.ts)为例。
@@ -18,19 +28,7 @@ const getPersonList = (data: PersonFilters & PageParams) =>
   request.post<PageResult<PersonItem>>("/example/person/getList", data);
 ```
 
-页面检查 `code` 并处理业务失败。请求层会提示网络错误，收到 HTTP 401 时统一处理登录失效。轮询类 GET 请求可传 `{ silent: true }` 关闭默认错误提示。
-
-```ts
-import { ElMessage } from "element-plus";
-import { updatePerson, type PersonItem } from "@/api/person";
-
-async function save(data: PersonItem) {
-  const res = await updatePerson(data).catch(() => null);
-  if (!res) return;
-  if (res.code !== 200) return ElMessage.error(res.msg || "保存失败");
-  ElMessage.success("保存成功");
-}
-```
+请求层会提示网络错误，收到 HTTP 401 时统一处理登录失效。轮询类 GET 请求可传 `{ silent: true }` 关闭默认错误提示。页面根据 `code` 处理业务错误，表格查询见[表格和分页](../components/README.md#表格和分页)。
 
 ## 公共类型
 

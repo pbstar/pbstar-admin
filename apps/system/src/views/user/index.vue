@@ -5,19 +5,11 @@ import {
   ElInput,
   ElMessage,
   ElMessageBox,
-  ElPagination,
   ElSelect,
   ElTableColumn,
 } from "element-plus";
 import { Plus } from "@element-plus/icons-vue";
-import {
-  computed,
-  onBeforeMount,
-  ref,
-  shallowRef,
-  useTemplateRef,
-  watch,
-} from "vue";
+import { computed, onBeforeMount, ref, shallowRef, useTemplateRef } from "vue";
 import {
   getUserList,
   createUser,
@@ -28,7 +20,7 @@ import {
 } from "@/api/user";
 import { getAllRoles, type RoleOption } from "@/api/role";
 import { PTable, PSearch, PTitle, PDrawer, PItem } from "@Pcomponents";
-import type { PageResult } from "@Passets/types/page";
+import { useTablePagination } from "@Pcomponents/p-table/useTablePagination";
 import Detail from "./detail.vue";
 
 const Column = ElTableColumn<UserItem>;
@@ -53,25 +45,17 @@ const saving = ref(false);
 const detailRef = useTemplateRef("detailRef");
 
 const filters = ref<UserFilters>({});
-const pageNumber = ref(1);
-const pageSize = ref(10);
-const page = shallowRef<PageResult<UserItem>>({ list: [], total: 0 });
-const loading = ref(false);
-const error = ref("");
-
-async function reload() {
-  loading.value = true;
-  const res = await getUserList({
-    ...filters.value,
-    pageNumber: pageNumber.value,
-    pageSize: pageSize.value,
-  }).catch(() => null);
-  loading.value = false;
-  error.value = res?.code === 200 ? "" : res?.msg || "查询失败";
-  page.value = res?.code === 200 ? res.data : { list: [], total: 0 };
-}
-
-watch([pageNumber, pageSize], reload, { immediate: true });
+const {
+  page,
+  pageNumber,
+  pageSize,
+  loading,
+  error,
+  search,
+  reset,
+  reload,
+  reloadAfterDelete,
+} = useTablePagination(getUserList, filters);
 
 async function loadRoles() {
   rolesFailed.value = false;
@@ -81,16 +65,6 @@ async function loadRoles() {
 }
 
 onBeforeMount(loadRoles);
-
-function search() {
-  if (pageNumber.value === 1) reload();
-  else pageNumber.value = 1;
-}
-
-function reset() {
-  filters.value = {};
-  search();
-}
 
 function openDetail(mode: string, id = 0) {
   detailType.value = mode;
@@ -110,8 +84,7 @@ async function handleDelete(row: UserItem) {
   if (!res) return;
   if (res.code !== 200) return ElMessage.error(res.msg || "删除失败");
   ElMessage.success("删除成功");
-  if (page.value.list.length === 1 && pageNumber.value > 1) pageNumber.value--;
-  else reload();
+  reloadAfterDelete();
 }
 
 async function handleSave() {
@@ -148,7 +121,7 @@ async function handleSave() {
       >
     </p-title>
 
-    <p-search @search="search" @reset="reset">
+    <p-search :loading="loading" @search="search" @reset="reset">
       <p-item label="姓名">
         <el-input v-model="filters.name" placeholder="请输入姓名" clearable />
       </p-item>
@@ -176,8 +149,10 @@ async function handleSave() {
     </p-search>
 
     <p-table
+      v-model:page-number="pageNumber"
+      v-model:page-size="pageSize"
       :data="page.list"
-      :index-offset="(pageNumber - 1) * pageSize"
+      :total="page.total"
       :loading="loading"
       :error="error"
       @retry="reload"
@@ -226,14 +201,6 @@ async function handleSave() {
         </template>
       </Column>
     </p-table>
-    <el-pagination
-      v-if="!error"
-      v-model:current-page="pageNumber"
-      v-model:page-size="pageSize"
-      :page-sizes="[10, 20, 50, 100]"
-      layout="total, sizes, prev, pager, next, jumper"
-      :total="page.total"
-    />
 
     <p-drawer v-model="detailOpen" :title="detailTitles[detailType]">
       <Detail

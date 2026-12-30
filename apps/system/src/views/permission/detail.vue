@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import {
-  ElButton,
-  ElEmpty,
   ElInput,
   ElMessage,
   ElRadio,
   ElRadioGroup,
   ElSelect,
+  ElTag,
   vLoading,
 } from "element-plus";
 import { computed, ref, onBeforeMount } from "vue";
@@ -23,7 +22,7 @@ const props = defineProps<{
   id: number;
   appKey: string;
 }>();
-const view = computed(() => props.type === "view");
+const isView = computed(() => props.type === "view");
 const detailInfo = ref<PermissionPayload>({
   type: "menu",
   appKey: props.appKey,
@@ -36,60 +35,52 @@ const group = computed(() =>
   groups.value.find((item) => item.id === detailInfo.value.groupId),
 );
 const ready = ref(false);
-const error = ref("");
+const loading = ref(true);
 
-async function load() {
-  error.value = "";
+onBeforeMount(async () => {
   const result = await Promise.all([
     getPermissionList({ appKey: props.appKey, type: "group" }),
     props.type === "add" ? null : getPermissionDetail(props.id),
   ]).catch(() => null);
-  if (!result) {
-    error.value = "加载失败，请重试";
-    return;
-  }
+  loading.value = false;
+  if (!result) return;
   const [options, res] = result;
-  if (options.code !== 200) {
-    error.value = options.msg || "加载分组失败";
-    return;
-  }
+  if (options.code !== 200)
+    return ElMessage.error(options.msg || "加载分组失败");
   groups.value = options.data;
-  if (res && (res.code !== 200 || !res.data)) {
-    error.value = res.msg || "加载详情失败";
-    return;
+  if (res) {
+    if (res.code !== 200) return ElMessage.error(res.msg || "加载详情失败");
+    detailInfo.value = res.data;
   }
-  if (res) detailInfo.value = res.data;
   ready.value = true;
-}
+});
 
 function getFormValue() {
   const info = detailInfo.value;
-  if (!info.name?.trim()) {
+  if (!info.name.trim()) {
     ElMessage.warning("请输入名称");
     return;
   }
   if (info.type === "group") return { ...info, key: "", groupId: 0 };
-  if (!group.value || !info.key?.trim()) {
+  const key = info.key.trim();
+  if (!group.value || !key) {
     ElMessage.warning("请选择所属分组并填写权限标识");
     return;
   }
-  return { ...info, key: info.key.trim() };
+  return { ...info, key };
 }
 
-onBeforeMount(load);
 defineExpose({ ready, getFormValue });
 </script>
 
 <template>
-  <el-empty v-if="error" :description="error">
-    <el-button @click="load">重试</el-button>
-  </el-empty>
-  <div v-else v-loading="!ready" class="p-form-fields">
-    <p-item
-      label="类型"
-      :view="view"
-      :text="detailInfo.type && permissionTypes[detailInfo.type].label"
-    >
+  <div v-if="loading || ready" v-loading="loading">
+    <p-item label="类型" :is-view="isView">
+      <template #view>
+        <el-tag :type="permissionTypes[detailInfo.type].tag">
+          {{ permissionTypes[detailInfo.type].label }}
+        </el-tag>
+      </template>
       <el-radio-group v-model="detailInfo.type" :disabled="type === 'edit'">
         <el-radio
           v-for="(item, value) in permissionTypes"
@@ -103,7 +94,7 @@ defineExpose({ ready, getFormValue });
       v-if="detailInfo.type !== 'group'"
       label="所属分组"
       required
-      :view="view"
+      :is-view="isView"
       :text="group?.name"
     >
       <el-select
@@ -113,14 +104,14 @@ defineExpose({ ready, getFormValue });
         :props="{ label: 'name', value: 'id' }"
       />
     </p-item>
-    <p-item label="名称" required :view="view" :text="detailInfo.name">
+    <p-item label="名称" required :is-view="isView" :text="detailInfo.name">
       <el-input v-model="detailInfo.name" placeholder="请输入名称" />
     </p-item>
     <p-item
       v-if="detailInfo.type !== 'group'"
       label="权限标识"
       required
-      :view="view"
+      :is-view="isView"
       :text="detailInfo.key"
     >
       <el-input
@@ -128,7 +119,7 @@ defineExpose({ ready, getFormValue });
         placeholder="请输入权限标识，如 system_user"
       />
     </p-item>
-    <p-item label="备注" :view="view" :text="detailInfo.remark">
+    <p-item label="备注" :is-view="isView" :text="detailInfo.remark">
       <el-input
         v-model="detailInfo.remark"
         type="textarea"

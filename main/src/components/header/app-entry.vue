@@ -10,22 +10,16 @@ defineProps<{ app: AppItem; current?: boolean; compact?: boolean }>();
     class="app-entry"
     :class="{ current, compact }"
     :data-app="app.appKey"
-    :title="app.name"
     :to="current ? $route.fullPath : app.entry"
   >
-    <span class="app-icon" aria-hidden="true">
+    <span class="app-icon">
       <p-icon :name="app.icon" :size="compact ? 20 : 22" />
     </span>
     <span class="entry-text">
       <span class="entry-name">{{ app.name }}</span>
-      <small>{{ app.summary }}</small>
+      <small :title="app.summary">{{ app.summary }}</small>
     </span>
-    <p-icon
-      class="indicator"
-      aria-hidden="true"
-      size="14"
-      :name="current ? 'Select' : 'Right'"
-    />
+    <p-icon class="indicator" size="14" :name="current ? 'Select' : 'Right'" />
   </RouterLink>
 </template>
 
@@ -71,18 +65,17 @@ defineProps<{ app: AppItem; current?: boolean; compact?: boolean }>();
   flex: 1;
   min-width: 0;
 }
-.entry-name,
+.entry-name {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: var(--font-size-md);
+  font-weight: 600;
+}
 small {
   display: block;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-}
-.entry-name {
-  font-size: var(--font-size-md);
-  font-weight: 600;
-}
-small {
   margin-top: 6px;
   color: var(--text-secondary);
   font-size: var(--font-size-xs);
@@ -100,10 +93,6 @@ small {
   width: 36px;
   height: 36px;
   border-radius: var(--radius-md);
-}
-.compact .entry-name {
-  white-space: normal;
-  overflow-wrap: anywhere;
 }
 .compact small {
   margin-top: 2px;

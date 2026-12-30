@@ -68,6 +68,8 @@ import { PTitle } from "@Pcomponents";
 | `activeMenu` | 当前路径 | 详情页填本应用内可见的列表路径，让侧栏保持高亮 |
 | `keepTab` | `true` | 临时页设为 `false`，离开后移除页签，浏览器仍可后退 |
 
+[历史页签](../main/src/components/tabs/history-tabs.vue)优先显示当前页面，放不下的页签可在「更多页签」中找到。
+
 ### 应用清单
 
 在 [apps.json](apps.json) 中维护应用信息。页面需要展示应用名称时，从 [`@Papps/manifest`](manifest.ts) 读取清单。清单包含所有已登记的应用，不能用于判断用户权限。
@@ -87,7 +89,7 @@ const appNames = new Map(apps.map((app) => [app.appKey, app.name]));
 | [Element Plus 图标库](https://element-plus.org/zh-CN/component/icon.html) | `"icon": "Cpu"` | 直接填组件名，区分大小写，无需注册 |
 | 远程图片 | `"icon": "https://example.com/icon.jpg"` | 填写完整的 HTTP 或 HTTPS 图片地址，推荐 HTTPS |
 
-[掘金和有道翻译](example/src/menus.json)都使用远程图标。页面内的 [PIcon 和 PTitle](../components/README.md#图标和标题) 也支持这两种写法。
+侧栏收起时只显示图标，建议为一级菜单配置 `icon`。远程图标示例见[掘金和有道翻译](example/src/menus.json)。页面内的 [PIcon 和 PTitle](../components/README.md#图标和标题) 也支持这两种写法。
 
 ## 登录用户与权限
 
@@ -196,34 +198,10 @@ function showPermissions(username: string) {
 
 `emitEvent` 只向当前已挂载的页面广播事件。面板最小化后仍能接收消息。页面卸载时，调用 `onEvent` 返回的函数取消监听。
 
-在快捷面板打开[用户权限查询](system/src/views/user-permission/index.vue)，再到「系统应用 → 用户管理」点击「查看」。[用户详情](system/src/views/user/detail.vue)加载后会广播账号，面板随即查询该用户的权限。若先打开详情，查询页挂载后会通知详情页再发一次账号。
+以用户管理和快捷面板的联动为例，两个页面可以按任意顺序打开。
 
-```ts
-// view 表示查看模式，ready 在详情加载成功后变为 true
-import { onBeforeUnmount, watch } from "vue";
-
-const { emitEvent, onEvent, hasPermission } = window.$wujie!.props;
-if (view.value && hasPermission("system_userPermission")) {
-  const sendUsername = () => {
-    if (ready.value) emitEvent("system:user-viewed", detailInfo.value.username);
-  };
-  watch(ready, sendUsername);
-  const stop = onEvent("system:permission-query-ready", sendUsername);
-  onBeforeUnmount(stop);
-}
-```
-
-```ts
-// 权限查询中，reset 会清空姓名并按账号从第一页查询
-import { onBeforeUnmount } from "vue";
-
-const { onEvent, emitEvent } = window.$wujie!.props;
-const stop = onEvent("system:user-viewed", (username) => {
-  if (typeof username === "string") reset(username);
-});
-onBeforeUnmount(stop);
-emitEvent("system:permission-query-ready");
-```
+- 有「用户权限查询」权限时，点击「查看」并加载完[用户详情](system/src/views/user/detail.vue)后，页面通过 `system:user-viewed` 广播账号。
+- [用户权限查询](system/src/views/user-permission/index.vue)收到账号后刷新列表。为接收先打开的详情页数据，查询页注册监听后会发送 `system:permission-query-ready`，让详情页再发一次账号。
 
 ## 外部网站
 
@@ -256,7 +234,8 @@ emitEvent("system:permission-query-ready");
 
 | 场景 | 参考代码 |
 | --- | --- |
-| 筛选、分页、查询详情 | [请求写法](../assets/README.md#请求) · [人员接口](example/src/api/person.ts) · [用户列表](example/src/views/list/index.vue) |
-| 抽屉编辑、保存、删除确认 | [共享组件](../components/README.md) · [通知列表](system/src/views/notice/index.vue) · [通知表单](system/src/views/notice/detail.vue) |
+| 筛选、分页、查询详情 | [表格和分页](../components/README.md#表格和分页) · [人员接口](example/src/api/person.ts) · [用户列表](example/src/views/list/index.vue) |
+| 字段展示、加载失败提示 | [表单字段](../components/README.md#表单字段) · [用户头像和角色](system/src/views/user/detail.vue) · [健康状态](example/src/views/list/detail.vue) |
+| 抽屉编辑、保存、删除确认 | [抽屉和弹窗](../components/README.md#抽屉和弹窗) · [通知列表](system/src/views/notice/index.vue) · [通知表单](system/src/views/notice/detail.vue) |
 | 下拉选项、权限树 | [角色筛选](system/src/views/user/index.vue) · [角色表单](system/src/views/role/detail.vue) |
 | 数据展示与编辑器 | [图表](example/src/views/echarts/index.vue) · [大屏](example/src/views/big-screen/index.vue) · [Markdown](example/src/views/editor/md/index.vue) · [富文本](example/src/views/editor/rt/index.vue) |
