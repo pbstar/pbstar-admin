@@ -3,10 +3,8 @@ import { menuPages } from "./menus";
 import { input, search, select } from "@inquirer/prompts";
 import { builtInIcons, isRemoteIcon } from "../../components/p-icon/icons";
 import {
-  closeSync,
   mkdirSync,
   mkdtempSync,
-  openSync,
   readdirSync,
   readFileSync,
   renameSync,
@@ -132,8 +130,7 @@ function createApp(
 async function registerApp(url: string, source: string) {
   const options = await readOptions();
   const lock = manifest + ".lock";
-  const fd = openSync(lock, "wx");
-  closeSync(fd);
+  writeFileSync(lock, "", { flag: "wx" });
   try {
     const pages = createApp(options, url, source, lock);
     ok(`已登记 ${accent(options.appKey)}`);
