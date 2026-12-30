@@ -20,7 +20,7 @@ import {
 } from "@/api/user";
 import { getAllRoles, type RoleOption } from "@/api/role";
 import { PTable, PSearch, PTitle, PDrawer, PItem } from "@Pcomponents";
-import { usePagination } from "@Passets/composables/usePagination";
+import { useTablePagination } from "@Pcomponents/p-table/useTablePagination";
 import Detail from "./detail.vue";
 
 const Column = ElTableColumn<UserItem>;
@@ -55,7 +55,7 @@ const {
   reset,
   reload,
   reloadAfterDelete,
-} = usePagination(getUserList, filters);
+} = useTablePagination(getUserList, filters);
 
 async function loadRoles() {
   rolesFailed.value = false;

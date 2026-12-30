@@ -9,7 +9,7 @@ import {
 } from "element-plus";
 import { onBeforeUnmount, ref, shallowRef, watch } from "vue";
 import { PItem, PSearch } from "@Pcomponents";
-import { useListRequest } from "@Passets/composables/useListRequest";
+import { useTableRequest } from "@Pcomponents/p-table/useTableRequest";
 import { apps } from "@Papps/manifest";
 import type { PageQuery, PageResult } from "@Passets/types/page";
 import {
@@ -33,7 +33,7 @@ const {
   loading,
   error,
   reload,
-} = useListRequest<PageResult<UserPermissions>>(
+} = useTableRequest<PageResult<UserPermissions>>(
   () =>
     filters.value &&
     getUserPermissions({

@@ -34,14 +34,14 @@ import { PIcon, PTitle } from "@Pcomponents";
 
 ## 表格和分页
 
-分页列表用 [usePagination](../assets/README.md#列表查询) 管理查询状态。将 `loading` 同时传给搜索栏和表格。查询期间搜索按钮显示加载状态，按回车不会重复提交，重置按钮暂时禁用。
+分页列表用 [useTablePagination](p-table/useTablePagination.ts) 管理查询状态。接口接收筛选条件和 `PageParams`，返回 `request` 封装的 `PageResult<T>`。将 `loading` 同时传给搜索栏和表格。查询期间搜索按钮显示加载状态，按回车不会重复提交，重置按钮暂时禁用。
 
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
 import { ElInput, ElTableColumn } from "element-plus";
 import { PItem, PSearch, PTable } from "@Pcomponents";
-import { usePagination } from "@Passets/composables/usePagination";
+import { useTablePagination } from "@Pcomponents/p-table/useTablePagination";
 import {
   getNoticeList,
   type NoticeFilters,
@@ -51,7 +51,7 @@ import {
 const Column = ElTableColumn<NoticeItem>;
 const filters = ref<NoticeFilters>({});
 const { page, pageNumber, pageSize, loading, error, search, reset, reload } =
-  usePagination(getNoticeList, filters);
+  useTablePagination(getNoticeList, filters);
 </script>
 
 <template>
@@ -75,6 +75,19 @@ const { page, pageNumber, pageSize, loading, error, search, reset, reload } =
   </div>
 </template>
 ```
+
+默认查询第 1 页，每页 10 条。页码或每页条数变化时自动查询。筛选条件使用可复制的普通数据。
+
+| 方法 | 行为 |
+| --- | --- |
+| `search()` | 提交当前筛选条件，从第 1 页查询 |
+| `reset()` | 恢复初始化时的筛选条件，从第 1 页查询，保留每页条数 |
+| `reload()` | 用上次提交的条件刷新当前页，适用于重试和保存成功后刷新 |
+| `reloadAfterDelete()` | 删除成功后调用。当前页仅有一条记录且页码大于 1 时回退一页，否则刷新当前页 |
+
+翻页和刷新不会提交输入框中尚未搜索的修改。多次请求重叠时，只有最后一次请求能更新列表、错误和加载状态。
+
+树形列表或自行管理页码的页面可以使用 [useTableRequest](p-table/useTableRequest.ts)。传入查询函数和空结果，调用 `reload()` 触发查询。查询函数返回 `undefined` 时清空结果并忽略之前的请求，见[用户权限查询](../apps/system/src/views/user-permission/index.vue)。
 
 即使 `total` 为 0，表格也会显示分页器。每页可选 10、20、50 或 100 条。序号跨页连续，翻页或切换每页条数时表格滚回顶部。查询出错时隐藏分页器，点击「重试」刷新当前页。
 

@@ -1,7 +1,7 @@
 import { ref, shallowRef } from "vue";
-import type { ApiResponse } from "../request";
+import type { ApiResponse } from "@Passets/request";
 
-export function useListRequest<T>(
+export function useTableRequest<T>(
   query: () => Promise<ApiResponse<T>> | undefined,
   empty: T,
 ) {
@@ -23,8 +23,9 @@ export function useListRequest<T>(
     const res = await request.catch(() => null);
     if (id !== version) return;
     loading.value = false;
-    error.value = res?.code === 200 ? "" : res?.msg || "查询失败";
-    data.value = res?.code === 200 ? res.data : empty;
+    const success = res?.code === 200;
+    error.value = success ? "" : res?.msg || "查询失败";
+    data.value = success ? res.data : empty;
   }
 
   return { data, loading, error, reload };

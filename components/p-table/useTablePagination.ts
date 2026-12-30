@@ -1,7 +1,7 @@
 import { ref, shallowRef, toRaw, watch, type Ref } from "vue";
-import type { ApiResponse } from "../request";
-import type { PageParams, PageResult } from "../types/page";
-import { useListRequest } from "./useListRequest";
+import type { ApiResponse } from "@Passets/request";
+import type { PageParams, PageResult } from "@Passets/types/page";
+import { useTableRequest } from "./useTableRequest";
 
 function usePageParams<F extends object>(filters: Ref<F>) {
   const pageNumber = ref(1);
@@ -23,13 +23,13 @@ function usePageParams<F extends object>(filters: Ref<F>) {
   return { pageNumber, pageSize, submitted, search, reset };
 }
 
-export function usePagination<T, F extends object>(
+export function useTablePagination<T, F extends object>(
   query: (params: F & PageParams) => Promise<ApiResponse<PageResult<T>>>,
   filters: Ref<F>,
 ) {
   const { submitted, ...params } = usePageParams(filters);
   const { pageNumber, pageSize } = params;
-  const { data: page, ...state } = useListRequest<PageResult<T>>(
+  const { data: page, ...state } = useTableRequest<PageResult<T>>(
     () =>
       query({
         ...submitted.value,

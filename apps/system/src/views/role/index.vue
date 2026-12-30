@@ -17,7 +17,7 @@ import {
   type RoleFilters,
 } from "@/api/role";
 import { PTable, PSearch, PTitle, PDrawer, PItem } from "@Pcomponents";
-import { usePagination } from "@Passets/composables/usePagination";
+import { useTablePagination } from "@Pcomponents/p-table/useTablePagination";
 import Detail from "./detail.vue";
 
 const Column = ElTableColumn<RoleItem>;
@@ -44,7 +44,7 @@ const {
   reset,
   reload,
   reloadAfterDelete,
-} = usePagination(getRoleList, filters);
+} = useTablePagination(getRoleList, filters);
 
 function permissionSummary(permissions: string) {
   if (permissions === "all") return "全部权限";

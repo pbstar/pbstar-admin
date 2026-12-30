@@ -21,8 +21,8 @@ import {
   type PersonFilters,
 } from "@/api/person";
 import { PTable, PSearch, PTitle, PDrawer, PDialog, PItem } from "@Pcomponents";
+import { useTablePagination } from "@Pcomponents/p-table/useTablePagination";
 import { healthOptions, sexOptions, getOptionLabel } from "@/constants/person";
-import { usePagination } from "@Passets/composables/usePagination";
 import Detail from "./detail.vue";
 
 const Column = ElTableColumn<PersonItem>;
@@ -49,7 +49,7 @@ const {
   reset,
   reload,
   reloadAfterDelete,
-} = usePagination(getPersonList, filters);
+} = useTablePagination(getPersonList, filters);
 
 function openDetail(mode: string, id = 0) {
   detailType.value = mode;

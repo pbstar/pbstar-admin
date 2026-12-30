@@ -18,8 +18,8 @@ import {
   type NoticeFilters,
 } from "@/api/notice";
 import { PTable, PSearch, PTitle, PDrawer, PItem } from "@Pcomponents";
+import { useTablePagination } from "@Pcomponents/p-table/useTablePagination";
 import { noticeTypes } from "@/constants/notice";
-import { usePagination } from "@Passets/composables/usePagination";
 import Detail from "./detail.vue";
 
 const Column = ElTableColumn<NoticeItem>;
@@ -49,7 +49,7 @@ const {
   reset,
   reload,
   reloadAfterDelete,
-} = usePagination(getNoticeList, filters);
+} = useTablePagination(getNoticeList, filters);
 
 function openDetail(mode: string, id = 0) {
   detailType.value = mode;

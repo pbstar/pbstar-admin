@@ -20,7 +20,7 @@ import {
   type PermissionListParams,
 } from "@/api/permission";
 import { PTable, PSearch, PTitle, PDrawer, PItem } from "@Pcomponents";
-import { useListRequest } from "@Passets/composables/useListRequest";
+import { useTableRequest } from "@Pcomponents/p-table/useTableRequest";
 import { permissionTypes } from "@/constants/permission";
 import Detail from "./detail.vue";
 import { permissionRows, type PermissionRow } from "@/utils/permission";
@@ -42,7 +42,7 @@ const detailRef = useTemplateRef("detailRef");
 const filters = ref<PermissionListParams>({});
 const appKey = ref(apps[0]?.appKey ?? "");
 let submitted: PermissionListParams = {};
-const { data, loading, error, reload } = useListRequest(
+const { data, loading, error, reload } = useTableRequest(
   () => getPermissionList({ ...submitted, appKey: appKey.value }),
   [],
 );
