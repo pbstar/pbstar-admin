@@ -11,7 +11,7 @@ import { useRouter, type LocationQuery } from "vue-router";
 import { bus, clearAssetsCache, destroyApp, startApp } from "wujie";
 import LayoutLoading from "@/components/layout/layout-loading.vue";
 import AppLoadError from "@/components/layout/app-load-error.vue";
-import { hasPermission, expireSession, getUserInfo } from "@/session";
+import { hasPermission, expireSession, userInfo } from "@/session";
 import { appPath } from "@/navigation/menus";
 import { emitEvent, onEvent, OPEN_PAGE, OPEN_PANEL } from "@/micro/events";
 import { apps, type AppInfo } from "@Papps/manifest";
@@ -104,7 +104,7 @@ function subscribe(name: string, handler: AppEventHandler) {
 function mountProps(id: number): MicroAppRuntime {
   const active = () => mountVersion.value === id;
   return {
-    getUserInfo: () => (active() ? getUserInfo() : null),
+    getUserInfo: () => (active() ? userInfo.value : null),
     hasPermission,
     openPanel(page) {
       if (!active()) return;
