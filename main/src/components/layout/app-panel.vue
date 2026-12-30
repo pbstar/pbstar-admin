@@ -114,9 +114,11 @@ function dragBounds(start: DOMRect, edge: string, dx: number, dy: number) {
   }
   // 缩放时固定对边，避免达到最小尺寸后窗口跟着指针移动。
   if (edge.includes("w")) left = clamp(left + dx, 0, right - minWidth);
-  if (edge.includes("e")) right = clamp(right + dx, left + minWidth, width);
+  if (edge.includes("e"))
+    right = clamp(right + dx, Math.min(left + minWidth, width), width);
   if (edge.includes("n")) top = clamp(top + dy, 0, bottom - minHeight);
-  if (edge.includes("s")) bottom = clamp(bottom + dy, top + minHeight, height);
+  if (edge.includes("s"))
+    bottom = clamp(bottom + dy, Math.min(top + minHeight, height), height);
   return { left, top, width: right - left, height: bottom - top };
 }
 
@@ -178,7 +180,6 @@ onBeforeUnmount(() => {
     class="launcher"
     :class="{ minimized: state === 'minimized' }"
     :title="label"
-    :aria-label="label"
     @click="state === 'minimized' ? restore() : open()"
   >
     <template v-if="state === 'minimized'">
@@ -197,7 +198,6 @@ onBeforeUnmount(() => {
     class="app-panel"
     :class="{ fullscreen }"
     :style="panelStyle"
-    :aria-label="title"
   >
     <header @pointerdown="startDrag($event)">
       <el-button
@@ -206,16 +206,14 @@ onBeforeUnmount(() => {
         circle
         :icon="ArrowLeft"
         title="返回页面列表"
-        aria-label="返回页面列表"
         @click="selecting = true"
       />
-      <h2>{{ title }}</h2>
+      <h2 :title="title">{{ title }}</h2>
       <el-button
         text
         circle
         :icon="Minus"
         title="最小化"
-        aria-label="最小化"
         @click="hide('minimized')"
       />
       <el-button
@@ -223,7 +221,6 @@ onBeforeUnmount(() => {
         circle
         :icon="fullscreen ? ScaleToOriginal : FullScreen"
         :title="fullscreen ? '退出全屏' : '全屏'"
-        :aria-label="fullscreen ? '退出全屏' : '全屏'"
         @click="fullscreen = !fullscreen"
       />
       <el-button
@@ -231,7 +228,6 @@ onBeforeUnmount(() => {
         circle
         :icon="Close"
         title="关闭"
-        aria-label="关闭快捷面板"
         @click="hide('closed')"
       />
     </header>
@@ -241,7 +237,7 @@ onBeforeUnmount(() => {
       :query="current.query"
       is-panel
     />
-    <nav v-else aria-label="选择页面">
+    <nav v-else>
       <h3>选择页面</h3>
       <button
         v-for="item in pages"
@@ -261,7 +257,6 @@ onBeforeUnmount(() => {
         :key="edge"
         class="resize"
         :class="edge"
-        aria-hidden="true"
         @pointerdown="startDrag($event, edge)"
       ></span>
     </template>

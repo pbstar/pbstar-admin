@@ -54,8 +54,8 @@ function fitTabs() {
   const folded: Tab[] = [];
   for (const [index, tab] of tabs.value.entries()) {
     if (index === active) continue;
-    space -= widths[index];
-    if (space < 0) folded.push(tab);
+    if (widths[index] <= space) space -= widths[index];
+    else folded.push(tab);
   }
   moreTabs.value = folded;
 }
@@ -79,12 +79,11 @@ function close(path: string) {
 </script>
 
 <template>
-  <nav class="page-tabs" aria-label="已打开页面">
+  <nav class="page-tabs">
     <RouterLink
       class="home tab"
       :class="{ active: $route.fullPath === HOME_PATH }"
       :to="HOME_PATH"
-      aria-label="首页"
     >
       <p-icon size="16" name="House" /><span>首页</span>
     </RouterLink>
@@ -99,20 +98,9 @@ function close(path: string) {
         }"
       >
         <RouterLink v-slot="{ href, navigate }" :to="tab.path" custom>
-          <a
-            :href="href"
-            :title="tab.name"
-            :aria-current="tab.path === $route.fullPath ? 'page' : undefined"
-            @click="navigate"
-            >{{ tab.name }}</a
-          >
+          <a :href="href" :title="tab.name" @click="navigate">{{ tab.name }}</a>
         </RouterLink>
-        <button
-          type="button"
-          class="close"
-          :aria-label="'关闭' + tab.name"
-          @click="close(tab.path)"
-        >
+        <button type="button" class="close" @click="close(tab.path)">
           <p-icon size="12" name="Close" />
         </button>
       </div>
@@ -121,15 +109,10 @@ function close(path: string) {
         class="overflow-menu"
         trigger="click"
         placement="bottom-end"
-        :max-height="320"
+        max-height="min(320px, 60vh)"
         @command="router.push($event)"
       >
-        <button
-          type="button"
-          class="more tab"
-          aria-label="更多页签"
-          title="更多页签"
-        >
+        <button type="button" class="more tab" title="更多页签">
           <p-icon size="16" name="MoreFilled" />
         </button>
         <template #dropdown>
@@ -138,7 +121,7 @@ function close(path: string) {
               v-for="tab in moreTabs"
               :key="tab.path"
               :command="tab.path"
-              >{{ tab.name }}</el-dropdown-item
+              ><span class="menu-title">{{ tab.name }}</span></el-dropdown-item
             >
           </el-dropdown-menu>
         </template>
@@ -165,12 +148,14 @@ function close(path: string) {
   flex: 1;
   overflow: clip;
 }
+.tab-strip > .tab {
+  max-width: 16em;
+}
 .tab-strip > .active {
-  max-width: 100%;
-  height: auto;
+  max-width: min(16em, 100%);
 }
 .tab-strip:has(.overflow-menu) > .active {
-  max-width: calc(100% - var(--more-size) - var(--space-1));
+  max-width: min(16em, 100% - var(--more-size) - var(--space-1));
 }
 /* 收起的页签脱离布局，保留自然宽度供尺寸变化时重新测量。 */
 .folded {
@@ -199,7 +184,6 @@ function close(path: string) {
   background: var(--surface);
 }
 .tab.active,
-.more[aria-expanded="true"],
 .close:is(:hover, :focus-visible) {
   color: var(--primary-text);
   background: var(--primary-bg);
@@ -214,9 +198,16 @@ function close(path: string) {
   text-decoration: none;
 }
 .tab a {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   line-height: 32px;
   color: inherit;
   padding-right: 6px;
+}
+.menu-title {
+  max-width: min(20em, 70vw);
+  white-space: normal;
   overflow-wrap: anywhere;
 }
 .page-tabs button {

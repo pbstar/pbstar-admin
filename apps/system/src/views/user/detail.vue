@@ -62,7 +62,7 @@ defineExpose({ ready, detailInfo });
     </p-item>
     <p-item label="头像地址" :is-view="isView">
       <template v-if="detailInfo.avatar" #view>
-        <el-avatar :src="detailInfo.avatar" :size="40" aria-hidden="true">{{
+        <el-avatar :src="detailInfo.avatar" :size="40">{{
           detailInfo.name.slice(0, 1)
         }}</el-avatar>
         <span>{{ detailInfo.avatar }}</span>

@@ -13,6 +13,10 @@ defineEmits<{ retry: [] }>();
 <style scoped>
 .el-empty {
   height: 100%;
+  overflow: auto;
+  justify-content: safe center;
+  padding: var(--space-4);
+  overflow-wrap: anywhere;
   background: var(--surface);
 }
 </style>

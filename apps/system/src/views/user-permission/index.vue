@@ -82,7 +82,7 @@ emitEvent("system:permission-query-ready");
       </p-item>
     </p-search>
     <el-empty v-if="!filters" description="输入姓名或完整账号，查询用户权限" />
-    <section v-else v-loading="loading" aria-label="用户权限列表">
+    <section v-else v-loading="loading">
       <el-empty v-if="error" :description="error">
         <el-button @click="reload">重试</el-button>
       </el-empty>

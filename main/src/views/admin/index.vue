@@ -39,4 +39,10 @@ import HistoryTabs from "@/components/tabs/history-tabs.vue";
   overflow: auto;
   border-radius: var(--radius-md);
 }
+@media (max-width: 620px) {
+  .work-area {
+    padding: var(--space-1) var(--space-2) var(--space-2);
+    gap: var(--space-1);
+  }
+}
 </style>

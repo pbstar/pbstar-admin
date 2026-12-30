@@ -100,17 +100,15 @@ onUnmounted(() => {
 <template>
   <el-popover
     trigger="click"
+    role="dialog"
     :width="360"
+    :popper-style="{ maxWidth: 'calc(100vw - 24px)' }"
     placement="bottom-end"
     :show-arrow="false"
     @before-enter="refresh"
   >
     <template #reference>
-      <button
-        type="button"
-        class="bell-box header-action"
-        :aria-label="'通知，' + unreadCount + ' 条未读'"
-      >
+      <button type="button" class="bell-box header-action">
         <el-badge :value="unreadCount" :hidden="!unreadCount" :max="99">
           <p-icon size="18" name="Bell" />
         </el-badge>
@@ -141,22 +139,15 @@ onUnmounted(() => {
           v-for="item in noticeList"
           :key="item.id"
           type="button"
-          :class="{ unread: !item.isRead }"
-          :aria-label="(item.isRead ? '已读，' : '未读，') + item.title"
-          :aria-expanded="expanded.has(item.id)"
-          :aria-describedby="
-            expanded.has(item.id) ? 'notice-' + item.id : undefined
-          "
+          :class="{ unread: !item.isRead, expanded: expanded.has(item.id) }"
           @click="toggle(item)"
         >
           <span class="title">{{ item.title }}</span>
           <time :title="item.createTime">{{
             formatTime(item.createTime)
           }}</time>
-          <p-icon name="ArrowDown" aria-hidden="true" />
-          <span :id="'notice-' + item.id" class="excerpt">{{
-            item.content
-          }}</span>
+          <p-icon name="ArrowDown" />
+          <span class="excerpt">{{ item.content }}</span>
         </button>
       </template>
     </div>
@@ -175,8 +166,9 @@ onUnmounted(() => {
   color: var(--text);
 }
 .inbox {
-  max-height: min(420px, 65vh);
+  max-height: min(420px, 65vh, 100dvh - 136px);
   overflow: auto;
+  overscroll-behavior: contain;
   border-top: 1px solid var(--border);
 }
 .inbox button {
@@ -221,17 +213,17 @@ onUnmounted(() => {
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
-button[aria-expanded="false"] .excerpt {
+button:not(.expanded) .excerpt {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-button[aria-expanded="true"] .el-icon {
+.expanded .el-icon {
   transform: rotate(180deg);
 }
-button[aria-expanded="true"] .title,
-button[aria-expanded="true"] .excerpt {
+.expanded .title,
+.expanded .excerpt {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   color: var(--text-body);

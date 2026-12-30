@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ElButton, ElInput, ElMessage } from "element-plus";
-import { reactive, ref } from "vue";
+import { reactive, ref, useTemplateRef } from "vue";
 import { useRouter } from "vue-router";
 import Captcha from "@/components/login/captcha.vue";
 import { startSession } from "@/session";
@@ -13,6 +13,7 @@ const router = useRouter();
 const form = reactive({ username: "", password: "", captcha: "" });
 const submitting = ref(false);
 const code = ref("");
+const captchaInput = useTemplateRef("captchaInput");
 const demoUsers = [
   { name: "超级管理员", username: "admin" },
   { name: "普通管理员", username: "common" },
@@ -22,6 +23,13 @@ const demoUsers = [
 function fillDemoUser(username: string) {
   form.username = username;
   form.password = "123456";
+  captchaInput.value?.focus();
+}
+
+function changeCaptcha(value: string) {
+  if (code.value) captchaInput.value?.focus();
+  code.value = value;
+  form.captcha = "";
 }
 
 function validationMessage() {
@@ -56,11 +64,11 @@ async function submit() {
 <template>
   <main class="login">
     <div class="login-panel">
-      <section class="access" aria-labelledby="login-heading">
+      <section class="access">
         <div class="identity">
           <img :src="logo" alt="" width="30" height="30" />{{ title }}
         </div>
-        <h1 id="login-heading">账号登录</h1>
+        <h1>账号登录</h1>
         <form class="login-form" @submit.prevent="submit">
           <label for="login-username">账号</label>
           <el-input
@@ -85,6 +93,7 @@ async function submit() {
           <div class="captcha">
             <el-input
               id="login-captcha"
+              ref="captchaInput"
               v-model="form.captcha"
               name="captcha"
               inputmode="numeric"
@@ -92,12 +101,7 @@ async function submit() {
               autocomplete="off"
               placeholder="请输入图中数字"
             />
-            <Captcha
-              @change="
-                code = $event;
-                form.captcha = '';
-              "
-            />
+            <Captcha @change="changeCaptcha" />
           </div>
           <el-button
             class="submit"
@@ -106,7 +110,7 @@ async function submit() {
             :loading="submitting"
             >登录</el-button
           >
-          <div class="demo" role="group" aria-label="填充演示账号">
+          <div class="demo" role="group">
             <span>演示账号</span>
             <button
               v-for="user in demoUsers"
@@ -158,6 +162,7 @@ async function submit() {
   padding: clamp(32px, 4.5vw, 64px);
 }
 .identity {
+  overflow-wrap: anywhere;
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -231,7 +236,7 @@ footer {
 }
 @media (max-width: 740px) {
   .login-panel {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     max-width: 424px;
   }
   .login-panel::before {

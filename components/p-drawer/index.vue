@@ -23,14 +23,9 @@ const fullscreen = ref(false);
       <button
         class="p-drawer-fullscreen"
         type="button"
-        :aria-label="fullscreen ? '退出全屏' : '全屏'"
-        :aria-pressed="fullscreen"
         @click="fullscreen = !fullscreen"
       >
-        <p-icon
-          :name="fullscreen ? 'ScaleToOriginal' : 'FullScreen'"
-          aria-hidden="true"
-        />
+        <p-icon :name="fullscreen ? 'ScaleToOriginal' : 'FullScreen'" />
       </button>
     </template>
     <slot />

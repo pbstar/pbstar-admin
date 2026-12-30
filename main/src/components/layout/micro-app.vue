@@ -191,6 +191,7 @@ onBeforeUnmount(() => {
   <div class="subapp-container">
     <div
       v-show="!errorMessage"
+      :inert="loading"
       :key="mountVersion"
       ref="container"
       class="subapp"

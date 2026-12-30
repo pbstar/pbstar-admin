@@ -68,6 +68,8 @@ import { PTitle } from "@Pcomponents";
 | `activeMenu` | 当前路径 | 详情页填本应用内可见的列表路径，让侧栏保持高亮 |
 | `keepTab` | `true` | 临时页设为 `false`，离开后移除页签，浏览器仍可后退 |
 
+[历史页签](../main/src/components/tabs/history-tabs.vue)优先显示当前页面，放不下的页签可在「更多页签」中找到。
+
 ### 应用清单
 
 在 [apps.json](apps.json) 中维护应用信息。页面需要展示应用名称时，从 [`@Papps/manifest`](manifest.ts) 读取清单。清单包含所有已登记的应用，不能用于判断用户权限。
@@ -87,7 +89,7 @@ const appNames = new Map(apps.map((app) => [app.appKey, app.name]));
 | [Element Plus 图标库](https://element-plus.org/zh-CN/component/icon.html) | `"icon": "Cpu"` | 直接填组件名，区分大小写，无需注册 |
 | 远程图片 | `"icon": "https://example.com/icon.jpg"` | 填写完整的 HTTP 或 HTTPS 图片地址，推荐 HTTPS |
 
-[掘金和有道翻译](example/src/menus.json)都使用远程图标。页面内的 [PIcon 和 PTitle](../components/README.md#图标和标题) 也支持这两种写法。
+侧栏收起时只显示图标，建议为一级菜单配置 `icon`。远程图标示例见[掘金和有道翻译](example/src/menus.json)。页面内的 [PIcon 和 PTitle](../components/README.md#图标和标题) 也支持这两种写法。
 
 ## 登录用户与权限
 

@@ -10,12 +10,14 @@ defineProps<{ node: NavItem }>();
   <el-sub-menu v-if="node.children?.length" :index="node.id">
     <template #title>
       <p-icon v-if="node.icon" :name="node.icon" size="16" />
-      <span>{{ node.name }}</span>
+      <span class="menu-label" :title="node.name">{{ node.name }}</span>
     </template>
     <MenuTree v-for="child in node.children" :key="child.id" :node="child" />
   </el-sub-menu>
   <el-menu-item v-else :index="node.url ?? node.id" :disabled="!node.url">
     <p-icon v-if="node.icon" :name="node.icon" size="16" />
-    <template #title>{{ node.name }}</template>
+    <template #title>
+      <span class="menu-label" :title="node.name">{{ node.name }}</span>
+    </template>
   </el-menu-item>
 </template>

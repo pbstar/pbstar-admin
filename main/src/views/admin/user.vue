@@ -99,6 +99,9 @@ form {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+.identity .el-avatar {
+  flex: none;
+}
 .identity p {
   margin-top: var(--space-1);
 }

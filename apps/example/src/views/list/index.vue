@@ -141,9 +141,9 @@ async function handleSave() {
     >
       <Column prop="name" label="姓名" min-width="130">
         <template #default="{ row }">
-          <el-avatar :size="22" aria-hidden="true">{{
-            row.name.slice(0, 1)
-          }}</el-avatar>{{ row.name }}
+          <el-avatar :size="22">{{ row.name.slice(0, 1) }}</el-avatar>{{
+            row.name
+          }}
         </template>
       </Column>
       <Column prop="age" label="年龄" />
