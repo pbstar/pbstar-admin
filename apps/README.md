@@ -257,6 +257,7 @@ emitEvent("system:permission-query-ready");
 | 场景 | 参考代码 |
 | --- | --- |
 | 筛选、分页、查询详情 | [列表查询](../assets/README.md#列表查询) · [表格和分页](../components/README.md#表格和分页) · [人员接口](example/src/api/person.ts) · [用户列表](example/src/views/list/index.vue) |
-| 抽屉编辑、保存、删除确认 | [共享组件](../components/README.md) · [通知列表](system/src/views/notice/index.vue) · [通知表单](system/src/views/notice/detail.vue) |
+| 字段展示、加载失败提示 | [表单字段](../components/README.md#表单字段) · [用户头像和角色](system/src/views/user/detail.vue) · [健康状态](example/src/views/list/detail.vue) |
+| 抽屉编辑、保存、删除确认 | [抽屉和弹窗](../components/README.md#抽屉和弹窗) · [通知列表](system/src/views/notice/index.vue) · [通知表单](system/src/views/notice/detail.vue) |
 | 下拉选项、权限树 | [角色筛选](system/src/views/user/index.vue) · [角色表单](system/src/views/role/detail.vue) |
 | 数据展示与编辑器 | [图表](example/src/views/echarts/index.vue) · [大屏](example/src/views/big-screen/index.vue) · [Markdown](example/src/views/editor/md/index.vue) · [富文本](example/src/views/editor/rt/index.vue) |

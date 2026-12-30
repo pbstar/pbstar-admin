@@ -13,10 +13,13 @@
   --border: #e2e8f0;
   --border-light: #f1f5f9;
   --table-header: #f4f7fb;
+  --table-row-hover: #f5f8ff;
 
   --sider-width: 200px;
   --sider-width-collapsed: 64px;
   --header-height: 50px;
+  --overlay-width: 520px;
+  --content-spacing: 20px;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;

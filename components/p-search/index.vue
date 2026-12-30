@@ -31,32 +31,43 @@ const emit = defineEmits<{ search: []; reset: [] }>();
 
 <style scoped>
 .filters {
+  --p-item-spacing: 0;
   display: flex;
   align-items: flex-end;
   flex-wrap: wrap;
   gap: var(--space-3) var(--space-4);
 }
-.filters :deep(.field) {
+.filters :deep(.p-item) {
+  display: flex;
+  align-items: center;
   flex: 1 1 172px;
   max-width: 300px;
 }
-.filters :deep(.el-form-item__label) {
+.filters :deep(.p-item > .el-form-item__label) {
+  margin-bottom: 0;
   padding-right: var(--space-2);
 }
 .actions {
   display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
 }
 .actions .el-button + .el-button {
-  margin-left: var(--space-2);
+  margin-left: 0;
 }
 @container list-page (max-width: 930px) {
-  .filters:has(> :nth-child(4)) :deep(.field) {
-    display: block;
-    flex-basis: 128px;
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 168px), 1fr));
   }
-  .filters:has(> :nth-child(4)) :deep(.el-form-item__label) {
+  .filters :deep(.p-item) {
+    display: block;
+    max-width: none;
+  }
+  .filters :deep(.p-item > .el-form-item__label) {
     height: 24px;
     line-height: 18px;
+    padding: 0;
   }
 }
 </style>

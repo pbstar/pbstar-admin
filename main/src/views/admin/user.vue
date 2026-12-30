@@ -29,7 +29,7 @@ async function save() {
 <template>
   <div class="p-page">
     <p-title title="个人资料" icon="User" />
-    <form class="p-form-fields" @submit.prevent="save">
+    <form @submit.prevent="save">
       <div class="identity">
         <el-avatar :size="56" :src="avatar || defaultAvatar">{{
           name.slice(0, 1)
@@ -75,6 +75,10 @@ async function save() {
 
 <style scoped>
 form {
+  --p-item-spacing: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--content-spacing);
   width: min(100%, 640px);
 }
 .identity,
@@ -82,6 +86,9 @@ form {
   display: flex;
   align-items: center;
   gap: var(--space-4);
+}
+.actions {
+  flex-wrap: wrap;
 }
 .identity {
   padding: var(--space-4);

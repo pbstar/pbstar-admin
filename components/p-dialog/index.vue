@@ -27,18 +27,8 @@ defineProps<{ title: string }>();
   flex-direction: column;
 }
 .p-dialog:not(.is-fullscreen) {
-  --el-dialog-width: 520px;
-  max-width: calc(100% - 32px);
-  max-height: calc(100% - 32px);
-}
-.p-dialog > .el-dialog__header.show-close {
-  padding-right: 52px;
-}
-.p-dialog .el-dialog__headerbtn {
-  top: 6px;
-  right: 8px;
-}
-.p-dialog > .el-dialog__body {
-  overflow: auto;
+  --el-dialog-width: var(--overlay-width);
+  max-width: calc(100% - var(--space-6));
+  max-height: calc(100% - var(--space-6));
 }
 </style>

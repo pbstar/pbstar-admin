@@ -18,17 +18,27 @@ h1,
   display: flex;
   align-items: center;
 }
-.p-title {
-  justify-content: space-between;
+.p-title,
+.p-title > div {
   flex-wrap: wrap;
   gap: var(--space-2);
+  min-width: 0;
+}
+.p-title {
+  justify-content: space-between;
+}
+.p-title > div :deep(.el-button + .el-button) {
+  margin-left: 0;
 }
 h1 {
-  gap: 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  gap: var(--space-2);
   font-size: var(--font-size-xl);
   font-weight: 600;
 }
 h1 .el-icon {
+  flex: none;
   width: 32px;
   height: 32px;
   color: var(--primary);

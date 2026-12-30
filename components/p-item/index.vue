@@ -1,54 +1,73 @@
 <script setup lang="ts">
 import { ElFormItem } from "element-plus";
-defineProps<{
+
+// 省略 required 时让 ElFormItem 根据表单校验规则判断是否必填。
+const { required = undefined } = defineProps<{
   label: string;
   required?: boolean;
-  view?: boolean;
+  isView?: boolean;
   text?: string | number;
 }>();
 </script>
 
 <template>
-  <div v-if="view" class="field-value">
+  <div v-if="isView" class="p-item field-value">
     <div>{{ label }}</div>
-    <p>{{ text === "" || text == null ? "—" : text }}</p>
+    <div class="value">
+      <slot name="view">
+        <p>{{ text === "" || text == null ? "—" : text }}</p>
+      </slot>
+    </div>
   </div>
-  <el-form-item v-else class="field" :label="label" :required="required">
+  <el-form-item v-else class="p-item" :label="label" :required="required">
     <slot />
   </el-form-item>
 </template>
 
 <style scoped>
-.field {
+.p-item {
+  display: block;
   margin: 0;
   min-width: 0;
 }
-.field :deep(.el-input-number) {
-  width: 100%;
+.p-item + .p-item {
+  margin-top: var(--p-item-spacing, var(--content-spacing));
 }
-.field :deep(.el-input-number .el-input__inner) {
-  text-align: left;
-}
-.p-form-fields .field {
-  display: block;
-}
-.p-form-fields .field :deep(.el-form-item__label) {
+.p-item :deep(.el-form-item__label) {
   height: auto;
   line-height: 20px;
   padding: 0;
   margin-bottom: var(--space-2);
 }
+.p-item :deep(.el-input-number) {
+  width: 100%;
+}
+.p-item :deep(.el-input-number .el-input__inner) {
+  text-align: left;
+}
 .field-value {
-  min-width: 0;
   color: var(--text-secondary);
   font-size: var(--font-size-sm);
 }
-.field-value p {
-  margin-top: 6px;
+.value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
   font-size: var(--font-size-md);
   color: var(--text);
   line-height: 1.7;
-  white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+.value p {
+  white-space: pre-wrap;
+}
+.value :deep(.el-tag) {
+  max-width: 100%;
+  height: auto;
+  min-height: 24px;
+  white-space: normal;
+  line-height: 1.5;
 }
 </style>

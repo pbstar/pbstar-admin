@@ -24,13 +24,3 @@ const id = typeof query?.id === "string" ? Number(query.id) : 0;
     <el-empty v-else description="用户 ID 无效" />
   </div>
 </template>
-
-<style scoped>
-.p-form-fields {
-  padding: var(--space-5);
-  border-radius: var(--radius-md);
-  background: var(--background);
-  gap: var(--space-5);
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 118px), 1fr));
-}
-</style>

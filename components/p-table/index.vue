@@ -56,6 +56,7 @@ function getIndex(index: number) {
   </el-table>
   <el-pagination
     v-if="total !== undefined && !error"
+    class="p-table-pagination"
     v-model:current-page="pageNumber"
     v-model:page-size="pageSize"
     :page-sizes="[10, 20, 50, 100]"
@@ -67,25 +68,26 @@ function getIndex(index: number) {
 <style scoped>
 .p-table {
   flex: 1;
-  min-height: 0;
+  min-height: 144px;
   min-width: 0;
   font-variant-numeric: tabular-nums;
   --el-table-border-color: var(--border-light);
   --el-table-header-bg-color: var(--table-header);
   --el-table-header-text-color: var(--text-body);
-  --el-table-row-hover-bg-color: #f5f8ff;
+  --el-table-row-hover-bg-color: var(--table-row-hover);
 }
 .p-table :deep(.el-table__header-wrapper) {
   border-radius: var(--radius-md) var(--radius-md) 0 0;
 }
 .p-table :deep(.el-table__cell) {
-  padding: 8px 0;
+  padding: var(--space-2) 0;
 }
 .p-table :deep(.el-button + .el-button) {
   margin-left: var(--space-2);
 }
 .p-table :deep(.el-button.is-link) {
   font-size: var(--font-size-sm);
+  min-height: 24px;
   padding: 0;
 }
 .p-table :deep(.el-avatar) {
@@ -98,6 +100,16 @@ function getIndex(index: number) {
 @media (max-height: 740px) {
   .p-table :deep(td.el-table__cell) {
     padding: 7px 0;
+  }
+}
+@container list-page (max-width: 850px) {
+  .p-table-pagination :deep(.el-pagination__jump) {
+    display: none;
+  }
+}
+@container list-page (width < 600px) {
+  .p-table-pagination :deep(.el-pagination__sizes) {
+    display: none;
   }
 }
 </style>
