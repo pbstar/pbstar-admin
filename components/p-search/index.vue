@@ -2,17 +2,29 @@
 import { ElButton } from "element-plus";
 import { RefreshLeft, Search } from "@element-plus/icons-vue";
 
+defineProps<{ loading?: boolean }>();
 const emit = defineEmits<{ search: []; reset: [] }>();
 </script>
 
 <template>
-  <form class="filters" role="search" @submit.prevent="emit('search')">
+  <form
+    class="filters"
+    role="search"
+    @submit.prevent="!loading && emit('search')"
+  >
     <slot />
     <div class="actions">
-      <el-button native-type="submit" type="primary" plain :icon="Search"
+      <el-button
+        native-type="submit"
+        type="primary"
+        plain
+        :icon="Search"
+        :loading="loading"
         >搜索</el-button
       >
-      <el-button :icon="RefreshLeft" @click="emit('reset')">重置</el-button>
+      <el-button :icon="RefreshLeft" :disabled="loading" @click="emit('reset')"
+        >重置</el-button
+      >
     </div>
   </form>
 </template>

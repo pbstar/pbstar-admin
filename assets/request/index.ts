@@ -2,7 +2,7 @@ import axios, { type AxiosRequestConfig } from "axios";
 import { ElMessage } from "element-plus";
 import { service } from "./client";
 
-interface ApiResponse<T> {
+export interface ApiResponse<T> {
   code: number;
   msg: string;
   data: T;

@@ -6,16 +6,23 @@ import {
   ElTableColumn,
   vLoading,
 } from "element-plus";
+import { useTemplateRef, watch } from "vue";
 
-const { total } = defineProps<{
+const { total, showIndex = true } = defineProps<{
   data: object[];
   total?: number;
+  showIndex?: boolean;
   loading?: boolean;
   error?: string;
 }>();
 const pageNumber = defineModel<number>("pageNumber", { default: 1 });
 const pageSize = defineModel<number>("pageSize", { default: 10 });
 const emit = defineEmits<{ retry: [] }>();
+const table = useTemplateRef("table");
+
+watch([pageNumber, pageSize], () => table.value?.setScrollTop(0), {
+  flush: "post",
+});
 
 function getIndex(index: number) {
   if (total === undefined) return index + 1;
@@ -25,6 +32,7 @@ function getIndex(index: number) {
 
 <template>
   <el-table
+    ref="table"
     v-loading="loading"
     class="p-table"
     :data="data"
@@ -33,6 +41,7 @@ function getIndex(index: number) {
     v-bind="$attrs"
   >
     <el-table-column
+      v-if="showIndex"
       label="序号"
       type="index"
       :index="getIndex"

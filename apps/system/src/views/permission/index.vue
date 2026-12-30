@@ -10,7 +10,7 @@ import {
   ElTag,
 } from "element-plus";
 import { Plus } from "@element-plus/icons-vue";
-import { onBeforeMount, ref, useTemplateRef } from "vue";
+import { computed, onBeforeMount, ref, useTemplateRef } from "vue";
 import {
   getPermissionList,
   deletePermissions,
@@ -20,6 +20,7 @@ import {
   type PermissionListParams,
 } from "@/api/permission";
 import { PTable, PSearch, PTitle, PDrawer, PItem } from "@Pcomponents";
+import { useListRequest } from "@Passets/composables/useListRequest";
 import { permissionTypes } from "@/constants/permission";
 import Detail from "./detail.vue";
 import { permissionRows, type PermissionRow } from "@/utils/permission";
@@ -39,27 +40,24 @@ const saving = ref(false);
 const detailRef = useTemplateRef("detailRef");
 
 const filters = ref<PermissionListParams>({});
-const tableData = ref<PermissionRow[]>([]);
 const appKey = ref(apps[0]?.appKey ?? "");
+let submitted: PermissionListParams = {};
+const { data, loading, error, reload } = useListRequest(
+  () => getPermissionList({ ...submitted, appKey: appKey.value }),
+  [],
+);
+const tableData = computed(() => permissionRows(data.value));
 
 onBeforeMount(reload);
 
-function reset() {
-  filters.value = {};
+function search() {
+  submitted = { ...filters.value };
   reload();
 }
 
-const loading = ref(false);
-const error = ref("");
-async function reload() {
-  loading.value = true;
-  const res = await getPermissionList({
-    ...filters.value,
-    appKey: appKey.value,
-  }).catch(() => null);
-  loading.value = false;
-  error.value = res?.code === 200 ? "" : res?.msg || "查询失败";
-  tableData.value = res?.code === 200 ? permissionRows(res.data) : [];
+function reset() {
+  filters.value = {};
+  search();
 }
 
 function openDetail(mode: string, id = 0) {
@@ -111,11 +109,11 @@ async function handleSave() {
         >新增权限</el-button
       >
     </p-title>
-    <p-search @search="reload" @reset="reset">
+    <p-search :loading="loading" @search="search" @reset="reset">
       <p-item label="应用">
         <el-select
           v-model="appKey"
-          @change="reload"
+          @change="search"
           :options="apps"
           :props="{ label: 'name', value: 'appKey' }"
         />
@@ -137,6 +135,7 @@ async function handleSave() {
 
     <p-table
       :data="tableData"
+      :show-index="false"
       row-key="id"
       :loading="loading"
       :error="error"

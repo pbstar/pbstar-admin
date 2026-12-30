@@ -6,8 +6,8 @@
 | --- | --- |
 | [PIcon](p-icon/index.vue) | `name` 填写 Element Plus 图标名或远程图片地址 |
 | [PTitle](p-title/index.vue) | `title` 设置标题，`icon` 与 `PIcon` 的 `name` 写法相同，默认插槽放操作按钮 |
-| [PSearch](p-search/index.vue) | 插槽放筛选项。监听 `@search` 和 `@reset`，由页面处理条件和页码 |
-| [PTable](p-table/index.vue) | 自带序号列，其余列使用 `el-table-column`。传入 `total` 开启[分页](#表格和分页) |
+| [PSearch](p-search/index.vue) | 插槽放筛选项。传入 `loading`，监听 `@search` 和 `@reset` |
+| [PTable](p-table/index.vue) | 默认显示序号列，传 `:show-index="false"` 隐藏。传入 `total` 开启[分页](#表格和分页) |
 | [PItem](p-item/index.vue) | `label` 设置标签，`required` 显示必填标记。查看模式传 `view` 和 `text` |
 | [PDrawer](p-drawer/index.vue) | 当前页面内的表单抽屉 |
 | [PDialog](p-dialog/index.vue) | 居中弹窗，适合查看摘要或填写少量字段 |
@@ -32,30 +32,56 @@ import { PIcon, PTitle } from "@Pcomponents";
 
 ## 表格和分页
 
-分页列表将当前页数据传给 `data`，将总条数传给 `total`。即使总条数为 0，表格也会显示分页器。序号跨页连续，查询出错时隐藏分页器，点击「重试」触发 `retry`。
+分页列表用 [usePagination](../assets/README.md#列表查询) 管理查询状态。将 `loading` 同时传给搜索栏和表格。查询期间搜索按钮显示加载状态，按回车不会重复提交，重置按钮暂时禁用。
 
 ```vue
-<p-table
-  v-model:page-number="pageNumber"
-  v-model:page-size="pageSize"
-  :data="page.list"
-  :total="page.total"
-  :loading="loading"
-  :error="error"
-  @retry="reload"
->
-  <Column prop="title" label="标题" />
-</p-table>
+<script setup lang="ts">
+import { ref } from "vue";
+import { ElInput, ElTableColumn } from "element-plus";
+import { PItem, PSearch, PTable } from "@Pcomponents";
+import { usePagination } from "@Passets/composables/usePagination";
+import {
+  getNoticeList,
+  type NoticeFilters,
+  type NoticeItem,
+} from "@/api/notice";
+
+const Column = ElTableColumn<NoticeItem>;
+const filters = ref<NoticeFilters>({});
+const { page, pageNumber, pageSize, loading, error, search, reset, reload } =
+  usePagination(getNoticeList, filters);
+</script>
+
+<template>
+  <div class="p-list-page">
+    <p-search :loading="loading" @search="search" @reset="reset">
+      <p-item label="通知标题">
+        <el-input v-model="filters.title" clearable />
+      </p-item>
+    </p-search>
+    <p-table
+      v-model:page-number="pageNumber"
+      v-model:page-size="pageSize"
+      :data="page.list"
+      :total="page.total"
+      :loading="loading"
+      :error="error"
+      @retry="reload"
+    >
+      <Column prop="title" label="标题" />
+    </p-table>
+  </div>
+</template>
 ```
 
-页面将 `pageNumber` 和 `pageSize` 分别初始化为 `ref(1)` 和 `ref(10)`，用 `watch([pageNumber, pageSize], reload, { immediate: true })` 请求数据。搜索和重置从第一页开始，重试时刷新当前页。每页可选 10、20、50 或 100 条。
+即使 `total` 为 0，表格也会显示分页器。每页可选 10、20、50 或 100 条。序号跨页连续，翻页或切换每页条数时表格滚回顶部。查询出错时隐藏分页器，点击「重试」刷新当前页。
 
 用 `const Column = ElTableColumn<NoticeItem>` 可推导插槽中的 `row` 类型，完整示例见[通知列表](../apps/system/src/views/notice/index.vue)。
 
-普通表格省略 `total` 和两个分页绑定，序号从 1 开始。`row-key` 等属性会传给 `el-table`，见[权限管理](../apps/system/src/views/permission/index.vue)。
+普通表格省略 `total` 和两个分页绑定，序号从 1 开始。树形表格可以隐藏序号列，`row-key` 等属性会传给 `el-table`，见[权限管理](../apps/system/src/views/permission/index.vue)。
 
 ```vue
-<p-table :data="tableData" row-key="id">
+<p-table :data="tableData" :show-index="false" row-key="id">
   <el-table-column prop="name" label="名称" />
 </p-table>
 ```

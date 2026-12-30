@@ -7,7 +7,7 @@ import {
   ElTableColumn,
 } from "element-plus";
 import { Plus } from "@element-plus/icons-vue";
-import { ref, shallowRef, useTemplateRef, watch } from "vue";
+import { ref, useTemplateRef } from "vue";
 import {
   getRoleList,
   createRole,
@@ -17,7 +17,7 @@ import {
   type RoleFilters,
 } from "@/api/role";
 import { PTable, PSearch, PTitle, PDrawer, PItem } from "@Pcomponents";
-import type { PageResult } from "@Passets/types/page";
+import { usePagination } from "@Passets/composables/usePagination";
 import Detail from "./detail.vue";
 
 const Column = ElTableColumn<RoleItem>;
@@ -34,35 +34,17 @@ const saving = ref(false);
 const detailRef = useTemplateRef("detailRef");
 
 const filters = ref<RoleFilters>({});
-const pageNumber = ref(1);
-const pageSize = ref(10);
-const page = shallowRef<PageResult<RoleItem>>({ list: [], total: 0 });
-const loading = ref(false);
-const error = ref("");
-
-async function reload() {
-  loading.value = true;
-  const res = await getRoleList({
-    ...filters.value,
-    pageNumber: pageNumber.value,
-    pageSize: pageSize.value,
-  }).catch(() => null);
-  loading.value = false;
-  error.value = res?.code === 200 ? "" : res?.msg || "查询失败";
-  page.value = res?.code === 200 ? res.data : { list: [], total: 0 };
-}
-
-watch([pageNumber, pageSize], reload, { immediate: true });
-
-function search() {
-  if (pageNumber.value === 1) reload();
-  else pageNumber.value = 1;
-}
-
-function reset() {
-  filters.value = {};
-  search();
-}
+const {
+  page,
+  pageNumber,
+  pageSize,
+  loading,
+  error,
+  search,
+  reset,
+  reload,
+  reloadAfterDelete,
+} = usePagination(getRoleList, filters);
 
 function permissionSummary(permissions: string) {
   if (permissions === "all") return "全部权限";
@@ -87,8 +69,7 @@ async function handleDelete(row: RoleItem) {
   if (!res) return;
   if (res.code !== 200) return ElMessage.error(res.msg || "删除失败");
   ElMessage.success("删除成功");
-  if (page.value.list.length === 1 && pageNumber.value > 1) pageNumber.value--;
-  else reload();
+  reloadAfterDelete();
 }
 
 async function handleSave() {
@@ -121,7 +102,7 @@ async function handleSave() {
       >
     </p-title>
 
-    <p-search @search="search" @reset="reset">
+    <p-search :loading="loading" @search="search" @reset="reset">
       <p-item label="角色名称">
         <el-input
           v-model="filters.name"
