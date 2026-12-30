@@ -12,10 +12,8 @@ export function emitEvent(name: string, payload?: unknown) {
 
 export function onEvent(name: string, handler: AppEventHandler) {
   const key = eventKey(name);
-  let active = true;
   // 一个监听器失败时，其他订阅者仍应收到广播。
   const receive = async (payload: unknown) => {
-    if (!active) return;
     try {
       await handler(payload);
     } catch (error) {
@@ -23,9 +21,5 @@ export function onEvent(name: string, handler: AppEventHandler) {
     }
   };
   bus.$on(key, receive);
-  return () => {
-    if (!active) return;
-    active = false;
-    bus.$off(key, receive);
-  };
+  return () => bus.$off(key, receive);
 }

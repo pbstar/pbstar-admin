@@ -96,8 +96,7 @@ function subscribe(name: string, handler: AppEventHandler) {
   const off = onEvent(name, handler);
   subscriptions.add(off);
   return () => {
-    subscriptions.delete(off);
-    off();
+    if (subscriptions.delete(off)) off();
   };
 }
 
