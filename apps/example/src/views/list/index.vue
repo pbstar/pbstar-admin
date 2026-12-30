@@ -6,7 +6,6 @@ import {
   ElInputNumber,
   ElMessage,
   ElMessageBox,
-  ElPagination,
   ElSelect,
   ElTableColumn,
   ElTag,
@@ -151,8 +150,10 @@ async function handleSave() {
       </p-item>
     </p-search>
     <p-table
+      v-model:page-number="pageNumber"
+      v-model:page-size="pageSize"
       :data="page.list"
-      :index-offset="(pageNumber - 1) * pageSize"
+      :total="page.total"
       :loading="loading"
       :error="error"
       @retry="reload"
@@ -196,14 +197,6 @@ async function handleSave() {
         </template>
       </Column>
     </p-table>
-    <el-pagination
-      v-if="!error"
-      v-model:current-page="pageNumber"
-      v-model:page-size="pageSize"
-      :page-sizes="[10, 20, 50, 100]"
-      layout="total, sizes, prev, pager, next, jumper"
-      :total="page.total"
-    />
     <p-dialog v-model="showSummary" title="本页用户详情">
       <p>
         共 {{ page.total }} 人，当前第 {{ pageNumber }} 页，显示

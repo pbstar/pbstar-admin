@@ -1,13 +1,26 @@
 <script setup lang="ts">
-import { ElButton, ElTable, ElTableColumn, vLoading } from "element-plus";
-const { indexOffset = 0 } = defineProps<{
+import {
+  ElButton,
+  ElPagination,
+  ElTable,
+  ElTableColumn,
+  vLoading,
+} from "element-plus";
+
+const { total } = defineProps<{
   data: object[];
-  indexOffset?: number;
+  total?: number;
   loading?: boolean;
   error?: string;
 }>();
+const pageNumber = defineModel<number>("pageNumber", { default: 1 });
+const pageSize = defineModel<number>("pageSize", { default: 10 });
 const emit = defineEmits<{ retry: [] }>();
-const getIndex = (index: number) => indexOffset + index + 1;
+
+function getIndex(index: number) {
+  if (total === undefined) return index + 1;
+  return (pageNumber.value - 1) * pageSize.value + index + 1;
+}
 </script>
 
 <template>
@@ -17,6 +30,7 @@ const getIndex = (index: number) => indexOffset + index + 1;
     :data="data"
     height="100%"
     show-overflow-tooltip
+    v-bind="$attrs"
   >
     <el-table-column
       label="序号"
@@ -31,6 +45,14 @@ const getIndex = (index: number) => indexOffset + index + 1;
       <el-button link type="primary" @click="emit('retry')">重试</el-button>
     </template>
   </el-table>
+  <el-pagination
+    v-if="total !== undefined && !error"
+    v-model:current-page="pageNumber"
+    v-model:page-size="pageSize"
+    :page-sizes="[10, 20, 50, 100]"
+    layout="total, sizes, prev, pager, next, jumper"
+    :total="total"
+  />
 </template>
 
 <style scoped>

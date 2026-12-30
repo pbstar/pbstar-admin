@@ -4,7 +4,6 @@ import {
   ElInput,
   ElMessage,
   ElMessageBox,
-  ElPagination,
   ElTableColumn,
 } from "element-plus";
 import { Plus } from "@element-plus/icons-vue";
@@ -140,8 +139,10 @@ async function handleSave() {
     </p-search>
 
     <p-table
+      v-model:page-number="pageNumber"
+      v-model:page-size="pageSize"
       :data="page.list"
-      :index-offset="(pageNumber - 1) * pageSize"
+      :total="page.total"
       :loading="loading"
       :error="error"
       @retry="reload"
@@ -175,14 +176,6 @@ async function handleSave() {
         </template>
       </Column>
     </p-table>
-    <el-pagination
-      v-if="!error"
-      v-model:current-page="pageNumber"
-      v-model:page-size="pageSize"
-      :page-sizes="[10, 20, 50, 100]"
-      layout="total, sizes, prev, pager, next, jumper"
-      :total="page.total"
-    />
 
     <p-drawer v-model="detailOpen" :title="detailTitles[detailType]">
       <Detail
