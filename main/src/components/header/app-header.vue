@@ -8,7 +8,6 @@ import {
   ElMessage,
 } from "element-plus";
 import { logout as requestLogout } from "@/api";
-import { computed } from "vue";
 import { useRouter } from "vue-router";
 import { logout, userInfo } from "@/session";
 import { HOME_PATH } from "@/navigation/menus";
@@ -18,7 +17,6 @@ import NotificationBell from "./notification-bell.vue";
 
 const router = useRouter();
 const title = import.meta.env.PUBLIC_TITLE;
-const displayName = computed(() => userInfo.value?.name || "管理员");
 
 async function signOut() {
   const res = await requestLogout().catch(() => null);
@@ -37,12 +35,14 @@ async function signOut() {
     <AppSelect />
     <div class="account">
       <NotificationBell />
-      <el-dropdown trigger="click">
+      <el-dropdown v-if="userInfo" trigger="click">
         <button class="header-action" type="button">
-          <el-avatar :src="userInfo?.avatar || defaultAvatar" :size="28">{{
-            displayName.slice(0, 1)
+          <el-avatar :src="userInfo.avatar || defaultAvatar" :size="28">{{
+            userInfo.name.slice(0, 1)
           }}</el-avatar>
-          <span class="username" :title="displayName">{{ displayName }}</span>
+          <span class="username" :title="userInfo.name">{{
+            userInfo.name
+          }}</span>
           <p-icon size="12" name="ArrowDown" />
         </button>
         <template #dropdown>

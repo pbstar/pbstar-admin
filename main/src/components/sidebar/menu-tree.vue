@@ -14,7 +14,7 @@ defineProps<{ node: NavItem }>();
     </template>
     <MenuTree v-for="child in node.children" :key="child.id" :node="child" />
   </el-sub-menu>
-  <el-menu-item v-else :index="node.url ?? node.id" :disabled="!node.url">
+  <el-menu-item v-else-if="node.url" :index="node.url">
     <p-icon v-if="node.icon" :name="node.icon" size="16" />
     <template #title>
       <span class="menu-label" :title="node.name">{{ node.name }}</span>

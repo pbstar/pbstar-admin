@@ -53,8 +53,9 @@ async function refresh() {
   void fetchUnreadCount();
   const res = await getMyNoticeList().catch(() => null);
   loading.value = false;
-  failed.value = res?.code !== 200;
-  if (res?.code === 200) noticeList.value = res.data;
+  const success = res?.code === 200;
+  failed.value = !success;
+  if (success) noticeList.value = res.data;
 }
 
 function toggle(item: MyNoticeItem) {
