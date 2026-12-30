@@ -44,9 +44,10 @@ onBeforeMount(async () => {
   if (options.code !== 200)
     return ElMessage.error(options.msg || "获取接收人失败");
   userList.value = options.data;
-  if (res && (res.code !== 200 || !res.data))
-    return ElMessage.error(res.msg || "加载详情失败");
-  if (res) detailInfo.value = res.data;
+  if (res) {
+    if (res.code !== 200) return ElMessage.error(res.msg || "加载详情失败");
+    detailInfo.value = res.data;
+  }
   ready.value = true;
 });
 
@@ -63,8 +64,8 @@ defineExpose({ ready, detailInfo });
     >
       <el-input v-model="detailInfo.title" placeholder="请输入通知标题" />
     </p-item>
-    <p-item label="通知类型" :is-view="isView" :text="detailInfo.type">
-      <template v-if="noticeTypes[detailInfo.type]" #view>
+    <p-item label="通知类型" :is-view="isView">
+      <template #view>
         <el-tag :type="noticeTypes[detailInfo.type].tag">
           {{ noticeTypes[detailInfo.type].label }}
         </el-tag>

@@ -126,8 +126,8 @@ async function handleSave() {
       <Column prop="title" label="标题" min-width="160" class-name="subject" />
       <Column prop="type" label="类型" width="88">
         <template #default="{ row }">
-          <el-tag :type="noticeTypes[row.type]?.tag ?? 'primary'" size="small">
-            {{ noticeTypes[row.type]?.label ?? row.type }}
+          <el-tag :type="noticeTypes[row.type].tag" size="small">
+            {{ noticeTypes[row.type].label }}
           </el-tag>
         </template>
       </Column>

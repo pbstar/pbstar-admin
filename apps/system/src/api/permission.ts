@@ -18,7 +18,10 @@ export interface PermissionListParams {
   remark?: string;
 }
 
-export type PermissionPayload = Partial<PermissionItem>;
+export type PermissionPayload = Omit<PermissionItem, "id" | "groupId"> & {
+  id?: number;
+  groupId?: number;
+};
 
 export const getPermissionList = (data?: PermissionListParams) =>
   request.post<PermissionItem[]>("/system/permission/getList", data);

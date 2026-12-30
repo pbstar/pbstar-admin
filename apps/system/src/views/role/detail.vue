@@ -64,9 +64,8 @@ onBeforeMount(async () => {
   if (permissions.code !== 200)
     return ElMessage.error(permissions.msg || "加载权限失败");
   options.value = permissions.data;
-  if (res && (res.code !== 200 || !res.data))
-    return ElMessage.error(res.msg || "加载详情失败");
   if (res) {
+    if (res.code !== 200) return ElMessage.error(res.msg || "加载详情失败");
     detailInfo.value = {
       ...res.data,
       permissions: res.data.permissions.split(",").filter(Boolean),
@@ -77,11 +76,7 @@ onBeforeMount(async () => {
 
 function getFormValue(): RolePayload {
   const info = detailInfo.value;
-  if (props.id === 1) return { ...info, permissions: "all" };
-  const keys = info.permissions.filter((key) =>
-    permissionLabels.value.has(key),
-  );
-  return { ...info, permissions: keys.join(",") };
+  return { ...info, permissions: info.permissions.join(",") };
 }
 defineExpose({ ready, getFormValue });
 </script>

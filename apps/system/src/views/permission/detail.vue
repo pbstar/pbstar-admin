@@ -48,24 +48,26 @@ onBeforeMount(async () => {
   if (options.code !== 200)
     return ElMessage.error(options.msg || "加载分组失败");
   groups.value = options.data;
-  if (res && (res.code !== 200 || !res.data))
-    return ElMessage.error(res.msg || "加载详情失败");
-  if (res) detailInfo.value = res.data;
+  if (res) {
+    if (res.code !== 200) return ElMessage.error(res.msg || "加载详情失败");
+    detailInfo.value = res.data;
+  }
   ready.value = true;
 });
 
 function getFormValue() {
   const info = detailInfo.value;
-  if (!info.name?.trim()) {
+  if (!info.name.trim()) {
     ElMessage.warning("请输入名称");
     return;
   }
   if (info.type === "group") return { ...info, key: "", groupId: 0 };
-  if (!group.value || !info.key?.trim()) {
+  const key = info.key.trim();
+  if (!group.value || !key) {
     ElMessage.warning("请选择所属分组并填写权限标识");
     return;
   }
-  return { ...info, key: info.key.trim() };
+  return { ...info, key };
 }
 
 defineExpose({ ready, getFormValue });
@@ -73,11 +75,8 @@ defineExpose({ ready, getFormValue });
 
 <template>
   <div v-if="loading || ready" v-loading="loading">
-    <p-item label="类型" :is-view="isView" :text="detailInfo.type">
-      <template
-        v-if="detailInfo.type && permissionTypes[detailInfo.type]"
-        #view
-      >
+    <p-item label="类型" :is-view="isView">
+      <template #view>
         <el-tag :type="permissionTypes[detailInfo.type].tag">
           {{ permissionTypes[detailInfo.type].label }}
         </el-tag>

@@ -35,8 +35,7 @@ onBeforeMount(async () => {
   const res = await getPersonDetail(props.id).catch(() => null);
   loading.value = false;
   if (!res) return;
-  if (res.code !== 200 || !res.data)
-    return ElMessage.error(res.msg || "加载详情失败");
+  if (res.code !== 200) return ElMessage.error(res.msg || "加载详情失败");
   detailInfo.value = res.data;
   ready.value = true;
 });
