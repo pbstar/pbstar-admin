@@ -8,7 +8,7 @@ import {
   ElPopover,
   vLoading,
 } from "element-plus";
-import { ref, onMounted, onUnmounted } from "vue";
+import { reactive, ref, onMounted, onUnmounted } from "vue";
 import { onEvent } from "@/micro/events";
 import {
   getMyNoticeList,
@@ -22,6 +22,10 @@ const unreadCount = ref(0);
 const noticeList = ref<MyNoticeItem[]>([]);
 const loading = ref(false);
 const failed = ref(false);
+const expanded = reactive(new Set<number>());
+const pendingReads = reactive(new Set<number>());
+const markingAll = ref(false);
+let countVersion = 0;
 let timer: number | undefined;
 
 function formatTime(time: string) {
@@ -36,12 +40,15 @@ function formatTime(time: string) {
 }
 
 async function fetchUnreadCount() {
+  const id = ++countVersion;
   const res = await getNoticeUnreadCount().catch(() => null);
-  if (res?.code === 200) unreadCount.value = res.data.count;
+  if (id === countVersion && res?.code === 200)
+    unreadCount.value = res.data.count;
 }
 
 async function refresh() {
-  if (loading.value) return;
+  expanded.clear();
+  if (loading.value || markingAll.value || pendingReads.size) return;
   loading.value = true;
   void fetchUnreadCount();
   const res = await getMyNoticeList().catch(() => null);
@@ -50,10 +57,20 @@ async function refresh() {
   if (res?.code === 200) noticeList.value = res.data;
 }
 
+function toggle(item: MyNoticeItem) {
+  if (expanded.delete(item.id)) return;
+  expanded.add(item.id);
+  if (!item.isRead && !pendingReads.has(item.id)) void read(item);
+}
+
 async function read(item?: MyNoticeItem) {
-  if (item?.isRead || loading.value) return;
+  if (loading.value || markingAll.value || (!item && pendingReads.size)) return;
+  if (item) pendingReads.add(item.id);
+  else markingAll.value = true;
   const request = item ? markNoticeRead(item.id) : markAllNoticeRead();
   const res = await request.catch(() => null);
+  if (item) pendingReads.delete(item.id);
+  else markingAll.value = false;
   if (!res) return;
   if (res.code !== 200) return ElMessage.error(res.msg || "标记已读失败");
   if (item) item.isRead = true;
@@ -104,7 +121,8 @@ onUnmounted(() => {
       <el-button
         link
         type="primary"
-        :disabled="!unreadCount || loading"
+        :loading="markingAll"
+        :disabled="!unreadCount || loading || pendingReads.size > 0"
         @click="read()"
         >全部已读</el-button
       >
@@ -125,13 +143,20 @@ onUnmounted(() => {
           type="button"
           :class="{ unread: !item.isRead }"
           :aria-label="(item.isRead ? '已读，' : '未读，') + item.title"
-          @click="read(item)"
+          :aria-expanded="expanded.has(item.id)"
+          :aria-describedby="
+            expanded.has(item.id) ? 'notice-' + item.id : undefined
+          "
+          @click="toggle(item)"
         >
           <span class="title">{{ item.title }}</span>
           <time :title="item.createTime">{{
             formatTime(item.createTime)
           }}</time>
-          <span class="excerpt">{{ item.content }}</span>
+          <p-icon name="ArrowDown" aria-hidden="true" />
+          <span :id="'notice-' + item.id" class="excerpt">{{
+            item.content
+          }}</span>
         </button>
       </template>
     </div>
@@ -157,7 +182,8 @@ onUnmounted(() => {
 .inbox button {
   width: 100%;
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: baseline;
   gap: 6px 12px;
   padding: 14px 8px;
   border: 0;
@@ -193,9 +219,21 @@ onUnmounted(() => {
 .excerpt {
   grid-column: 1 / -1;
   line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+button[aria-expanded="false"] .excerpt {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+button[aria-expanded="true"] .el-icon {
+  transform: rotate(180deg);
+}
+button[aria-expanded="true"] .title,
+button[aria-expanded="true"] .excerpt {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text-body);
 }
 </style>
