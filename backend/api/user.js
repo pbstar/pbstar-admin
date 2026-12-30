@@ -1,12 +1,4 @@
-import {
-  check,
-  find,
-  insert,
-  page,
-  remove as removeRows,
-  save,
-  text,
-} from "../db.js";
+import { check, find, insert, page, removeRows, save, text } from "../db.js";
 import { currentUser, hashPassword, publicUser, revoke } from "../auth.js";
 
 export function getList(db, input) {
