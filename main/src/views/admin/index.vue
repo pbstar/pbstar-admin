@@ -1,8 +1,15 @@
 <script setup lang="ts">
+import { onBeforeUnmount } from "vue";
+import { destroyApp } from "wujie";
+import { apps } from "@Papps/manifest";
 import AppPanel from "@/components/layout/app-panel.vue";
 import AppHeader from "@/components/header/app-header.vue";
 import SideNav from "@/components/sidebar/side-nav.vue";
 import HistoryTabs from "@/components/tabs/history-tabs.vue";
+
+onBeforeUnmount(() => {
+  for (const { appKey } of apps) void destroyApp(`micro-${appKey}`);
+});
 </script>
 
 <template>

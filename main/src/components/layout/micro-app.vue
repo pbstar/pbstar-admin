@@ -72,8 +72,10 @@ function dispose() {
   clearTimeout(loadTimer);
   mountVersion.value++;
   resetPage();
+  // 正常切换应用时，Wujie 会卸载页面并保留沙箱供下次挂载。
+  if (props.isPanel || !navigate || errorMessage.value)
+    void destroyApp(instanceName);
   navigate = undefined;
-  void destroyApp(instanceName);
 }
 
 function subscribe(name: string, handler: AppEventHandler) {
