@@ -92,8 +92,8 @@ importers:
         specifier: ^5.2.0
         version: 5.2.0(@rspack/core@2.4.0(@swc/helpers@0.5.24))(@vue/compiler-sfc@3.5.41)(esbuild@0.28.2)(vue@3.5.41(typescript@5.9.3))
       wujie:
-        specifier: ^2.1.0
-        version: 2.1.0
+        specifier: ^2.1.1
+        version: 2.1.1
 
 packages:
 
@@ -1579,8 +1579,8 @@ packages:
   wildcard@1.1.2:
     resolution: {integrity: sha512-DXukZJxpHA8LuotRwL0pP1+rS6CS7FF2qStDDE1C7DDg2rLud2PXRMuEDYIPhgEezwnlHNL4c+N6MfMTjCGTng==}
 
-  wujie@2.1.0:
-    resolution: {integrity: sha512-qLkI9M30WRlQGlqJJKUDz0FJon30XnH0amUepOaCWwOohhqhvgfP7jeLTykuQfoGm1R7tnqvB7U59G/DW+ud4A==}
+  wujie@2.1.1:
+    resolution: {integrity: sha512-tMbO23ixlz4ROQUQ4uxKylQiHct855i6oQfq4LXgBZEJbVx8fgQrCR2Wyy71SghWWw1LsKc92gsrAU6y4GuJWQ==}
 
   xss@1.0.15:
     resolution: {integrity: sha512-FVdlVVC67WOIPvfOwhoMETV72f6GbW7aOabBC3WxN/oUdoEMDyLz4OgRv5/gck2ZeNqEQu+Tb0kloovXOfpYVg==}
@@ -3224,7 +3224,7 @@ snapshots:
 
   wildcard@1.1.2: {}
 
-  wujie@2.1.0:
+  wujie@2.1.1:
     dependencies:
       '@babel/runtime': 7.28.3
 
