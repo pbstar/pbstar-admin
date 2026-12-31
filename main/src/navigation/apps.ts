@@ -56,7 +56,7 @@ export const visiblePanelPages = computed(() =>
 
 export function resolvePageMenu(key: string, query: LocationQuery) {
   const menu = menus.get(key);
-  if (!menu) return "unavailable";
+  if (!menu) return menus.has(key) ? "unavailable" : "unknown";
   const path = query[key];
   if (typeof path !== "string") return "unknown";
   const page = menu.pages.get(path);
@@ -102,6 +102,6 @@ export const visibleApps = computed(() =>
 export function useCurrentApp() {
   const route = useRoute();
   return computed(() =>
-    navigationApps.value.find((app) => app.appKey === route.meta.appKey),
+    navigationApps.value.find((app) => app.appKey === route.params.appKey),
   );
 }

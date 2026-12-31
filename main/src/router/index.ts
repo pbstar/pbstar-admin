@@ -1,18 +1,7 @@
-import {
-  createRouter,
-  createWebHistory,
-  type RouteRecordRaw,
-} from "vue-router";
+import { createRouter, createWebHistory } from "vue-router";
 import { apps } from "@Papps/manifest";
 import { HOME_PATH } from "@/navigation/menus";
 import { setupRouterGuards } from "./permission";
-
-const appsRouter: RouteRecordRaw[] = apps.map((app) => ({
-  path: app.appKey,
-  component: () => import("@/components/layout/micro-app.vue"),
-  meta: { appKey: app.appKey },
-  props: (route) => ({ app, query: route.query }),
-}));
 
 const router = createRouter({
   history: createWebHistory(),
@@ -39,7 +28,14 @@ const router = createRouter({
           path: "pUser",
           component: () => import("@/views/admin/user.vue"),
         },
-        ...appsRouter,
+        {
+          path: ":appKey",
+          component: () => import("@/components/layout/micro-app.vue"),
+          props: ({ params, query }) => ({
+            app: apps.find((app) => app.appKey === params.appKey),
+            query,
+          }),
+        },
       ],
     },
     {

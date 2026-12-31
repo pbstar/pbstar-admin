@@ -233,6 +233,7 @@ onBeforeUnmount(() => {
     </header>
     <MicroApp
       v-if="page && current && !selecting"
+      :key="page.app.appKey"
       :app="page.app"
       :query="current.query"
       is-panel

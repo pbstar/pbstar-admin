@@ -11,7 +11,7 @@ import HistoryTabs from "@/components/tabs/history-tabs.vue";
     <SideNav />
     <main class="work-area">
       <HistoryTabs />
-      <div class="page-frame"><RouterView /></div>
+      <div class="page-frame"><RouterView :key="$route.path" /></div>
     </main>
   </div>
   <AppPanel />

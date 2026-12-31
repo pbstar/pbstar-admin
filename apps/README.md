@@ -73,7 +73,7 @@ import { PTitle } from "@Pcomponents";
 
 ### 应用清单
 
-在 [apps.json](apps.json) 中维护应用信息。页面需要展示应用名称时，从 [`@Papps/manifest`](manifest.ts) 读取清单。清单包含所有已登记的应用，不能用于判断用户权限。
+在 [apps.json](apps.json) 中登记子应用后，共用主应用的 [`/admin/:appKey` 路由](../main/src/router/index.ts)。页面需要展示应用名称时，从 [`@Papps/manifest`](manifest.ts) 读取清单。清单包含所有已登记的应用，不能用于判断用户权限。
 
 ```ts
 import { apps } from "@Papps/manifest";

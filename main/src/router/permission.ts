@@ -18,7 +18,7 @@ export function setupRouterGuards(router: Router) {
         return true;
       }
     }
-    const key = to.meta.appKey;
+    const key = to.params.appKey;
     if (typeof key !== "string") return true;
     const menu = resolvePageMenu(key, to.query);
     if (menu === "unavailable") {

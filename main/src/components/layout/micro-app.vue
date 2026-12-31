@@ -1,12 +1,5 @@
 <script setup lang="ts">
-import {
-  computed,
-  nextTick,
-  onBeforeUnmount,
-  ref,
-  useTemplateRef,
-  watch,
-} from "vue";
+import { nextTick, onBeforeUnmount, ref, useTemplateRef, watch } from "vue";
 import { useRouter, type LocationQuery } from "vue-router";
 import { bus, clearAssetsCache, destroyApp, startApp } from "wujie";
 import LayoutLoading from "@/components/layout/layout-loading.vue";
@@ -27,25 +20,21 @@ const props = defineProps<{
   isPanel?: boolean;
 }>();
 const router = useRouter();
-const appUrl = computed(() =>
-  import.meta.env.DEV
-    ? `http://localhost:${props.app.devPort}/`
-    : props.app.proUrl,
-);
+const key = props.app.appKey;
+const appUrl = import.meta.env.DEV
+  ? `http://localhost:${props.app.devPort}/`
+  : props.app.proUrl;
 const container = useTemplateRef("container");
 const loading = ref(false);
 const errorMessage = ref("");
-// 切换子应用时重建挂载容器，并使旧应用的异步回调失效。
+// 重试时重建挂载容器，并使旧实例的异步回调失效。
 const mountVersion = ref(0);
 // 同一个应用可同时在两处运行，实例名也要避开宿主的路由参数名。
-const instanceName = (key: string) =>
-  `${props.isPanel ? "panel" : "micro"}-${key}`;
+const instanceName = `${props.isPanel ? "panel" : "micro"}-${key}`;
 // Mermaid 依赖原生脚本作用域，交给 iframe 直接加载。
 const mermaidScript =
   /^https:\/\/unpkg\.com\/mermaid@[\d.]+\/dist\/mermaid\.min\.js$/;
-const cached = new Set<string>();
 const subscriptions = new Set<() => void>();
-let key = "";
 let navigate: NavigatePage | undefined;
 let request = 0;
 let loadTimer: number | undefined;
@@ -55,7 +44,7 @@ function fail(error: unknown, message = "子应用加载失败") {
   errorMessage.value = message;
   loading.value = false;
   // 站点默认页也可能被 Wujie 缓存，重试时需要重新获取入口。
-  clearAssetsCache(appUrl.value);
+  clearAssetsCache(appUrl);
   dispose();
 }
 
@@ -83,13 +72,8 @@ function dispose() {
   clearTimeout(loadTimer);
   mountVersion.value++;
   resetPage();
-  if (key && (!navigate || errorMessage.value)) {
-    const name = instanceName(key);
-    cached.delete(name);
-    void destroyApp(name);
-  }
-  key = "";
   navigate = undefined;
+  void destroyApp(instanceName);
 }
 
 function subscribe(name: string, handler: AppEventHandler) {
@@ -123,7 +107,6 @@ function mountProps(id: number): MicroAppRuntime {
     onUnauthorized: (version) => expireSession(router, version),
     onReady(open) {
       if (!active()) return;
-      cached.add(instanceName(key));
       navigate = open;
       void showPage();
     },
@@ -131,11 +114,7 @@ function mountProps(id: number): MicroAppRuntime {
 }
 
 async function loadPage() {
-  const { appKey } = props.app;
-  if (key === appKey && !navigate) return;
-  if (key && key !== appKey) dispose();
-
-  key = appKey;
+  if (loading.value && !navigate) return;
   errorMessage.value = "";
   loading.value = true;
   clearTimeout(loadTimer);
@@ -161,8 +140,8 @@ function mountApp(el: HTMLElement, id: number) {
   // 无脚本的默认页可能让 startApp 一直等待，在脚本队列末尾也检查一次。
   const jsAfterLoaders = [{ callback: checkReady }];
   return startApp({
-    name: instanceName(key),
-    url: appUrl.value,
+    name: instanceName,
+    url: appUrl,
     el,
     // 用户正在等待页面，连续重排时浏览器可能一直不调度空闲回调。
     fiber: false,
@@ -179,11 +158,8 @@ function mountApp(el: HTMLElement, id: number) {
     .catch(onError);
 }
 
-watch([() => props.app, () => props.query], loadPage, { immediate: true });
-onBeforeUnmount(() => {
-  dispose();
-  cached.forEach((name) => destroyApp(name));
-});
+watch(() => props.query, loadPage, { immediate: true });
+onBeforeUnmount(dispose);
 </script>
 
 <template>
