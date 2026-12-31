@@ -1,7 +1,7 @@
 import type { Router } from "vue-router";
 import { ElMessage } from "element-plus";
 import { restoreSession, userInfo } from "@/session";
-import { readSession } from "@/session/storage";
+import { readSession } from "@Passets/request/session";
 import { resolvePage } from "@/navigation/apps";
 
 export function setupRouterGuards(router: Router) {

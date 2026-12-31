@@ -3,7 +3,7 @@ import { ElConfigProvider } from "element-plus";
 import zhCn from "element-plus/es/locale/lang/zh-cn";
 import "element-plus/dist/index.css";
 import "@Passets/css/base.css";
-import { bindSession } from "@Pmain/session/http";
+import { bindSession } from "@Passets/request/session";
 import type { MicroAppRuntime } from "@Pmain/micro/props";
 
 let app: App | undefined;

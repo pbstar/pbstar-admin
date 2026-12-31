@@ -14,7 +14,7 @@
 
 ## 请求
 
-从 `@Passets/request` 导入 `request`。接口路径直接写后端路径，请求会自动带上 `/api` 前缀和当前登录令牌。以[人员接口](../apps/example/src/api/person.ts)为例。
+主应用和子应用共用基于原生 Fetch 的 [request](request/index.ts)。接口路径以 `/` 开头，请求自动加上 `/api` 前缀和当前登录令牌。以[人员接口](../apps/example/src/api/person.ts)为例。
 
 ```ts
 import request from "@Passets/request";
@@ -28,7 +28,9 @@ const getPersonList = (data: PersonFilters & PageParams) =>
   request.post<PageResult<PersonItem>>("/example/person/getList", data);
 ```
 
-请求层会提示网络错误，收到 HTTP 401 时统一处理登录失效。轮询类 GET 请求可传 `{ silent: true }` 关闭默认错误提示。页面根据 `code` 处理业务错误，表格查询见[表格和分页](../components/README.md#表格和分页)。
+GET 的 `params` 支持字符串、数字和布尔值，忽略 `null` 和 `undefined`。POST 的数据按 JSON 发送。页面根据返回的 `code` 处理业务错误，表格查询见[表格和分页](../components/README.md#表格和分页)。
+
+请求超时为 6 秒。轮询类 GET 请求可传 `{ silent: true }` 关闭默认错误提示。HTTP 401 仍由[会话模块](request/session.ts)统一处理，旧会话的响应不会登出新账号。
 
 ## 公共类型
 

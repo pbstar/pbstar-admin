@@ -4,7 +4,7 @@ import "@Passets/css/base.css";
 
 import App from "./app.vue";
 import router from "./router";
-import { bindSession } from "@/session/http";
+import { bindSession } from "@Passets/request/session";
 import { expireSession } from "@/session";
 
 bindSession((version) => expireSession(router, version));

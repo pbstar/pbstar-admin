@@ -8,7 +8,7 @@
 
 **1. 创建页面**
 
-`@` 指向当前子应用的 `src`。页面放在 `views`，接口和业务类型放在 `api`，共用选项放在 `constants`，应用内复用的组件放在 `components`。
+`@` 指向当前子应用的 `src`。页面放在 `views`，接口和业务类型放在 `api`，共用选项放在 `constants`，应用内复用的组件放在 `components`。接口统一使用[公共请求方法](../assets/README.md#请求)。
 
 以「部门管理」为例，在 `apps/system/src/views/department/index.vue` 创建页面，对应菜单路径 `/department`，无需注册路由。
 
