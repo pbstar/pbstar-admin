@@ -1,5 +1,14 @@
 # 更新日志
 
+## v0.6.5 2026-12-31
+
+- 详情页沿用所属菜单的高亮和页签，个人资料不再加入历史页签。
+- 公共请求层从 Axios 改用原生 Fetch。演示后端除 `POST /main/login` 外，所有接口均需登录。
+- 修复示例用户列表按年龄、性别和健康状态筛选时的误匹配。
+- 升级 Vue、Element Plus、Wujie 和 Rsbuild 等依赖。
+
+**升级提示** Node.js 需满足 `^22.13.0 || >=24.0.0`。将 `p-list-page` 替换为 `p-page`。移除菜单配置中的 `showInMenu` 和 `keepTab`，将详情页的 [`activeMenu`](apps/README.md#菜单与页签) 设为所属菜单的 `url`。
+
 ## v0.6.4 2026-12-30
 
 - `PTable` 支持分页和跨页序号，统一列表查询与刷新方式。
