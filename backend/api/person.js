@@ -1,7 +1,13 @@
 import { check, find, insert, page, removeRows, save } from "../db.js";
 
 export function getList(db, input) {
-  return page(db.persons, input, ["name", "age", "sex", "ethnic", "isHealthy"]);
+  const persons = db.persons.filter(
+    (person) =>
+      (input.age == null || person.age === input.age) &&
+      (!input.sex || person.sex === input.sex) &&
+      (!input.isHealthy || person.isHealthy === input.isHealthy),
+  );
+  return page(persons, input, ["name", "ethnic"]);
 }
 
 export function getDetail(db, { id }) {
