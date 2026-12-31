@@ -16,21 +16,16 @@ import { HOME_PATH } from "@/navigation/menus";
 const route = useRoute();
 const router = useRouter();
 type Tab = { name: string; path: string };
-const keptTabs = ref<Tab[]>([]);
-// 临时页签只在当前地址展示，离开后无需清理历史记录。
-const tabs = computed(() => {
-  const { pageTitle, keepTab } = route.meta;
-  if (keepTab !== false || typeof pageTitle !== "string") return keptTabs.value;
-  return [...keptTabs.value, { name: pageTitle, path: route.fullPath }];
-});
+const activePath = computed(() =>
+  String(route.meta.activeMenu ?? route.fullPath),
+);
+const tabs = ref<Tab[]>([]);
 const moreTabs = shallowRef<Tab[]>([]);
 const strip = useTemplateRef("strip");
 const observer = new ResizeObserver(fitTabs);
 onMounted(() => observer.observe(strip.value!));
 onBeforeUnmount(() => observer.disconnect());
-watch([() => route.fullPath, () => tabs.value.length], fitTabs, {
-  flush: "post",
-});
+watch([activePath, () => tabs.value.length], fitTabs, { flush: "post" });
 
 function fitTabs() {
   const bar = strip.value;
@@ -49,7 +44,7 @@ function fitTabs() {
   }
 
   // 先给当前页签和更多按钮留足空间，再按打开顺序放入完整页签。
-  const active = tabs.value.findIndex((tab) => tab.path === route.fullPath);
+  const active = tabs.value.findIndex((tab) => tab.path === activePath.value);
   space -= (widths[active] ?? 0) + moreWidth + gap;
   const folded: Tab[] = [];
   for (const [index, tab] of tabs.value.entries()) {
@@ -61,20 +56,20 @@ function fitTabs() {
 }
 
 watch(
-  () => route.fullPath,
+  activePath,
   (path) => {
-    const { pageTitle, keepTab } = route.meta;
-    if (keepTab === false || typeof pageTitle !== "string") return;
-    if (keptTabs.value.some((tab) => tab.path === path)) return;
-    keptTabs.value.push({ name: pageTitle, path });
+    const name = route.meta.menuName;
+    if (typeof name !== "string" || tabs.value.some((tab) => tab.path === path))
+      return;
+    tabs.value.push({ name, path });
   },
   { immediate: true },
 );
 
 function close(path: string) {
-  keptTabs.value = keptTabs.value.filter((tab) => tab.path !== path);
-  if (route.fullPath === path)
-    void router.push(keptTabs.value.at(-1)?.path ?? HOME_PATH);
+  tabs.value = tabs.value.filter((tab) => tab.path !== path);
+  if (activePath.value === path)
+    void router.push(tabs.value.at(-1)?.path ?? HOME_PATH);
 }
 </script>
 
@@ -82,7 +77,7 @@ function close(path: string) {
   <nav class="page-tabs">
     <RouterLink
       class="home tab"
-      :class="{ active: $route.fullPath === HOME_PATH }"
+      :class="{ active: activePath === HOME_PATH }"
       :to="HOME_PATH"
     >
       <p-icon size="16" name="House" /><span>首页</span>
@@ -93,7 +88,7 @@ function close(path: string) {
         :key="tab.path"
         class="tab"
         :class="{
-          active: tab.path === $route.fullPath,
+          active: tab.path === activePath,
           folded: moreTabs.includes(tab),
         }"
       >

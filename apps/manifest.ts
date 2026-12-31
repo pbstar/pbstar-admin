@@ -10,8 +10,6 @@ export interface MenuItem {
   url?: string;
   icon?: string;
   isPanel?: boolean;
-  showInMenu?: boolean;
   activeMenu?: string;
-  keepTab?: boolean;
   children?: MenuItem[];
 }

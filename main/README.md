@@ -4,13 +4,13 @@
 
 | 遇到的问题 | 先检查什么 |
 | --- | --- |
-| 找不到应用或菜单 | 在[应用清单](../apps/apps.json)核对 `appKey`。当前用户至少能看到该应用的一个侧栏菜单，应用才会出现在切换列表中。检查 `isPanel`、`showInMenu` 和角色授权 |
-| 右侧没有悬浮按钮或快捷面板缺少页面 | 检查子应用的 `src/menus.json` 是否为页面设置了 [`isPanel: true`](../apps/README.md#快捷面板)，并核对菜单授权。没有可用页面时隐藏按钮 |
+| 找不到应用或菜单 | 在[应用清单](../apps/apps.json)核对 `appKey`，再检查角色授权。用户至少能看到该应用的一个侧栏菜单，应用才会出现在切换列表中 |
+| 详情页未选中列表菜单或页签 | 检查 [`activeMenu`](../apps/README.md#菜单与页签) 是否填写了列表页的 `url`，并确认用户有列表权限 |
+| 快捷面板缺少页面或悬浮按钮 | 核对 [`isPanel: true`](../apps/README.md#快捷面板) 和面板页权限。没有可用页面时隐藏按钮 |
 | 打开页面提示 403 | 核对目标页面自己的 `key`。列表与详情分别授权，修改权限后重新登录 |
-| 打开页面提示 404 | 核对 `openPage` 的 `appKey`，确认 `path` 和目标菜单的 `url` 完全一致。面板页只能通过快捷面板或 `openPanel` 打开 |
-| 菜单存在，页面加载失败或超时 | 确认[启动命令](../develop/README.md)包含目标应用，端口未被占用，`src/views/<路径>/index.vue` 存在。线上检查 `proUrl` 是否返回子应用入口。超过 10 秒未就绪会显示超时，恢复后点击「重试」 |
-| 修改页面后看不到变化 | 子应用未开启热更新，编译完成后手动刷新主应用 |
-| 侧栏高亮或页签保留不符合预期 | 检查[菜单与页签](../apps/README.md#菜单与页签)中的 `activeMenu` 和 `keepTab` |
-| 侧栏默认收起 | 进入工作区时，窗口宽度不超过 900px 则收起[侧栏](src/components/sidebar/side-nav.vue)。之后用底部按钮切换，调整窗口大小不影响当前状态 |
-| 通知正文只显示两行 | 点击[通知列表](src/components/header/notification-bell.vue)中的一条通知展开全文，再点一次收起。展开未读通知时会标记已读，操作成功后刷新未读数 |
+| 打开页面提示 404 | 核对 `openPage` 的 `appKey` 和 `path`。路径须与目标页面的 `url` 一致，面板页改用 `openPanel` |
+| 页面加载失败或超时 | 确认[启动命令](../develop/README.md)包含目标应用，端口未被占用，`src/views/<路径>/index.vue` 存在。线上检查 `proUrl`，修复后点击「重试」 |
+| 修改后看不到变化 | 子应用未开启热更新，编译后手动刷新。线上核对[构建与发布范围](../develop/README.md#构建与发布) |
+| 侧栏默认收起 | 进入工作区时，窗口宽度不超过 900px 则收起[侧栏](src/components/sidebar/side-nav.vue)。之后用底部按钮切换 |
+| 通知正文只显示两行 | 点击[通知](src/components/header/notification-bell.vue)展开全文并标记已读，再次点击收起 |
 | 登录或接口请求失败 | 核对[后端地址和代理](../backend/README.md)，演示后端重启后需要重新登录 |

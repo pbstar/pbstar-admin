@@ -37,7 +37,6 @@ const router = createRouter({
         },
         {
           path: "pUser",
-          meta: { pageTitle: "个人资料" },
           component: () => import("@/views/admin/user.vue"),
         },
         ...appsRouter,

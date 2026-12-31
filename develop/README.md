@@ -34,8 +34,8 @@
 | 改动范围 | 构建命令 |
 | --- | --- |
 | 只改 example 的页面或接口 | `pnpm run build --apps example` |
-| 只改应用或菜单的导航图标 | `pnpm run build --apps main` |
-| 修改 example 的菜单或入口 | `pnpm run build --apps main,example` |
+| 只改 `src/menus.json` 中的菜单名称、图标、顺序或 [`activeMenu`](../apps/README.md#菜单与页签) | `pnpm run build --apps main` |
+| 在 example 新增页面并登记菜单，或同时修改页面路径和目录 | `pnpm run build --apps main,example` |
 | 需要发布全部应用 | `pnpm run build --apps all` |
 
 构建主应用会检查所有子应用的菜单、页面和生产入口。缺少外部应用时先运行 `git submodule update --init` 和 `pnpm install`。产物在 `develop/dist/<应用标识>`，压缩包在 `develop/distZip`。

@@ -26,7 +26,7 @@ import { PTitle } from "@Pcomponents";
 
 **2. 添加菜单**
 
-将以下配置追加到 [system/src/menus.json](system/src/menus.json) 数组。`key` 是全局唯一的权限标识，不能用 `all`，也不能包含逗号或空白字符。`url` 在当前应用内唯一。`icon` 可省略，写法见[导航图标](#导航图标)。
+将以下配置追加到 [system/src/menus.json](system/src/menus.json)。`key` 全局唯一，不能用 `all`，也不能包含逗号或空白字符。`url` 在本应用内唯一。`icon` 可省略，见[导航图标](#导航图标)。
 
 ```json
 {
@@ -44,31 +44,32 @@ import { PTitle } from "@Pcomponents";
 - 在「系统应用 → 权限管理」选择目标应用。没有分组时先建分组，再新增「菜单」权限，标识填 `system_department`。
 - 在「角色管理」为目标角色勾选该权限。用该角色的账号重新登录，确认侧栏能打开「部门管理」。
 
-菜单由主应用加载。发布时需[同时构建主应用和子应用](../develop/README.md#构建与发布)。
+新增页面和菜单后，发布时需[同时构建主应用和子应用](../develop/README.md#构建与发布)。
 
 ## 菜单与页签
 
-多级菜单的分组填写 `name`、`children` 和可选的 `icon`。详情页也要登记菜单并单独授权。下面的[用户详情](example/src/menus.json)打开时高亮「用户列表」，离开时自动移除详情页签。
+在 `src/menus.json` 中为页面填写 `key`、`name` 和 `url`。多级菜单用 `name`、`children` 和可选的 `icon` 分组。
+
+| 页面 | 额外配置 | 侧栏和页签 |
+| --- | --- | --- |
+| 普通菜单页 | 无 | 显示独立菜单和页签 |
+| 详情页、编辑页 | `activeMenu` 填本应用内普通菜单的 `url` | 复用所属菜单的高亮和页签 |
+| [快捷面板页](#快捷面板) | `isPanel: true`，省略 `activeMenu` | 不显示菜单和页签 |
+
+例如，[用户详情](example/src/menus.json)与「用户列表」共用页签。点击页签返回列表。
 
 ```json
 {
   "key": "example_list_detail",
   "name": "用户详情",
   "url": "/list/detail",
-  "showInMenu": false,
-  "activeMenu": "/list",
-  "keepTab": false
+  "activeMenu": "/list"
 }
 ```
 
-| 页面字段 | 默认值 | 何时修改 |
-| --- | --- | --- |
-| `isPanel` | `false` | 只在[快捷面板](#快捷面板)中打开的页面设为 `true` |
-| `showInMenu` | `true` | 普通页设为 `false` 可隐藏侧栏入口，仍可通过 `openPage` 打开 |
-| `activeMenu` | 当前路径 | 详情页填本应用内可见的列表路径，让侧栏保持高亮 |
-| `keepTab` | `true` | 临时页设为 `false`，离开后移除页签，浏览器仍可后退 |
+列表和详情按各自的 `key` 授权。只有详情权限时，可通过链接打开详情，但看不到列表菜单和页签。
 
-[历史页签](../main/src/components/tabs/history-tabs.vue)优先显示当前页面，放不下的页签可在「更多页签」中找到。
+首页固定显示，个人资料不生成页签。[历史页签](../main/src/components/tabs/history-tabs.vue)只记录菜单地址，不保留查询参数、筛选条件和页码。
 
 ### 应用清单
 
@@ -118,29 +119,22 @@ const user = getUserInfo();
 
 ## 跳转与传参
 
-`openPage` 在主工作区打开普通页，`openPanel` 在快捷面板打开页面。两者共用 `OpenPageOptions`。
+在子应用中通过 [`window.$wujie!.props`](../main/src/micro/props.ts) 调用 `openPage` 或 `openPanel`。指定页面时，两者接收相同的参数。
 
 | 参数 | 用法 |
 | --- | --- |
-| `path` | 目标页面在菜单中的 `url` |
-| `appKey` | 默认使用当前应用，跨应用时填[目标应用标识](apps.json) |
-| `query` | 可选，值为字符串或数字。参数名不能与目标应用的 `appKey` 相同 |
+| `appKey` | 默认使用当前应用。跨应用时填[目标应用标识](apps.json) |
+| `path` | 要打开的页面在 `menus.json` 中的 `url`。打开详情用 `/list/detail`，返回列表用 `/list` |
+| `query` | 可选，值为字符串或数字。与目标 `appKey` 同名的参数会被忽略 |
 
 ```ts
 const { openPage } = window.$wujie!.props;
 
-// 在 example 列表中打开详情
-function showDetail(id: number) {
-  openPage({ path: "/list/detail", query: { id } });
-}
-
-// 从其他应用打开 example 列表
-function showList() {
-  openPage({ appKey: "example", path: "/list" });
-}
+// 从其他应用打开示例应用的用户详情
+openPage({ appKey: "example", path: "/list/detail", query: { id: 1 } });
 ```
 
-`openPage` 会将参数写入地址栏，`openPanel` 只在面板内保留参数。两者都通过页面的 `query` 属性传值，数字会转成字符串。地址栏中的同名参数可能解析为数组。建议只传记录 ID，由[详情页](example/src/views/list/detail/index.vue)查询数据。
+`openPage` 把参数写入浏览器地址栏，`openPanel` 将参数保留在面板内。目标页面通过 `query` 属性接收参数。数字会转成字符串，地址栏中重复的参数可能是数组。建议只传记录 ID，由详情页查询数据。
 
 ```vue
 <script setup lang="ts">
@@ -156,17 +150,9 @@ const id = typeof query?.id === "string" ? Number(query.id) : 0;
 </template>
 ```
 
-独立编辑页可设置 `keepTab: false`。保存成功后调用 `openPage({ path: "/list" })` 返回本应用列表，保存失败时留在原页。
-
 ## 快捷面板
 
-点击右侧悬浮按钮或无参调用 `openPanel()`，首次打开时显示可选页面，之后默认打开上次的页面。点击左上角的「返回页面列表」可重新选择。
-
-- **移动和缩放**。悬浮窗默认大小为 600 × 600 像素。拖动标题栏移动窗口，拖动边框或四角调整大小。退出全屏后恢复原来的位置和大小。
-- **最小化**。保留页面状态，点击右侧「已最小化」卡片即可恢复。
-- **关闭**。卸载页面，保留上次打开的页面和参数，以及窗口的位置和大小。刷新或退出登录后恢复默认设置。
-
-在子应用的 `src/menus.json` 中给页面加上 `isPanel: true`，按菜单 `key` 授权即可。例如[系统应用的用户权限查询](system/src/menus.json)。
+在 `src/menus.json` 中给面板页设置 `isPanel: true`，省略 `activeMenu`，按页面的 `key` 授权。例如[系统应用的用户权限查询](system/src/menus.json)。
 
 ```json
 {
@@ -178,7 +164,7 @@ const id = typeof query?.id === "string" ? Number(query.id) : 0;
 }
 ```
 
-面板页不显示在侧栏，也不生成页签。请省略 `showInMenu`、`activeMenu` 和 `keepTab`。快捷面板按[应用清单](apps.json)和菜单顺序列出已授权的面板页，没有可用页面时隐藏入口。
+点击右侧悬浮按钮或调用 `openPanel()`，首次打开时列出已授权的页面，之后默认打开上次使用的页面。点击「返回页面列表」可切换页面，也可以直接指定目标和参数。
 
 ```ts
 const { openPanel } = window.$wujie!.props;
@@ -192,7 +178,11 @@ function showPermissions(username: string) {
 }
 ```
 
-在面板内调用 `openPanel` 可切换面板页。调用 `openPage` 会在主工作区打开普通页，同时让面板退出全屏。
+在面板内调用 `openPanel` 可切换面板页。调用 `openPage` 会在主工作区打开目标页面，同时让面板退出全屏。
+
+- **移动和缩放**。默认大小为 600 × 600 像素。拖动标题栏移动窗口，拖动边框或四角调整大小。退出全屏后恢复原来的位置和大小。
+- **最小化**。保留页面状态，点击右侧「已最小化」卡片即可恢复。
+- **关闭**。卸载页面，保留上次打开的页面和参数，以及窗口的位置和大小。刷新或退出登录后恢复默认设置。
 
 ## 应用间通信
 

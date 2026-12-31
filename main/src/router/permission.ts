@@ -2,7 +2,7 @@ import type { Router } from "vue-router";
 import { ElMessage } from "element-plus";
 import { restoreSession, userInfo } from "@/session";
 import { readSession } from "@Passets/request/session";
-import { resolvePage } from "@/navigation/apps";
+import { resolvePageMenu } from "@/navigation/apps";
 
 export function setupRouterGuards(router: Router) {
   router.beforeEach(async (to) => {
@@ -20,18 +20,17 @@ export function setupRouterGuards(router: Router) {
     }
     const key = to.meta.appKey;
     if (typeof key !== "string") return true;
-    const page = resolvePage(key, to.query);
-    if (page === "unavailable") {
+    const menu = resolvePageMenu(key, to.query);
+    if (menu === "unavailable") {
       to.meta.loadError = "应用菜单暂不可用";
       return true;
     }
-    if (page === "unknown") return "/404";
-    if (page === "forbidden") {
+    if (menu === "unknown") return "/404";
+    if (menu === "forbidden") {
       ElMessage.error("无权限访问");
       return "/403";
     }
-    to.meta.pageTitle = page.name;
-    to.meta.keepTab = page.keepTab ?? true;
-    to.meta.activeMenu = page.activeMenu ?? page.url;
+    to.meta.menuName = menu?.name;
+    to.meta.activeMenu = menu?.url;
   });
 }
