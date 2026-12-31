@@ -1,5 +1,5 @@
 import { check, find, insert, page, removeRows, save, text } from "../db.js";
-import { currentUser, hashPassword, publicUser, revoke } from "../auth.js";
+import { hashPassword, publicUser, revoke } from "../auth.js";
 
 export function getList(db, input) {
   const users = input.role
@@ -26,8 +26,7 @@ function permissionGroups(items, permissions = "") {
   return [...groups.values()];
 }
 
-export function getPermissionList(db, input, token) {
-  const viewer = currentUser(db, token);
+export function getPermissionList(db, input, { user: viewer }) {
   const roles = new Map(db.roles.map((role) => [role.key, role]));
   const keys = roles.get(viewer.role)?.permissions ?? "";
   check(
@@ -74,8 +73,7 @@ function profile(db, input, user) {
   return { name, username, avatar, passwordHash };
 }
 
-export function updateMyInfo(db, input, token) {
-  const user = currentUser(db, token);
+export function updateMyInfo(db, input, { user }) {
   Object.assign(user, profile(db, input, user));
   save(db);
   revoke(user.id);

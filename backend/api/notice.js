@@ -1,5 +1,4 @@
 import { check, find, insert, page, removeRows, save, text } from "../db.js";
-import { currentUser } from "../auth.js";
 
 const now = () =>
   new Date().toLocaleString("sv-SE", { timeZone: "Asia/Shanghai" });
@@ -67,15 +66,15 @@ function inbox(db, userId) {
     }));
 }
 
-export function getMyList(db, { limit = 10 }, token) {
-  const items = inbox(db, currentUser(db, token).id);
+export function getMyList(db, { limit = 10 }, { user }) {
+  const items = inbox(db, user.id);
   return items
     .sort((a, b) => b.createTime.localeCompare(a.createTime) || b.id - a.id)
     .slice(0, Number(limit));
 }
 
-export function getUnreadCount(db, input, token) {
-  const items = inbox(db, currentUser(db, token).id);
+export function getUnreadCount(db, input, { user }) {
+  const items = inbox(db, user.id);
   return { count: items.filter((item) => !item.isRead).length };
 }
 
@@ -90,12 +89,10 @@ function mark(db, userId, items) {
   save(db);
 }
 
-export function markRead(db, { id }, token) {
-  const { id: userId } = currentUser(db, token);
-  mark(db, userId, [find(inbox(db, userId), id)]);
+export function markRead(db, { id }, { user }) {
+  mark(db, user.id, [find(inbox(db, user.id), id)]);
 }
 
-export function markAllRead(db, input, token) {
-  const { id } = currentUser(db, token);
-  mark(db, id, inbox(db, id));
+export function markAllRead(db, input, { user }) {
+  mark(db, user.id, inbox(db, user.id));
 }

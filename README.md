@@ -15,11 +15,11 @@ pnpm install
 cp .env.example .env.development
 ```
 
-在项目根目录打开两个终端。**演示后端仅供本地使用，部分接口允许匿名读写。** 已[接入自己的后端](backend/README.md#接入自己的后端)时，跳过第一条命令。
+在项目根目录打开两个终端。已[接入自己的后端](backend/README.md#接入自己的后端)时，跳过第一条命令。
 
 | 终端 | 命令 |
 | --- | --- |
-| 1 · 启动演示后端 | `node backend/server.js` |
+| 1 · 启动本地演示后端 | `node backend/server.js` |
 | 2 · 启动主应用和所有子应用 | `pnpm run dev --apps all` |
 
 打开 [http://localhost:8800](http://localhost:8800)，选择演示账号并填写验证码。超级管理员 `admin`、普通管理员 `common` 和普通用户 `user` 的初始密码均为 `123456`。
