@@ -12,7 +12,7 @@ PbstarAdmin 是基于 Vue 3、TypeScript 和 Element Plus 的微前端后台，�
 
 ## 快速开始
 
-准备 Node.js `^20.19.0 || >=22.12.0` 和 pnpm ≥ 9.15。首次安装时执行以下命令。
+准备 Node.js `^22.13.0 || >=24.0.0` 和 pnpm ≥ 9.15。首次安装时执行以下命令。
 
 ```bash
 git clone --recurse-submodules https://github.com/pbstar/pbstar-admin.git
