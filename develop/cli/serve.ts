@@ -57,7 +57,6 @@ function startServer(key: string, open: boolean) {
   const child = spawn(process.execPath, args, {
     stdio: ["inherit", "inherit", "inherit", "ipc"],
     cwd: root,
-    env: { ...process.env, PBSTAR_DEV_APP: key },
   });
   child.on("error", (err) => {
     process.exitCode = 1;

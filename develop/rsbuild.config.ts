@@ -7,7 +7,7 @@ import { pluginVue } from "@rsbuild/plugin-vue";
 import { distZipPlugin } from "./plugins/dist-zip-plugin";
 import { apps, type AppInfo } from "../apps/manifest";
 
-const { PUBLIC_TITLE, PUBLIC_API_BASE_URL, PBSTAR_DEV_APP } = process.env;
+const { PUBLIC_TITLE, PUBLIC_API_BASE_URL } = process.env;
 const title = PUBLIC_TITLE || "PbstarAdmin";
 
 const mainConfig: EnvironmentConfig = {
@@ -20,14 +20,14 @@ const mainConfig: EnvironmentConfig = {
     entry: { index: "./main/src/main.ts" },
     define: { "import.meta.env.PUBLIC_TITLE": JSON.stringify(title) },
   },
-  output: { distPath: { root: "./develop/dist/main" } },
+  output: { distPath: "./develop/dist/main" },
   resolve: { alias: { "@": "./main/src" } },
 };
 
 const createAppConfig = ({ appKey, name }: AppInfo): EnvironmentConfig => ({
   html: { title: name },
   source: { entry: { index: "./apps/main.ts" } },
-  output: { distPath: { root: `./develop/dist/${appKey}` } },
+  output: { distPath: `./develop/dist/${appKey}` },
   resolve: { alias: { "@": `./apps/${appKey}/src` } },
   dev: { hmr: false, liveReload: false },
 });
@@ -36,7 +36,7 @@ export default defineConfig({
   plugins: [
     pluginVue(),
     distZipPlugin(),
-    !!PBSTAR_DEV_APP && {
+    process.send && {
       name: "dev-ready",
       setup(api: RsbuildPluginAPI) {
         api.onAfterEnvironmentCompile(({ stats, time }) => {
