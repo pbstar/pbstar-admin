@@ -109,7 +109,7 @@ async function handleSave() {
 </script>
 
 <template>
-  <div class="p-list-page">
+  <div class="p-page">
     <p-title title="用户管理" icon="User">
       <el-button
         v-if="hasPermission('user_add')"

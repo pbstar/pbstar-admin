@@ -28,7 +28,7 @@ function buildMenu(app: AppInfo) {
     for (const item of items) {
       const { key, name, url, activeMenu, children } = item;
       const icon = item.icon ?? parentIcon;
-      // 面板页不加入主工作区的路由和侧栏。隐藏的普通页仍可通过 openPage 访问。
+      // 面板页只在快捷面板中打开。
       if (item.isPanel) {
         if (key && url) panels.push({ app, key, name, path: url, icon });
         continue;
@@ -37,11 +37,11 @@ function buildMenu(app: AppInfo) {
         ...item,
         id: key ?? name,
         url: url && appPath(app.appKey, url),
-        activeMenu: activeMenu && appPath(app.appKey, activeMenu),
         children: children && build(children, icon),
       };
       if (url && key) pages.set(url, node);
-      tree.push(node);
+      // 详情页保留独立路由和权限，侧栏和页签共用所属菜单。
+      if (!activeMenu) tree.push(node);
     }
     return tree;
   }
@@ -54,15 +54,19 @@ export const visiblePanelPages = computed(() =>
   panelPages.filter((page) => hasPermission(page.key)),
 );
 
-// 业务参数不影响页面匹配。
-export function resolvePage(key: string, query: LocationQuery) {
+export function resolvePageMenu(key: string, query: LocationQuery) {
   const menu = menus.get(key);
-  if (!menu) return "unavailable";
+  if (!menu) return menus.has(key) ? "unavailable" : "unknown";
   const path = query[key];
   if (typeof path !== "string") return "unknown";
   const page = menu.pages.get(path);
   if (!page) return "unknown";
-  return page.key && hasPermission(page.key) ? page : "forbidden";
+  if (!page.key || !hasPermission(page.key)) return "forbidden";
+  if (!page.activeMenu) return page;
+
+  // 只有详情权限时允许访问详情，但不提供未授权的列表入口。
+  const target = menu.pages.get(page.activeMenu);
+  return target?.key && hasPermission(target.key) ? target : null;
 }
 
 function navigation(app: AppInfo) {
@@ -72,7 +76,6 @@ function navigation(app: AppInfo) {
   function visible(items: NavItem[]) {
     const result: NavItem[] = [];
     for (const item of items) {
-      if (item.showInMenu === false) continue;
       if (item.children?.length) {
         const children = visible(item.children);
         if (children.length) result.push({ ...item, children });
@@ -99,6 +102,6 @@ export const visibleApps = computed(() =>
 export function useCurrentApp() {
   const route = useRoute();
   return computed(() =>
-    navigationApps.value.find((app) => app.appKey === route.meta.appKey),
+    navigationApps.value.find((app) => app.appKey === route.params.appKey),
   );
 }

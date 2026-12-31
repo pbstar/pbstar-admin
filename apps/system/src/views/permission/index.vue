@@ -99,7 +99,7 @@ async function handleSave() {
 </script>
 
 <template>
-  <div class="p-list-page">
+  <div class="p-page">
     <p-title title="权限管理" icon="Menu">
       <el-button
         type="primary"

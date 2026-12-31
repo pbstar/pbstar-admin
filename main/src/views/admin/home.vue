@@ -40,9 +40,6 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.p-page {
-  container-type: inline-size;
-}
 .metrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

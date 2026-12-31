@@ -5,7 +5,6 @@ import { builtInIcons, isRemoteIcon } from "../../components/p-icon/icons";
 import { root } from "./registry";
 
 type Page = { key: string; name: string };
-const workspaceFields = ["showInMenu", "activeMenu", "keepTab"];
 
 function validateIcon(file: string, name: string, icon: string) {
   if (!builtInIcons.has(icon) && !isRemoteIcon(icon))
@@ -19,15 +18,11 @@ function validateOptions(file: string, item: MenuItem) {
     throw Error(`${file} 缺少名称`);
   if (item.children !== undefined && !Array.isArray(item.children))
     throw Error(`${file} ${item.name} children 须为菜单数组`);
-  for (const field of ["isPanel", "showInMenu", "keepTab"] as const) {
-    if (item[field] !== undefined && typeof item[field] !== "boolean")
-      throw Error(`${file} ${item.name} ${field} 须为布尔值`);
-  }
+  if (item.isPanel !== undefined && typeof item.isPanel !== "boolean")
+    throw Error(`${file} ${item.name} isPanel 须为布尔值`);
   const group = item.children?.length;
   if (!group && !item.isPanel) return;
-  const fields = group
-    ? ["url", "isPanel", ...workspaceFields]
-    : workspaceFields;
+  const fields = group ? ["url", "isPanel", "activeMenu"] : ["activeMenu"];
   const conflict = fields.find((field) => field in item);
   if (conflict)
     throw Error(
@@ -39,7 +34,7 @@ function validateActiveMenus(file: string, paths: Map<string, MenuItem>) {
   for (const { name, activeMenu } of paths.values()) {
     if (activeMenu === undefined) continue;
     const target = paths.get(activeMenu);
-    if (!target || target.isPanel || target.showInMenu === false)
+    if (!target || target.isPanel || target.activeMenu)
       throw Error(
         `${file} ${name} activeMenu 须指向本应用的可见菜单 ${activeMenu}`,
       );

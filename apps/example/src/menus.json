@@ -9,9 +9,7 @@
     "key": "example_list_detail",
     "name": "用户详情",
     "url": "/list/detail",
-    "showInMenu": false,
-    "activeMenu": "/list",
-    "keepTab": false
+    "activeMenu": "/list"
   },
   {
     "name": "数据展示",

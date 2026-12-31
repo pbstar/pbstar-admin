@@ -93,7 +93,7 @@ async function handleSave() {
 </script>
 
 <template>
-  <div class="p-list-page">
+  <div class="p-page">
     <p-title title="用户列表" icon="User">
       <el-button :disabled="loading || !!error" @click="showSummary = true"
         >弹窗示例</el-button

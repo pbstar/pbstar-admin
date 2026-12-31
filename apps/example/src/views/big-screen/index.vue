@@ -19,7 +19,14 @@ const title = (text: string) => ({
   top: "30px",
   textStyle: white,
 });
-const grid = { top: 80, left: 40, right: 60, bottom: 40, containLabel: true };
+const grid = {
+  top: 80,
+  left: 40,
+  right: 60,
+  bottom: 40,
+  outerBoundsMode: "same",
+  outerBoundsContain: "axisLabel",
+};
 const axis = { axisLine: { lineStyle: white }, axisLabel: white };
 const xAxis = { ...axis, type: "category", data: days };
 const yAxis = {

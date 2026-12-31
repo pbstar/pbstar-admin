@@ -13,18 +13,18 @@
     "format": "tsx ./cli/format.ts"
   },
   "devDependencies": {
-    "@inquirer/prompts": "^8.5.2",
-    "@rsbuild/core": "^2.3.10",
+    "@inquirer/prompts": "^8.8.2",
+    "@rsbuild/core": "^2.4.0",
     "@rsbuild/plugin-vue": "^2.0.1",
-    "@types/node": "^22.20.1",
-    "chalk": "^5.6.2",
-    "commander": "^14.0.3",
-    "dayjs": "^1.11.21",
-    "jszip": "^3.10.1",
+    "@types/node": "^22.20.8",
+    "chalk": "^6.0.1",
+    "commander": "^15.1.0",
+    "dayjs": "^1.11.23",
+    "jszip": "^3.10.2",
     "prettier": "^3.10.3",
     "prettier-plugin-markdown-compact-tables": "^1.0.1",
-    "tsx": "^4.23.12",
-    "typescript": "^5.9.3",
-    "vue-tsc": "^3.3.9"
+    "tsx": "^4.23.18",
+    "typescript": "^6.0.3",
+    "vue-tsc": "^3.4.5"
   }
 }

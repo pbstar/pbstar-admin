@@ -55,7 +55,7 @@ const emit = defineEmits<{ search: []; reset: [] }>();
 .actions .el-button + .el-button {
   margin-left: 0;
 }
-@container list-page (max-width: 930px) {
+@container (max-width: 930px) {
   .filters {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 168px), 1fr));

@@ -21,9 +21,6 @@ onBeforeUnmount(() => editor.value?.destroy());
 </template>
 
 <style scoped>
-.p-page {
-  height: 100%;
-}
 .editor {
   flex: 1;
   min-height: 0;

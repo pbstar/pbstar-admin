@@ -91,7 +91,7 @@ async function handleSave() {
 </script>
 
 <template>
-  <div class="p-list-page">
+  <div class="p-page">
     <p-title title="角色管理" icon="Avatar">
       <el-button
         v-if="hasPermission('role_add')"

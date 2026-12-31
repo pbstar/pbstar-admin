@@ -16,7 +16,7 @@ const items = computed(() => currentApp.value?.tree ?? [home]);
   <nav class="sidebar" :class="{ collapsed }">
     <el-menu
       router
-      :default-active="String($route.meta.activeMenu ?? $route.fullPath)"
+      :default-active="$route.meta.activeMenu"
       :collapse="collapsed"
       :collapse-transition="false"
     >

@@ -1,4 +1,5 @@
 import { createServer } from "node:http";
+import { login, requireSession } from "./auth.js";
 import { ApiError, check, readDb } from "./db.js";
 import { routes } from "./routes.js";
 
@@ -36,7 +37,10 @@ const server = createServer(async (req, res) => {
     const handle = routes.get(req.method + " " + url.pathname);
     check(handle, "接口不存在", 404);
     const input = await readInput(req, url);
-    const data = handle(readDb(), input, req.headers.token);
+    const db = readDb();
+    const session =
+      handle === login ? undefined : requireSession(db, req.headers.token);
+    const data = handle(db, input, session);
     res.end(JSON.stringify({ code: 200, msg: "操作成功", data: data ?? null }));
   } catch (error) {
     if (!(error instanceof ApiError)) {
