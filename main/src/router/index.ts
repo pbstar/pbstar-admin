@@ -3,6 +3,14 @@ import { apps } from "@Papps/manifest";
 import { HOME_PATH } from "@/navigation/menus";
 import { setupRouterGuards } from "./permission";
 
+declare module "vue-router" {
+  interface RouteMeta {
+    activeMenu?: string;
+    menuName?: string;
+    loadError?: string;
+  }
+}
+
 const router = createRouter({
   history: createWebHistory(),
   routes: [
@@ -22,6 +30,7 @@ const router = createRouter({
       children: [
         {
           path: "pHome",
+          meta: { activeMenu: HOME_PATH },
           component: () => import("@/views/admin/home.vue"),
         },
         {

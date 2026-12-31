@@ -16,9 +16,7 @@ import { HOME_PATH } from "@/navigation/menus";
 const route = useRoute();
 const router = useRouter();
 type Tab = { name: string; path: string };
-const activePath = computed(() =>
-  String(route.meta.activeMenu ?? route.fullPath),
-);
+const activePath = computed(() => route.meta.activeMenu);
 const tabs = ref<Tab[]>([]);
 const moreTabs = shallowRef<Tab[]>([]);
 const strip = useTemplateRef("strip");
@@ -59,8 +57,7 @@ watch(
   activePath,
   (path) => {
     const name = route.meta.menuName;
-    if (typeof name !== "string" || tabs.value.some((tab) => tab.path === path))
-      return;
+    if (!path || !name || tabs.value.some((tab) => tab.path === path)) return;
     tabs.value.push({ name, path });
   },
   { immediate: true },
