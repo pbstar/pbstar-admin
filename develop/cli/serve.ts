@@ -26,15 +26,23 @@ const rsbuildBin = fileURLToPath(
   ),
 );
 
-function reportStartup(pending: Set<string>, key: string, time: number | null) {
-  if (!pending.size) return;
-  if (time === null) pending.add(key);
-  else if (pending.delete(key))
-    row(key, `${(time / 1000).toFixed(2)}s`.padStart(6));
-  if (!pending.size) {
-    const url = accent(`http://localhost:${ports.get("main")}/`);
-    console.log(`\n${accent("›")} 主应用  ${url}  ${dim("Ctrl+C 停止")}\n`);
-  }
+function createCompileReporter(pending: Set<string>, key: string) {
+  let failed = false;
+  return (time: number | null) => {
+    if (time === null) {
+      failed = true;
+      if (pending.size) pending.add(key);
+      return;
+    }
+    const first = pending.delete(key);
+    if (failed) ok(`${key} 编译成功`);
+    else if (first) row(key, `${(time / 1000).toFixed(2)}s`.padStart(6));
+    failed = false;
+    if (first && !pending.size) {
+      const url = accent(`http://localhost:${ports.get("main")}/`);
+      console.log(`\n${accent("›")} 主应用  ${url}  ${dim("Ctrl+C 停止")}\n`);
+    }
+  };
 }
 
 function rsbuildArgs(mode: Mode, key: string) {
@@ -70,11 +78,10 @@ function startDevServers(keys: string[]) {
   const pending = new Set(keys);
   const children = keys.map((key) => {
     const child = startServer(key, keys.length === 1 && key === "main");
-    child.on("message", (time: number | null) =>
-      reportStartup(pending, key, time),
-    );
+    const report = createCompileReporter(pending, key);
+    child.on("message", report);
     child.on("exit", (code, signal) => {
-      reportStartup(pending, key, null);
+      report(null);
       if (!stopping && !signal && code !== 0)
         warn(`${key} 异常退出（退出码 ${code}）`);
     });
