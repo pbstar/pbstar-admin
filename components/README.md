@@ -1,6 +1,6 @@
 # 共享组件
 
-从 [`@Pcomponents`](index.ts) 按需导入组件。普通页面用 `p-page` 包裹内容，带搜索栏和表格的列表页用 `p-list-page`。
+从 [`@Pcomponents`](index.ts) 按需导入组件。
 
 [表格和分页](#表格和分页) · [表单字段](#表单字段) · [抽屉和弹窗](#抽屉和弹窗) · [图标和标题](#图标和标题)
 
@@ -27,7 +27,7 @@ const { page, pageNumber, pageSize, loading, error, search, reset, reload } =
 </script>
 
 <template>
-  <div class="p-list-page">
+  <div class="p-page">
     <p-search :loading="loading" @search="search" @reset="reset">
       <p-item label="通知标题">
         <el-input v-model="filters.title" clearable />

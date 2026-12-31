@@ -93,7 +93,7 @@ async function handleSave() {
 </script>
 
 <template>
-  <div class="p-list-page">
+  <div class="p-page">
     <p-title title="通知管理" icon="Bell">
       <el-button
         v-if="hasPermission('notice_add')"

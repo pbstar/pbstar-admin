@@ -68,7 +68,7 @@ emitEvent("system:permission-query-ready");
 </script>
 
 <template>
-  <div class="p-list-page">
+  <div class="p-page">
     <p-search :loading="loading" @search="search" @reset="reset()">
       <p-item label="姓名">
         <el-input v-model.trim="form.name" placeholder="请输入姓名" clearable />

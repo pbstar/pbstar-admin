@@ -42,40 +42,34 @@ body {
   border-radius: var(--radius-sm);
 }
 
-.p-page,
-.p-list-page {
+.p-page {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
   padding: var(--content-spacing);
   min-width: 0;
+  height: 100%;
+  overflow: auto;
   background: var(--surface);
 }
-.p-page {
-  min-height: 100%;
-}
-.p-list-page {
-  container: list-page / inline-size;
-  height: 100%;
-  padding-bottom: var(--space-4);
-}
-.p-list-page > .el-pagination {
+.p-page > .el-pagination {
   flex: none;
   justify-content: flex-end;
   font-variant-numeric: tabular-nums;
 }
-.p-list-page > .el-pagination .el-pagination__total {
+.p-page > .el-pagination .el-pagination__total {
   margin-right: auto;
 }
-@container list-page (width < 600px) {
-  .p-list-page > .el-pagination {
+@container (width < 600px) {
+  .p-page > .el-pagination {
     --el-pagination-item-gap: var(--space-2);
     --el-pagination-button-width: 26px;
   }
 }
-@container list-page (width < 420px) {
+@container (width < 420px) {
   /* 快捷面板中为总数、上一页、当前页和下一页留出空间。 */
-  .p-list-page > .el-pagination .el-pager li:not(.is-active) {
+  .p-page > .el-pagination .el-pager li:not(.is-active) {
     display: none;
   }
 }

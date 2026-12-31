@@ -20,9 +20,6 @@ const text = ref("## Markdown 编辑器\n\n在左侧编辑内容，右侧可实�
 </template>
 
 <style scoped>
-.p-page {
-  height: 100%;
-}
 .editor {
   flex: 1;
   min-height: 0;

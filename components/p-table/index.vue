@@ -102,12 +102,12 @@ function getIndex(index: number) {
     padding: 7px 0;
   }
 }
-@container list-page (max-width: 850px) {
+@container (max-width: 850px) {
   .p-table-pagination :deep(.el-pagination__jump) {
     display: none;
   }
 }
-@container list-page (width < 600px) {
+@container (width < 600px) {
   .p-table-pagination :deep(.el-pagination__sizes) {
     display: none;
   }
