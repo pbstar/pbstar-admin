@@ -5,7 +5,14 @@ import { days, counts, sources } from "@/constants/charts";
 
 const color = ["#2563eb", "#14b8a6", "#f59e0b", "#8b5cf6", "#64b5f6"];
 const axes = {
-  grid: { top: 24, bottom: 16, left: 16, right: 20, containLabel: true },
+  grid: {
+    top: 24,
+    bottom: 16,
+    left: 16,
+    right: 20,
+    outerBoundsMode: "same",
+    outerBoundsContain: "axisLabel",
+  },
   xAxis: { type: "category", data: days, axisTick: { show: false } },
   yAxis: { type: "value", splitLine: { lineStyle: { color: "#edf1f6" } } },
   tooltip: { trigger: "axis" },
